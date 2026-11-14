@@ -280,6 +280,34 @@ off the FM-1's sound.
 - `../common/rk.cc`, `../common/rt.cc`: the engine's C names, and the C++ runtime and maths fm1-base lacks (as in
   `fm1/bench`).
 
+## Running all the computer checks
+
+`python3 run_sims.py` builds what is missing (`rack_host`, and fm1-base's host simulator), then runs `rack_host` and
+every `sim_*.txt` script through the simulator, and prints PASS or FAIL for each, then a one-line total. It exits
+with 1 if anything failed. It needs fm1-base (`FM1_BASE`, default `../fm1-base` beside this repository) and the
+Mutable code (`EURORACK`, default `../eurorack`). `python3 run_sims.py sim_save sim_u38` runs only those scripts;
+`--no-build` skips the build; `--node-tests` also runs `../../tests/run_tests.mjs` (run `firmware/desktop/build.sh`
+first). A clean run is saved in `sim_results.txt`.
+
+A script fails if the simulator crashes or exits with an error, if any check in it fails, if a sanitiser reports
+anything (the default build has none; build the simulator with one to use this), if fewer checks ran than the script
+holds, or if a screenshot or recording it names is missing or empty. The scripts still take screenshots (in
+`build/sims/NAME/`, to look at); what they check is now written in them as lines:
+
+| Line | What it checks |
+|---|---|
+| `peakreset`, then `expect peak_db_min -40` | the output was audible since the reset (a held note, a playing sequence, a click) |
+| `peakreset`, then `expect peak_db_max -80` | the output stayed silent since the reset (nothing held; a layer's FM-1 switch off) |
+| `expect_out USB 90 3B 64` / `expect_no_out ...` | that MIDI message did (not) go out over USB since the last `out` |
+| `said TEXT` / `unsaid TEXT` | the screen's message (a toast such as `CHORDS: SEND OFF`, a preset's name) was (not) announced since the last check |
+| `expect store_writes >0` | the flash was written (SAVE) |
+
+`said` and `unsaid` read the screen-reader log, which the simulator writes only when `FM1B_SAID_LOG=FILE` is set
+(`run_sims.py` sets it; by hand, set it yourself). A `said` line looks at everything announced since the last `said`
+line, so there is at most one per stretch of the script, placed after the message appeared. The simulator's own
+`expect` words are the ones listed at the top of fm1-base's `host/plat_host.c`; the app adds none. The screenshots
+are not compared pixel by pixel (some differ from run to run).
+
 ## Checked
 
 `sh build_host.sh && build/host/rack_host` (needs `EURORACK`): every preset loaded as the firmware loads it sounds

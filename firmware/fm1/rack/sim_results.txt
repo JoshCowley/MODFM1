@@ -1,0 +1,34 @@
+rack_host     PASS  all passed
+sim_click     PASS  4/4 checks, 4 files
+sim_clockin   PASS  2/2 checks, 1 files
+sim_feel      PASS  2/2 checks, 1 files
+sim_func      PASS  4/4 checks, 6 files
+sim_home      PASS  3/3 checks, 3 files
+sim_k1        PASS  3/3 checks, 6 files
+sim_lasso40   PASS  4/4 checks, 3 files
+sim_lassooff  PASS  3/3 checks, 3 files
+sim_layers    PASS  11/11 checks, 9 files
+sim_learn     PASS  3/3 checks, 4 files
+sim_manual    PASS  7/7 checks, 29 files
+sim_matrix    PASS  2/2 checks, 6 files
+sim_menus     PASS  3/3 checks, 10 files
+sim_osc       PASS  3/3 checks, 10 files
+sim_pages     PASS  2/2 checks, 6 files
+sim_play      PASS  7/7 checks, 15 files
+sim_play2     PASS  3/3 checks, 2 files
+sim_presets   PASS  4/4 checks, 4 files
+sim_rhythm    PASS  5/5 checks, 6 files
+sim_save      PASS  11/11 checks, 13 files
+sim_seq       PASS  5/5 checks, 12 files
+sim_seq39     PASS  2/2 checks, 7 files
+sim_seqedit   PASS  5/5 checks, 7 files
+sim_style     PASS  5/5 checks, 5 files
+sim_style2    PASS  4/4 checks, 0 files
+sim_te        PASS  5/5 checks, 7 files
+sim_toggles   PASS  7/7 checks, 10 files
+sim_u38       PASS  6/6 checks, 6 files
+sim_undo      PASS  6/6 checks, 5 files
+sim_vis       PASS  6/6 checks, 6 files
+sim_zonebass  PASS  3/3 checks, 2 files
+------------------------------------------------------------
+ALL PASSED: 31 of 31 scripts PASS (140 checks in them), 32 of 32 rows PASS; run_tests.mjs not run (--node-tests)
