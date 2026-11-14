@@ -275,7 +275,7 @@ static void rc_apply(void)
 }
 
 /* the audio interrupt, when a block took over 90 % of its time: one voice fewer (not below one), at most every
- * 20 blocks; a preset load or the voices setting gives them back.
+ * 8 blocks; a preset load or the voices setting gives them back (and, update 60, rc_govern when there's room).
  * Too heavy even with one voice (the benchmark measured Rings' MODAL at 102 % of a core with one voice): after
  * RC_HEAVY_N overloads at one voice, each within RC_HEAVY_GAP blocks of the last, the render plays silence until the
  * next preset load, so the interrupt no longer takes the whole core and the screen and controls keep working. */
@@ -284,6 +284,8 @@ static void rc_apply(void)
 static uint32_t rc_shed_wait;
 static uint32_t rc_shed_count;
 static uint32_t rc_blocks, rc_heavy_last, rc_heavy_streak;
+static int rc_gov_top, rc_gov_v = -1;         /* (update 60, rc_govern) the count to work back up to; the count
+                                                 the shedding last left */
 static volatile int rc_heavy;                 /* 1: muted, too heavy for one core (shown on the screen) */
 static void rc_overload(void)
 {
@@ -297,6 +299,7 @@ static void rc_overload(void)
     if (rc_shed_wait)
         return;
     rc_do(RCE_VOICES, rc_patch.voices_now - 1, 0.0f, 0.0f);
+    rc_gov_v = rc_patch.voices_now;           /* (update 60: the governor may give it back) */
     rc_shed_wait = 8u;                        /* (update 44: 46 ms, was 116: an overload heard as crackle ends sooner) */
     rc_shed_count++;
 }
@@ -326,6 +329,7 @@ static struct {
     volatile int fade_req, faded;             /* rc_fade_out: the next block fades to silence, then silence */
     float tail_l, tail_r;                     /* the last frame sent (-1..1): silence starts from it, not with a step */
     uint32_t fin;                             /* frames since the sound came back: the fade in (RC_FIN) */
+    volatile uint32_t quiet;                  /* (update 60) frames in a row the output stayed under -60 dB */
 } rc_audio;
 #define RC_FIN 441u                           /* 10 ms */
 #define RC_BUFN 512u                          /* engine frames a block at most (256 codec frames need ~280; update 44: was 1024) */
@@ -357,12 +361,13 @@ static void rc_tq_flush(void)                 /* the timed notes, at once (no re
 }
 static void rc_render(int32_t *lr, uint32_t n, float gain)
 {
-    float pos_end, a, b, g = 1.0f, dg = 0.0f;
+    float pos_end, a, b, g = 1.0f, dg = 0.0f, bpk;
     uint32_t i, m, k;
     if (rc_audio.pause_req || rc_audio.faded) {   /* a preset is loading: stand aside (silence) */
         rc_tq_flush();
         rc_audio.paused = rc_audio.pause_req;
         rc_tail(lr, n, gain);
+        if (rc_audio.quiet < 0x40000000u) rc_audio.quiet += n;
         return;
     }
     rc_audio.paused = 0;
@@ -373,6 +378,7 @@ static void rc_render(int32_t *lr, uint32_t n, float gain)
     if (rc_heavy) {                           /* too heavy for one core: silence until another preset loads */
         rc_tq_flush();
         rc_tail(lr, n, gain);
+        if (rc_audio.quiet < 0x40000000u) rc_audio.quiet += n;
         if (rc_audio.fade_req)
             rc_audio.faded = 1;
         return;
@@ -412,7 +418,7 @@ static void rc_render(int32_t *lr, uint32_t n, float gain)
         g = (float)rc_audio.fin / (float)RC_FIN;
         dg = 1.0f / (float)RC_FIN;
     }
-    for (i = 0; i < n; i++) {
+    for (i = 0, bpk = 0.0f; i < n; i++) {
         float p = rc_audio.t + (float)i * RC_STEP, f;
         k = (uint32_t)p;
         if (k >= m)
@@ -422,6 +428,8 @@ static void rc_render(int32_t *lr, uint32_t n, float gain)
         b = rc_buf_r[k] + (rc_buf_r[k + 1u] - rc_buf_r[k]) * f;
         if (a > rc_audio.peak) rc_audio.peak = a;
         if (-a > rc_audio.peak) rc_audio.peak = -a;
+        if (a > bpk || -a > bpk) bpk = a > 0.0f ? a : -a;
+        if (b > bpk || -b > bpk) bpk = b > 0.0f ? b : -b;
         a = a > 1.0f ? 1.0f : a < -1.0f ? -1.0f : a;
         b = b > 1.0f ? 1.0f : b < -1.0f ? -1.0f : b;
         if (dg != 0.0f) {
@@ -435,6 +443,7 @@ static void rc_render(int32_t *lr, uint32_t n, float gain)
         rc_scope[(rc_scope_w + i) & (RC_SCOPE_N - 1u)] = (int16_t)((a + b) * 16383.0f);
     }
     rc_scope_w += n;
+    rc_audio.quiet = bpk >= 0.001f ? 0u : rc_audio.quiet < 0x40000000u ? rc_audio.quiet + n : rc_audio.quiet;
     if (n) {
         rc_audio.tail_l = (float)lr[2u * n - 2u] / gain;
         rc_audio.tail_r = (float)lr[2u * n - 1u] / gain;
@@ -478,6 +487,71 @@ static void rc_resume(void)
     rc_heavy = 0;
     rc_heavy_streak = 0;
     rc_audio.fin = 0;                         /* the new sound fades in */
+    rc_audio.fade_req = 0;
+    rc_audio.faded = 0;
+    rc_audio.pause_req = 0;
+}
+/* (update 60) the load governor: the audio interrupt, after each block, with the block's load (its time over the
+ * block's, 4096 = all of it). rc_overload above acts once a block has taken over 90 % of its time, which is late: the
+ * next chord can tip it over, and a block late is a crackle. Here a voice goes once a block takes over RC_GOV_HI, and
+ * (new) comes back, one at a time, once the load has left room for it for RC_GOV_CALM: the room judged on the load
+ * held at its recent peaks (a chord's start costs most), scaled up for one voice more, under RC_GOV_LO. It brings
+ * back only what it (or rc_overload) took: a load, SELECT or the voices setting set the count it works up to. */
+#define RC_GOV_HI 3195u                       /* 78 % */
+#define RC_GOV_LO 2458u                       /* 60 % */
+#define RC_GOV_CALM 88200u                    /* 2 s */
+static uint32_t rc_gov_pk, rc_gov_calm;       /* the load held at its peaks; frames with room for one more */
+static uint32_t rc_gov_back;                  /* voices given back (rack_host) */
+static void rc_govern(uint32_t load_q12, uint32_t n)
+{
+    int v = rc_patch.voices_now;
+    if (v != rc_gov_v) {                      /* set elsewhere (a load, SELECT): the count to keep to */
+        rc_gov_top = v;
+        rc_gov_v = v;
+        rc_gov_calm = 0;
+    }
+    if (rc_audio.pause_req || rc_heavy)
+        return;
+    rc_gov_pk = load_q12 > rc_gov_pk ? load_q12 : rc_gov_pk - (rc_gov_pk >> 7);   /* falls by half in ~90 blocks */
+    if (load_q12 > RC_GOV_HI) {
+        rc_gov_calm = 0;
+        if (v > 1 && !rc_shed_wait) {
+            rc_do(RCE_VOICES, v - 1, 0.0f, 0.0f);
+            rc_shed_wait = 8u;
+            rc_shed_count++;
+            rc_gov_v = v - 1;
+        }
+        return;
+    }
+    if (v >= rc_gov_top || rc_gov_pk * (uint32_t)(v + 1) / (uint32_t)v >= RC_GOV_LO) {
+        rc_gov_calm = 0;
+        return;
+    }
+    rc_gov_calm += n;
+    if (rc_gov_calm >= RC_GOV_CALM) {
+        rc_do(RCE_VOICES, v + 1, 0.0f, 0.0f);
+        rc_gov_v = v + 1;
+        rc_gov_calm = 0;
+        rc_gov_back++;
+    }
+}
+
+/* (update 60) the main loop, around a flash write while the sound plays: erasing a flash sector stops the audio
+ * interrupt for tens of ms, and the platform silences the output at once (heard as a crack where it stops and where it
+ * starts). rc_duck fades the sound out over a block first (as before a preset load) and rc_unduck fades it back in over
+ * 10 ms; the voices, the notes queued meanwhile and the timed notes all carry on (unlike rc_resume after a load).
+ * rc_duck returns 0 when the audio already stood aside (a load), and then rc_unduck isn't called. */
+static uint32_t rc_quiet_ms(void) { return rc_audio.quiet / 44u; }
+static int rc_duck(void)
+{
+    if (rc_audio.pause_req)
+        return 0;
+    rc_fade_pause();
+    return 1;
+}
+static void rc_unduck(void)
+{
+    rc_audio.fin = 0;
     rc_audio.fade_req = 0;
     rc_audio.faded = 0;
     rc_audio.pause_req = 0;

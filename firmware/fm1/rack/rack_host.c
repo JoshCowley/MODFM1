@@ -207,6 +207,63 @@ int main(int argc, char **argv)
             fails++;
         rc_pause(); rc_load(0); rc_resume();
     }
+    /* 6 (update 60): the load governor. Over 78 % sheds (one per 8 blocks); light again, the voices come back one
+     * at a time after 2 s each, up to the count set, never past it; a count set meanwhile is the new top */
+    {
+        int shed, back, top_kept, reset;
+        rc_pause(); rc_load(0); rc_resume();
+        rc_do(RCE_VOICES, 6, 0.0f, 0.0f);
+        rc_note_on(60, 0.8f);
+        for (i = 0; i < 20; i++) { rc_render(lr, 256, 8388607.0f); rc_govern(3400u, 256u); }
+        shed = rc_patch.voices_now;           /* 20 blocks: 3 shed (blocks 0, 8, 16) */
+        for (i = 0; i < 1500; i++) { rc_render(lr, 256, 8388607.0f); rc_govern(900u, 256u); }
+        back = rc_patch.voices_now;           /* 900 * 6 / 5 < 60 %: all three back, 2 s apart, once the held peak
+                                                 has fallen (1500 blocks: 8.7 s) */
+        for (i = 0; i < 1000; i++) { rc_render(lr, 256, 8388607.0f); rc_govern(900u, 256u); }
+        top_kept = rc_patch.voices_now;       /* never past 6 */
+        for (i = 0; i < 9; i++) { rc_render(lr, 256, 8388607.0f); rc_govern(3400u, 256u); }
+        rc_do(RCE_VOICES, 2, 0.0f, 0.0f);    /* SELECT: 2 */
+        for (i = 0; i < 1000; i++) { rc_render(lr, 256, 8388607.0f); rc_govern(500u, 256u); }
+        reset = rc_patch.voices_now;
+        printf("6 governor: shed to %d, back to %d, stays %d, a count set then kept %d\n", shed, back, top_kept, reset);
+        if (shed != 3 || back != 6 || top_kept != 6 || reset != 2)
+            fails++;
+        rc_pause(); rc_load(0); rc_resume();
+    }
+    /* 7 (update 60): a duck around a save fades out (no step to silence) and back in, the notes carrying on */
+    {
+        int32_t prev;
+        float jmax = 0.0f;
+        int d, held;
+        rc_pause(); rc_load(0); rc_resume();
+        rc_note_on(60, 1.0f);
+        for (i = 0; i < 40; i++) rc_render(lr, 256, 8388607.0f);
+        prev = lr[2 * 255];
+        rc_audio.fade_req = 1;                /* (rc_duck's fade, without its wait: no interrupt here) */
+        rc_audio.faded = 0;
+        rc_render(lr, 256, 8388607.0f);
+        rc_audio.pause_req = 1;
+        for (k = 0; k < 256; k++) {
+            float j = fabsf((float)(lr[2 * k] - (k ? lr[2 * k - 2] : prev))) / 8388607.0f;
+            if (j > jmax) jmax = j;
+        }
+        d = lr[2 * 255] == 0 || fabsf((float)lr[2 * 255]) < 8388607.0f * 0.01f;
+        for (i = 0; i < 8; i++) rc_render(lr, 256, 8388607.0f);   /* the save's gap */
+        rc_unduck();
+        prev = lr[2 * 255];
+        rc_render(lr, 256, 8388607.0f);
+        for (k = 0; k < 256; k++) {
+            float j = fabsf((float)(lr[2 * k] - (k ? lr[2 * k - 2] : prev))) / 8388607.0f;
+            if (j > jmax) jmax = j;
+        }
+        for (i = 0; i < 20; i++) rc_render(lr, 256, 8388607.0f);
+        for (k = 0, held = 0; k < 512; k++) if (abs(lr[k]) > 8388) held = 1;   /* over -60 dB */
+        printf("7 duck: faded to %d, biggest step %.4f, the note goes on %d\n", d, jmax, held);
+        if (!d || jmax > 0.05f || !held)
+            fails++;
+        rc_all_off();
+        rc_pause(); rc_load(0); rc_resume();
+    }
     printf(fails ? "%d FAILED\n" : "all passed\n", fails);
     return fails != 0;
 }

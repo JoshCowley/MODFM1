@@ -140,6 +140,9 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 {
     float gain = (float)master_q12 / 4096.0f * 8300000.0f;
     uint32_t i;
+#ifndef PLAT_HOST
+    uint32_t t0 = plat_ticks24();
+#endif
     btn_count();
     if (!rc_audio.pause_req)
         midi_in();
@@ -155,6 +158,21 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
         lr[2u * i] = (int32_t)((float)lr[2u * i] * g);
         lr[2u * i + 1u] = (int32_t)((float)lr[2u * i + 1u] * g);
     }
+#ifndef PLAT_HOST
+    {   /* (update 60) the load governor (rack_core rc_govern): this block's own time, plus what the platform adds
+         * around it (USB audio, the mix: its smoothed load less this one's, smoothed alike). Not on the computer,
+         * whose timing is its own (the sims stay the same run to run; rack_host tests rc_govern with set loads) */
+        static uint32_t own_q12;
+        uint32_t budget = n * 5442u / 10u, used = plat_ticks24() - t0, load, plat;   /* (24 MHz ticks a 44.1 kHz frame) */
+        if (budget) {
+            used = used > 2u * budget ? 2u * budget : used;
+            load = used * 4096u / budget;
+            own_q12 = (own_q12 * 15u + load + 8u) / 16u;
+            plat = plat_cpu_pct() * 4096u / 100u;
+            rc_govern(load + (plat > own_q12 ? plat - own_q12 : 0u), n);
+        }
+    }
+#endif
 }
 
 void app_overload(void) { rc_overload(); }
@@ -182,6 +200,7 @@ static void load_preset(int k)
         rc_patch.voices_now = START_VOICES;
     }
     glo_apply();                              /* what GLOBAL keeps across presets: tempo, EQ, tuning */
+    settings_flush();                         /* (update 60) settings waiting for a quiet moment: this one */
     rc_resume();
     rc_push(PLE_RESET, 0, 0.0f, 0.0f);        /* the notes counted sounding went with the old preset */
 }

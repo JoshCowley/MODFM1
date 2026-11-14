@@ -119,7 +119,7 @@ static int group_read(int g)                  /* -> ugroup; an object never save
     }
     return 1;
 }
-static int group_write(int g) { return plat_store_save(OBJ_USER0 + (uint32_t)g, ugroup, sizeof ugroup); }
+static int group_write(int g) { return store_quiet(OBJ_USER0 + (uint32_t)g, ugroup, sizeof ugroup); }
 static void users_load(void)                  /* the 64 names and categories, at power-on */
 {
     int g, i;
@@ -357,7 +357,8 @@ static void save_commit(void)
     cur_entry = NPRESETS + sv.slot;
     ui.shown = cur_entry;
     set.preset = (uint8_t)cur_entry;          /* and it comes back at the next power-on */
-    plat_store_save(OBJ_SETTINGS, &set, sizeof set);
+    set_dirty_at = 0;
+    store_quiet(OBJ_SETTINGS, &set, sizeof set);
     app_say("SAVED TO", t);
     sv.open = 0;
 }

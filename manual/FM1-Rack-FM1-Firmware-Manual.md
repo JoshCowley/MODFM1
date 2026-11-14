@@ -399,7 +399,7 @@ The picture draws both channels' shapes, with OUT 1 and OUT 2 scrolling undernea
 
 ## 10. Playing: SEL, ARP, shortcuts, GLOBAL and MIDI
 
-SEL, ARP and GLOBAL are settings of the instrument, not of a preset. They stay when you change preset and are saved by themselves about 3 seconds after your last change.
+SEL, ARP and GLOBAL are settings of the instrument, not of a preset. They stay when you change preset and are saved by themselves once you've stopped changing them for about 3 seconds and the sound has gone quiet for a moment (or at the next preset change). Saving to the FM-1's memory pauses the sound for a moment, so (update 60) it waits for a gap rather than cutting into what you're playing; if you play without a break for two minutes, it saves anyway, fading the sound out and back in around the save.
 
 ### SEL: scales, chords and the keys
 
@@ -701,7 +701,8 @@ From SAVE, press **OCT+**. **K1** (or PRESET) picks a row, **K2** the tab (ALL, 
 The FM-1 has two processor cores. FM1 Rack shares the voices between them: the first core also runs Rings and the reverb, so the second takes more of the voices.
 
 - **Voices**: each preset starts with its own number of voices, up to 6, within what fits in memory and time. SELECT on HOME (or GLOBAL › VOICES) asks for 1–6; FM1 Rack keeps to what fits.
-- **SHED n**: if a block of sound takes more than 90 % of its time, FM1 Rack drops a voice and the status strip shows SHED n.
+- **SHED n**: if a block of sound takes more than 78 % of its time (update 60; it was 90 %, which let the next chord tip it over and crackle), FM1 Rack drops a voice, fading it out, and the status strip shows SHED n. Once there's room again for 2 seconds, the voices come back one at a time, up to the number set (update 60; before, they came back only at the next preset load).
+- **Saving while you play** (update 60): writing to the FM-1's memory stops the sound for a moment. Settings wait for a quiet moment (above), and SAVE and the sequencer's save fade the sound out and back in around the write, so it's a short soft gap, not a crack.
 - **TOO HEAVY FOR FM-1**: a preset too heavy even at one voice is muted, with the message at the bottom of HOME and HEAVY in red on the status strip, so the screen and controls keep working. Pick another preset.
 - **What costs most**: Plaits voices cost more than Braids voices, and the reverb and Rings are the heaviest modules. The reverb and the delay also use the most memory, so presets with both may get fewer voices. Switching an effect off (section 10) frees its time.
 
@@ -832,7 +833,7 @@ The Voices column gives how many notes each plays at once on the FM-1 (mono, leg
 | What you see | What to do |
 | --- | --- |
 | No sound, **TOO HEAVY FOR FM-1** | The preset needs more than one core for one voice. Pick another preset, or swap its heaviest module |
-| **SHED n** on the status strip | Voices were dropped for time. Play fewer notes, lower the voices, switch an effect off, or choose lighter modules |
+| **SHED n** on the status strip | Voices were dropped for time (they come back when there's room). If it keeps happening, play fewer notes, lower the voices, switch an effect off, or choose lighter modules |
 | No effect on a preset | It may be switched off: hold FX, let go, then one or two taps; or check the HOME tile for OFF |
 | Chords or the arpeggiator won't stop | PLAY ends latched notes; ARP › MODE OFF stops the arpeggiator |
 | The keys are silent (except while recording), or HOME shows **KEYS: FM-1 OFF** | The chords' FM-1 stage is off: SEL › CHORD + ARP › CHD FM-1 ON (update 38 turns it back on once). Also check GLOBAL › MIDI › LOCAL is ON |

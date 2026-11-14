@@ -110,11 +110,12 @@ static void sq_load_all(void)
 static uint8_t sq_dirty;                      /* banks changed since the last save (bit per bank), bit 8 the song */
 static int sq_save_all(void)
 {
-    int b, e = 0;
+    int b, e = 0, d = quiet_begin();          /* (update 60: faded out around the writes) */
     for (b = 0; b < SQ_BANKS; b++)
         if (sq_dirty >> b & 1u)
             e |= plat_store_save(OBJ_BANK0 + (uint32_t)b, &sqb[b], sizeof sqb[b]);
     e |= plat_store_save(OBJ_SONG, &sqs, sizeof sqs);
+    quiet_end(d);
     if (!e)
         sq_dirty = 0;
     return e;

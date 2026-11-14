@@ -1337,11 +1337,39 @@ static void glo_apply(void)
     ms_apply();                               /* MSEQ's smoothing (seqpages.c) */
 }
 
+/* (update 60) saving without a crack. Erasing a flash sector (every save) stops the audio interrupt for tens of ms
+ * and the platform silences the output at once: a crack where the sound stops and another where it starts, heard as
+ * the occasional crackle while playing (a setting saved 3 s after a knob rested). quiet_begin fades the sound out
+ * first and quiet_end fades it back in (rack_core rc_duck), unless the output is already silent; the gap is still
+ * there, but soft. Settings go further: they wait for a quiet moment (SET_QUIET_MS of silence) and so aren't heard at
+ * all, or for a preset load (its own silence); after SET_WAIT_MS of sound without a pause they are saved ducked. */
+#define SET_QUIET_MS 250u
+#define SET_WAIT_MS 120000u
+static int quiet_begin(void) { return rc_quiet_ms() < 30u && rc_duck(); }
+static void quiet_end(int d)
+{
+    if (d)
+        rc_unduck();
+}
+static int store_quiet(uint32_t obj, const void *src, uint32_t len)
+{
+    int d = quiet_begin(), rc = plat_store_save(obj, src, len);
+    quiet_end(d);
+    return rc;
+}
 static uint32_t set_dirty_at;                 /* a setting changed: saved when they rest */
 static void settings_touch(void) { set_dirty_at = ms_stamp(); }
 static void settings_tick(void)
 {
-    if (set_dirty_at && plat_ms() - set_dirty_at > 3000u) {
+    uint32_t t = plat_ms() - set_dirty_at;
+    if (set_dirty_at && t > 3000u && (rc_quiet_ms() >= SET_QUIET_MS || t > 3000u + SET_WAIT_MS)) {
+        set_dirty_at = 0;
+        store_quiet(OBJ_SETTINGS, &set, sizeof set);
+    }
+}
+static void settings_flush(void)              /* the audio standing aside already (a preset load): saved now */
+{
+    if (set_dirty_at) {
         set_dirty_at = 0;
         plat_store_save(OBJ_SETTINGS, &set, sizeof set);
     }
