@@ -1,8 +1,10 @@
+# the "said" lines read the screen-reader log: run with FM1B_SAID_LOG=FILE (run_sims.py sets it)
 wait 400
 tap SEL
 wait 100
 tap SEL
 wait 450
+said CHORDS ON: TRIAD
 shot t_chord_on.png
 wait 400
 tap SEL
@@ -11,6 +13,7 @@ tap SEL
 wait 100
 tap SEL
 wait 450
+said CHORDS: SEND OFF
 shot t_chord_send.png
 wait 400
 tap SEL
@@ -22,6 +25,7 @@ tap ARP
 wait 100
 tap ARP
 wait 450
+said ARP: ON FM-1 OFF
 shot t_arp_on.png
 wait 500
 turn PRESET 38
@@ -33,6 +37,7 @@ release FX
 wait 200
 tap FX
 wait 500
+said FX 1 CHORUS OFF
 shot t_fx1_off.png
 press FX
 wait 800
@@ -42,15 +47,19 @@ tap FX
 wait 100
 tap FX
 wait 150
+said FX 2 REVERB OFF
 shot t_fx2_off.png
+peakreset
 key w1 down 100
 wait 600
+expect peak_db_max -80
 shot t_home_off.png
 key w1 up
 press FX
 wait 800
 release FX
 wait 2300
+said NOTHING CHANGED
 shot t_fx_nothing.png
 tap FX
 wait 300

@@ -1,3 +1,4 @@
+peakreset
 wait 400
 tap GLO
 wait 600
@@ -11,12 +12,17 @@ turn SELECT 2
 wait 400
 turn K1 8
 wait 600
+expect peak_db_max -80
 shot s_style.png
+peakreset
 key w1 down 100
 key w3 down 100
 key w5 down 100
 wait 2200
+expect peak_db_min -40
+expect_out USB 90 37 64
 shot s_playing.png
+peakreset
 key w1 up
 key w3 up
 key w5 up
@@ -38,9 +44,12 @@ key w8 up
 wait 400
 turn SELECT 3
 wait 400
+expect peak_db_min -40
 shot s_layers.png
+peakreset
 turn SELECT 1
 wait 400
+expect peak_db_max -80
 shot s_onfm1.png
 tap HOME
 wait 600

@@ -11,24 +11,31 @@ turn SELECT 2
 wait 400
 turn K1 1
 wait 400
+peakreset
 key w1 down 100
 key w3 down 100
 wait 800
 key w5 down 100
 wait 800
+expect peak_db_min -40
+expect_out USB 90 37 64
 key w1 up
 key w3 up
 key w5 up
 wait 400
 turn K1 6
 wait 400
+peakreset
 key w2 down 100
 wait 2500
+expect peak_db_min -40
 key w2 up
 wait 300
 turn K1 27
 wait 300
+peakreset
 key w6 down 100
 wait 4500
+expect peak_db_min -40
 key w6 up
 wait 1500

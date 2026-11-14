@@ -1,3 +1,5 @@
+# the "said" lines read the screen-reader log: run with FM1B_SAID_LOG=FILE (run_sims.py sets it)
+peakreset
 wait 400
 turn PRESET 31
 wait 1500
@@ -5,6 +7,8 @@ key w1 down 100
 key w5 down 100
 key w8 down 100
 wait 1500
+said PD RESONANT
+expect peak_db_min -40
 shot m_home.png
 tap HOME
 wait 600
@@ -35,8 +39,10 @@ shot m_osc.png
 turn SELECT 1
 wait 600
 shot m_oscmix.png
+peakreset
 tap LFO
 wait 1200
+expect peak_db_min -40
 shot m_func.png
 turn SELECT -1
 wait 300
@@ -58,8 +64,10 @@ shot m_mseq.png
 tap LFO
 wait 900
 shot m_matrix.png
+peakreset
 turn ALGO 1
 wait 600
+expect peak_db_min -40
 shot m_hub.png
 key w1 up
 key w5 up
@@ -72,6 +80,7 @@ wait 700
 release EDIT
 release SEL
 wait 600
+said LEARN M1
 shot m_learn.png
 tap EDIT
 wait 600
@@ -110,10 +119,12 @@ shot m_banks.png
 tap SEQ
 wait 600
 shot m_song.png
+peakreset
 tap SEQ
 wait 400
 tap PLAY
 wait 1200
+expect peak_db_min -40
 shot m_notes.png
 tap SEQ
 wait 600
@@ -136,6 +147,7 @@ shot m_save.png
 tap OCT+
 wait 600
 shot m_library.png
+peakreset
 tap HOME
 wait 400
 turn PRESET 7
@@ -151,6 +163,7 @@ wait 300
 key w1 down 100
 key w5 down 100
 wait 900
+expect peak_db_min -40
 shot m_fxoff.png
 key w1 up
 key w5 up

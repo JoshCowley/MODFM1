@@ -1,13 +1,19 @@
+# the "said" lines read the screen-reader log: run with FM1B_SAID_LOG=FILE (run_sims.py sets it)
+peakreset
 wait 500
 key w7 down 110
 wait 150
+expect peak_db_min -40
 shot home.png
+peakreset
 key w7 up
 tap EDIT
 wait 350
 key w7 down 110
 wait 300
+expect peak_db_min -40
 shot plaits.png
+peakreset
 key w7 up
 turn ALGO 1
 turn ALGO 1
@@ -16,7 +22,10 @@ wait 350
 wait 400
 key w5 down 100
 wait 100
+expect peak_db_min -40
+said PLAITS
 shot braids.png
+peakreset
 key w5 up
 tap ENV
 tap ENV
@@ -26,18 +35,22 @@ tap ENV
 wait 500
 key w4 down 120
 wait 250
+expect peak_db_min -40
 shot rings.png
+peakreset
 key w4 up
 turn ALGO 1
 turn ALGO 1
 tap ENV
 wait 500
+expect peak_db_min -40
 shot filter.png
 tap LFO
 turn ALGO 1
 tap LFO
 wait 1200
 shot tides.png
+peakreset
 tap FX
 turn ALGO 1
 turn ALGO -1
@@ -45,6 +58,8 @@ tap FX
 wait 400
 key w7 down 100
 wait 300
+expect peak_db_min -40
+said EMPTIED FX 1
 shot delay.png
 key w7 up
 tap SAVE
@@ -57,6 +72,8 @@ wait 100
 shot savename.png
 tap SAVE
 wait 800
+said SAVED TO U01
+expect store_writes >0
 shot saved.png
 tap SAVE
 press OCT+
@@ -77,6 +94,7 @@ turn K3 1
 press OCT+
 release OCT+
 wait 400
+said COPIED TO U02
 shot copied.png
 tap HOME
 turn PRESET -1

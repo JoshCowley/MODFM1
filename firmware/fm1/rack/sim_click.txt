@@ -1,3 +1,5 @@
+# the "said" lines read the screen-reader log: run with FM1B_SAID_LOG=FILE (run_sims.py sets it)
+peakreset
 wait 500
 tap SEQ
 wait 300
@@ -6,9 +8,14 @@ wait 200
 wav click.wav
 tap PLAY
 wait 600
+expect peak_db_min -40
+said COUNT IN
 shot c_countin.png
+peakreset
 wait 2000
+expect peak_db_min -40
 shot c_rec.png
+peakreset
 key w9 down 100
 wait 200
 key w9 up
@@ -16,4 +23,5 @@ wait 1200
 wavstop
 tap PLAY
 wait 300
+expect peak_db_min -40
 shot c_after.png

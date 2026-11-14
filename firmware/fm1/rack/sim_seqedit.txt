@@ -1,3 +1,5 @@
+# the "said" lines read the screen-reader log: run with FM1B_SAID_LOG=FILE (run_sims.py sets it)
+peakreset
 wait 500
 tap SEQ
 wait 300
@@ -16,6 +18,7 @@ key w8 down 100
 wait 60
 key w8 up
 wait 300
+expect peak_db_min -40
 shot e_roll.png
 turn ALGO -1
 wait 200
@@ -24,6 +27,7 @@ wait 200
 shot e_picked.png
 tap EDIT
 wait 300
+said NOTE DELETED
 shot e_deleted.png
 press SEL
 wait 100
@@ -36,6 +40,7 @@ press SAVE
 wait 800
 release SAVE
 wait 300
+said COPIED 3 STEPS
 shot e_copied.png
 turn ALGO 2
 wait 200
@@ -43,6 +48,7 @@ press SAVE
 wait 800
 release SAVE
 wait 300
+said PASTED 3 STEPS
 shot e_pasted.png
 press SEL
 wait 100
@@ -52,4 +58,5 @@ release SEL
 wait 300
 tap EDIT
 wait 300
+said DELETED 2 STEPS
 shot e_lasso_deleted.png

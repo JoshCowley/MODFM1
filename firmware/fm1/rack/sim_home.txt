@@ -1,14 +1,20 @@
+peakreset
 wait 400
 turn PRESET 52
 wait 1500
 key w5 down 100
 key w9 down 100
 wait 400
+expect peak_db_min -40
 shot tidal.png
+peakreset
 turn PRESET -9
 wait 1500
 key w12 down 110
 wait 200
+expect peak_db_min -40
 shot resonator.png
+peakreset
 wait 600
+expect peak_db_min -40
 shot resonator2.png

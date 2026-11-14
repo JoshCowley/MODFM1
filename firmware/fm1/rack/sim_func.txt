@@ -1,14 +1,22 @@
+# the "said" lines read the screen-reader log: run with FM1B_SAID_LOG=FILE (run_sims.py sets it)
+peakreset
 wait 400
 tap LFO
 wait 400
 turn ALGO 4
 wait 200
+expect peak_db_max -80
 shot f_pick.png
+peakreset
 tap LFO
 wait 800
+expect peak_db_max -80
+said FUNC
 shot f_page1.png
+peakreset
 key w5 down 100
 wait 150
+expect peak_db_min -40
 shot f_page1b.png
 key w5 up
 turn SELECT 3

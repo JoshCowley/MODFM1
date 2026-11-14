@@ -1,3 +1,5 @@
+# the "said" lines read the screen-reader log: run with FM1B_SAID_LOG=FILE (run_sims.py sets it)
+peakreset
 wait 500
 tap GLO
 wait 400
@@ -28,6 +30,8 @@ turn K1 3
 wait 100
 release SEL
 wait 300
+expect peak_db_min -40
+expect_out USB 90 41 64
 shot l_lasso.png
 turn K2 2
 wait 200
@@ -40,6 +44,7 @@ turn K4 1
 wait 100
 release SEL
 wait 300
+said LASSO DYNAMICS FF
 shot l_group.png
 press SAVE
 wait 800
@@ -51,6 +56,7 @@ press SAVE
 wait 800
 release SAVE
 wait 300
+said PASTED 4 STEPS
 shot l_pasted.png
 tap PLAY
 wait 2300

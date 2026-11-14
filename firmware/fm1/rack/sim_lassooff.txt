@@ -1,3 +1,5 @@
+# the "said" lines read the screen-reader log: run with FM1B_SAID_LOG=FILE (run_sims.py sets it)
+peakreset
 wait 500
 tap SEQ
 wait 300
@@ -16,9 +18,13 @@ turn K1 2
 wait 100
 release SEL
 wait 300
+expect peak_db_min -40
 shot o_lasso.png
+peakreset
 tap SEL
 wait 600
+expect peak_db_max -80
+said LASSO OFF
 shot o_off.png
 tap SEL
 wait 600

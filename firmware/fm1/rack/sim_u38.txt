@@ -1,3 +1,4 @@
+# the "said" lines read the screen-reader log: run with FM1B_SAID_LOG=FILE (run_sims.py sets it)
 wait 500
 tap GLO
 wait 400
@@ -23,6 +24,7 @@ tap SEL
 wait 100
 tap SEL
 wait 500
+said CHORDS OFF
 shot u_chords_off.png
 peakreset
 key w11 down 100
@@ -41,11 +43,14 @@ shot u_sel_style.png
 turn SELECT 2
 wait 400
 shot u_sel_chordarp.png
+peakreset
 tap ARP
 wait 500
 turn SELECT 4
 wait 400
+expect peak_db_max -80
 shot u_arp_last.png
+peakreset
 tap HOME
 wait 400
 tap SEL
@@ -54,4 +59,6 @@ tap SEL
 wait 100
 tap SEL
 wait 500
+said CHORDS: SEND OFF
+expect peak_db_max -80
 shot u_send_off.png

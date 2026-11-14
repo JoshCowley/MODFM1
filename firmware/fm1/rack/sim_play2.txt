@@ -1,3 +1,4 @@
+peakreset
 wait 400
 tap GLO
 turn SELECT 3
@@ -11,6 +12,9 @@ wait 100
 key b1 down 80
 key w11 down 100
 wait 100
+expect peak_db_min -40
+expect_out USB 90 4C 64
+expect_out USB 90 4B 64
 shot zone_min.png
 key w11 up
 key b1 up

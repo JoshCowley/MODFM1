@@ -1,9 +1,11 @@
+# the "said" lines read the screen-reader log: run with FM1B_SAID_LOG=FILE (run_sims.py sets it)
 wait 500
 shot home.png
 tap EDIT
 wait 350
 wait 300
 shot src.png
+peakreset
 tap SEQ
 wait 200
 key w7 down 100
@@ -21,9 +23,12 @@ key w8 down 100
 wait 60
 key w8 up
 wait 100
+expect peak_db_min -40
 shot notes.png
+peakreset
 tap PLAY
 wait 700
+expect peak_db_min -40
 shot notes_play.png
 tap SEQ
 wait 200
@@ -32,10 +37,13 @@ tap SEQ
 turn K1 40
 wait 200
 shot spice.png
+peakreset
 tap SEQ
 turn K1 1
 turn ALGO 1
 wait 300
+expect peak_db_min -40
+said ALGO LEFT: UNDO
 shot gen.png
 tap SEQ
 wait 200
@@ -58,8 +66,10 @@ tap LFO
 tap LFO
 wait 400
 shot mseq.png
+peakreset
 tap HOME
 wait 400
+expect peak_db_min -40
 shot home_play.png
 tap PLAY
 wait 200

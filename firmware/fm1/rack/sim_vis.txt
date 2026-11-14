@@ -1,27 +1,37 @@
+# the "said" lines read the screen-reader log: run with FM1B_SAID_LOG=FILE (run_sims.py sets it)
 wait 400
 tap FX
 turn ALGO -2
 wait 50
 shot picker.png
+peakreset
 tap FX
 wait 300
 key w9 down 110
 wait 120
 key w9 up
 wait 400
+expect peak_db_min -40
+said REVERB
 shot delay.png
+peakreset
 tap FX
 turn ALGO 2
 tap FX
 wait 300
 key w7 down 110
 wait 500
+expect peak_db_min -40
+said EMPTIED FX 1
 shot reverb.png
+peakreset
 key w7 up
 tap LFO
 turn ALGO 3
 tap LFO
 wait 1500
+expect peak_db_min -40
+said GRIDS
 shot grids.png
 tap SAVE
 press OCT+

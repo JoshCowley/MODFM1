@@ -1,3 +1,4 @@
+peakreset
 wait 500
 tap GLO
 wait 400
@@ -19,13 +20,16 @@ turn SELECT 4
 wait 300
 turn K1 60
 wait 300
+expect peak_db_max -80
 shot f_feel.png
 tap SEQ
 wait 300
+peakreset
 key w11 down 100
 wait 80
 key w11 up
 wait 300
+expect peak_db_min -40
 turn ALGO -1
 wait 200
 tap PLAY

@@ -1,3 +1,4 @@
+peakreset
 wait 400
 tap EDIT
 wait 350
@@ -12,6 +13,7 @@ turn K1 -20
 wait 100
 key w7 down 100
 wait 300
+expect peak_db_min -40
 shot osc_mix.png
 turn SELECT -1
 wait 100
@@ -25,11 +27,13 @@ wait 100
 tap EDIT
 wait 100
 shot learn_home.png
+peakreset
 tap EDIT
 wait 350
 wait 100
 turn K3 12
 wait 100
+expect peak_db_max -80
 shot learn_src.png
 tap EDIT
 wait 350
@@ -56,8 +60,10 @@ shot hub_env2.png
 turn ALGO 1
 wait 100
 shot hub_edit.png
+peakreset
 turn ALGO 1
 wait 100
+expect peak_db_max -80
 shot hub_osc.png
 turn ALGO 1
 wait 100

@@ -1,3 +1,5 @@
+# the "said" lines read the screen-reader log: run with FM1B_SAID_LOG=FILE (run_sims.py sets it)
+peakreset
 wait 400
 tap GLO
 wait 600
@@ -9,7 +11,9 @@ tap SEL
 wait 600
 turn SELECT 4
 wait 400
+expect peak_db_max -80
 shot y_chordarp.png
+peakreset
 tap HOME
 wait 600
 tap HOME
@@ -26,9 +30,11 @@ turn K1 -1
 wait 300
 tap HOME
 wait 500
+expect peak_db_min -40
 shot y_chord_fm1_off.png
 wait 1500
 shot y_home_warn.png
+peakreset
 key w3 down 100
 wait 300
 key w3 up
@@ -39,7 +45,11 @@ tap SEL
 wait 100
 tap SEL
 wait 450
+expect peak_db_max -80
+expect_out USB 90 3B 64
+said CHORDS: SEND OFF
 shot y_chord_send_off.png
+peakreset
 key w5 down 100
 wait 300
 key w5 up
@@ -72,7 +82,12 @@ tap ARP
 wait 100
 tap ARP
 wait 450
+expect peak_db_min -40
+expect_out USB 92 37 64
+said ARP: SEND OFF
 shot y_arp_send_off.png
+peakreset
+out
 key w3 down 100
 wait 700
 key w3 up
@@ -81,6 +96,9 @@ tap ARP
 wait 100
 tap ARP
 wait 450
+expect peak_db_min -40
+expect_no_out USB 92 3B 64
+said ARP: ON FM-1 OFF
 shot y_arp_fm1_off.png
 tap SEL
 wait 600

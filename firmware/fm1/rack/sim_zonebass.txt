@@ -14,6 +14,7 @@ wait 300
 turn K3 2
 wait 300
 shot z_zone_page.png
+peakreset
 turn SELECT 1
 wait 300
 turn K1 8
@@ -27,6 +28,9 @@ wait 300
 key w2 down 100
 key w9 down 100
 wait 1200
+expect peak_db_min -40
+expect_out USB 90 45 64
+expect_out USB 91 2D 64
 shot z_playing.png
 key w9 up
 key w2 up

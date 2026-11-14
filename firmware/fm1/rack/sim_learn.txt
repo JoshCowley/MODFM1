@@ -1,3 +1,4 @@
+# the "said" lines read the screen-reader log: run with FM1B_SAID_LOG=FILE (run_sims.py sets it)
 tap HOME
 wait 600
 press SEL
@@ -17,6 +18,7 @@ release SEL
 wait 100
 release EDIT
 wait 600
+said LEARN M1
 shot l_learn_on.png
 press SEL
 press EDIT
@@ -24,6 +26,7 @@ wait 300
 release EDIT
 release SEL
 wait 600
+unsaid LEARN DONE
 shot l_short_combo.png
 press EDIT
 press SEL
@@ -31,4 +34,5 @@ wait 700
 release SEL
 release EDIT
 wait 600
+said LEARN DONE
 shot l_learn_off.png

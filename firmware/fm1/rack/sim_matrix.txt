@@ -1,3 +1,4 @@
+# the "said" lines read the screen-reader log: run with FM1B_SAID_LOG=FILE (run_sims.py sets it)
 wait 400
 turn PRESET 52
 wait 1500
@@ -5,6 +6,7 @@ tap EDIT
 wait 400
 turn SELECT 3
 wait 200
+said CH NYLON
 shot modpage.png
 turn K1 3
 turn K3 30
@@ -16,12 +18,14 @@ turn K2 2
 turn K3 -20
 wait 200
 shot modpage3.png
+peakreset
 tap LFO
 wait 100
 tap LFO
 wait 400
 turn ALGO 1
 wait 200
+expect peak_db_max -80
 shot targets.png
 tap HOME
 wait 300
