@@ -2,6 +2,8 @@
 peakreset
 wait 400
 tap LFO
+wait 450
+tap LFO
 wait 400
 turn ALGO 4
 wait 200

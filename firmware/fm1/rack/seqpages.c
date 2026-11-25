@@ -11,7 +11,7 @@
  * values, drawn as dials. The pages draw a 94-row area in three bands (the canvas holds 40 rows). */
 
 enum { SQP_NOTES, SQP_PATTERN, SQP_SPICE, SQP_GEN, SQP_BANKS, SQP_SONG, SQP_N };
-static const char *const SQP_NAME[SQP_N] = {"NOTES", "PATTERN", "SPICE", "GEN", "BANKS", "SONG"};
+static const char *const SQP_NAME[SQP_N] = {"NOTES", "PATTERN", "SPICE + CHANCE", "GENERATE", "BANKS", "SONG"};
 static const char *const GEN_TOOLS[] = {"EUCLID", "RANDOM", "ACID", "ARP UP", "ARP UPDN", "BERLIN", "OCTAVES", "OFFBEAT",
                                         "ROLLING", "STABS", "PROGRESS", "GATES", "SHIFT >", "SHIFT <", "REVERSE", "DOUBLE",
                                         "HALF", "CLEAR"};
@@ -1002,9 +1002,8 @@ static void seq_buttons(uint32_t press, uint32_t btn)
         } else if (mn.page != PG_SEQ) {       /* to the sequencer: the page it was on */
             go(PG_SEQ);
             mn.sub = sp.seq_sub;
-        } else {
-            mn.sub = sp.seq_sub = (mn.sub + 1) % SQP_N;
-        }
+        }                                     /* (update 64, from Phase 2 2.34: tapped again it stays; SELECT turns the pages. The
+                                                 drum pages, when they come, are its second group) */
         sp.seq_at = 0;
         ui.redraw = 1;
     }

@@ -1323,6 +1323,10 @@ int app_expect(const char *what, int *got)
         *got = rk_fm1_status(9);
         return 1;
     }
+    if (same(what, "page") || same(what, "sub")) {   /* (update 64) the menu's page (menus.c PG_*: 0 HOME, 8 AMP, 9 LFO) and its page within */
+        *got = same(what, "page") ? mn.page : mn.sub;
+        return 1;
+    }
     return 0;
 }
 /* sim: "ghost NOTE" starts a voice behind the play layer's back (a note-on whose off was lost); "dropoffs 1|0" */

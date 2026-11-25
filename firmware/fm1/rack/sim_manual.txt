@@ -104,32 +104,32 @@ wait 600
 shot m_glo.png
 tap SEQ
 wait 400
-tap SEQ
+turn SELECT 1
 wait 300
-tap SEQ
+turn SELECT 1
 wait 300
-tap SEQ
+turn SELECT 1
 wait 600
 turn ALGO 1
 wait 600
 shot m_gen.png
-tap SEQ
+turn SELECT 1
 wait 600
 shot m_banks.png
-tap SEQ
+turn SELECT 1
 wait 600
 shot m_song.png
 peakreset
-tap SEQ
+turn SELECT 1
 wait 400
 tap PLAY
 wait 1200
 expect peak_db_min -40
 shot m_notes.png
-tap SEQ
+turn SELECT 1
 wait 600
 shot m_pattern.png
-tap SEQ
+turn SELECT 1
 wait 600
 shot m_spice.png
 press SEQ

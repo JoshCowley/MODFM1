@@ -30,25 +30,25 @@ tap PLAY
 wait 700
 expect peak_db_min -40
 shot notes_play.png
-tap SEQ
+turn SELECT 1
 wait 200
 shot pattern.png
-tap SEQ
+turn SELECT 1
 turn K1 40
 wait 200
 shot spice.png
 peakreset
-tap SEQ
+turn SELECT 1
 turn K1 1
 turn ALGO 1
 wait 300
 expect peak_db_min -40
 said ALGO LEFT: UNDO
 shot gen.png
-tap SEQ
+turn SELECT 1
 wait 200
 shot banks.png
-tap SEQ
+turn SELECT 1
 turn K2 1
 wait 200
 shot song.png
@@ -61,8 +61,11 @@ key w2 up
 release SEQ
 wait 100
 tap LFO
+wait 450
 tap LFO
+wait 450
 tap LFO
+wait 450
 tap LFO
 wait 400
 shot mseq.png

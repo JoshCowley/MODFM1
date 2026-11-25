@@ -15,7 +15,6 @@ expect peak_db_min -40
 said REVERB
 shot delay.png
 peakreset
-tap FX
 turn ALGO 2
 tap FX
 wait 300
@@ -27,6 +26,9 @@ shot reverb.png
 peakreset
 key w7 up
 tap LFO
+wait 450
+tap LFO
+wait 450
 turn ALGO 3
 tap LFO
 wait 1500

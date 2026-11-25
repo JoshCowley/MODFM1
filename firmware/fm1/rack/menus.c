@@ -3,9 +3,10 @@
  * app.c (included after the screen's helpers). The page's buttons, as printed on the FM-1:
  *
  *   EDIT   the source (SRC), then OSC     ENV   AMP, then the shaper (SHP)
- *   LFO    MOD A, MOD B, then the LFOs    FX    FX 1, then FX 2
- *   ARP    the matrix, then the arp       HOME  home; on home, the rack and back
- *   SEL    scale + chord, then the keys   GLO   GLOBAL: settings, playing, tuning, MIDI, master, system
+ *   LFO    LFO, MOD A, MOD B, MSEQ, MATRIX    FX    FX 1, then FX 2
+ *   ARP    the arp (4 pages)              HOME  home; on home, the rack and back
+ *   SEL    scale + chord, keys, bass style, humanise   GLO   GLOBAL: tempo, touch, tuning, MIDI, EQ, CPU, click, display, layer MIDI, chord + arp
+ *   (update 64, from Phase 2 2.34: tap a button again = its next page of the group, as above; SELECT = the pages inside it)
  *
  * On a module's page: SELECT turns its pages, K1-K4 its four parameters, ALGORITHM opens the picker (press the
  * slot's button again to load the module shown; HOME closes it). On AMP and the LFOs the same; the LFOs' last three
@@ -48,6 +49,7 @@ static struct {
     uint32_t combo_at;                        /* SEL + EDIT both went down (held: LEARN on or off), 0 both up */
     int combo_done;
     uint32_t lfo_at;                          /* LFO tapped, waiting for a second tap (two taps: the MATRIX) */
+    int lfo_pend;                             /* (2.34) that tap was on an LFO page: its group step waits for the 0.3 s */
     uint32_t sel_tap, arp_tap, arp_at;        /* SEL / ARP let go, waiting for another tap; ARP went down */
     int sel_n, arp_n, arp_long;               /* taps so far: 1 the page, 2 and 3 their toggles */
     int tap_pg, tap_sub;                      /* the page before a first tap opened SEL / ARP (two or three: back to it) */
@@ -82,24 +84,38 @@ static const ui_mod_t *ui_mod(int id)
 static int page_slot(int pg) { return pg >= PG_SRC && pg <= PG_FX2 ? pg - PG_SRC : pg == PG_AMP || pg == PG_OSC ? RS_AMP : pg == PG_LFO ? RS_LFO : -1; }
 static int pofs(int pg) { return pg == PG_OSC ? OSC_P0 : 0; }   /* the page's first parameter in its slot */
 static int is_fixed(int pg) { return pg >= PG_SEL && pg <= PG_ARP; }
-/* SEL's pages 3-5 (update 38: the MIDI controller pages, STYLE, LAYER MIDI CH, CHORD + ARP, moved from ARP) show
- * ARP's settings 3-5: the page whose values a fixed page shows */
-#define SEL_OWN 2                             /* SEL's own pages; ARP keeps 2 */
-static int data_pg(int pg) { return pg == PG_SEL && mn.sub >= SEL_OWN ? PG_ARP : pg; }
-/* RHYTHM (update 48): SEL's pages 7-8 are ARP's 6-7; K1 the generator shown (GEN), K2-K4 its values (the CHORD's and
- * the ARP's sit on ARP pages 8-11, never shown): the parameter knob k sets there, or -1 */
-#define RHY_PG 6
+/* Where the values of SEL's, GLOBAL's and ARP's pages sit (Nov 2026, after Josh: LAYER MIDI CH and CHORD + ARP in GLOBAL,
+ * the rhythm in ARP): a page past the menu's own pages shows ARP's table (set.arp: the values and what is saved are
+ * unchanged); data_sub() is the page of that table. */
+#define SEL_OWN 2                             /* SEL's own pages (SCALE + CHORD, KEYS + STRUM) */
+#define GLO_OWN 8                             /* GLOBAL's own pages; LAYER MIDI CH and CHORD + ARP follow */
+#define ARP_OWN 2                             /* ARP's own pages; RHYTHM and CHANCE follow */
+#define RHY_PG 6                              /* ARP's table pages 6-7: the rhythm rings' */
+static const uint8_t SEL_PG_MAP[] = {2, 5};   /* SEL's pages past its own: STYLE, FEEL */
+static int data_sub(int pg, int sub)
+{
+    if (pg == PG_SEL && sub >= SEL_OWN) return SEL_PG_MAP[sub - SEL_OWN];
+    if (pg == PG_GLO && sub >= GLO_OWN) return sub - GLO_OWN + 3;
+    if (pg == PG_ARP && sub >= ARP_OWN) return sub - ARP_OWN + RHY_PG;
+    return sub;
+}
+static int data_pg(int pg) { return (pg == PG_SEL && mn.sub >= SEL_OWN) || (pg == PG_GLO && mn.sub >= GLO_OWN) ? PG_ARP : pg; }
+/* RHYTHM: K1 the generator shown (GEN), K2-K4 its values (the CHORD's and the ARP's sit on ARP table pages 8-11, never
+ * shown): the parameter knob k sets there, or -1 */
 static void fixed_controls(int pg);
 static int rhy_pi(int pg, int sub, int k)
 {
     int g = (int)(set.arp[A_RGEN] + 0.5f);
-    if (pg != PG_SEL || (sub != RHY_PG && sub != RHY_PG + 1))
+    if ((pg != PG_SEL && pg != PG_ARP) || data_sub(pg, sub) < RHY_PG)
         return -2;                            /* not a RHYTHM page */
     if (k == 0)
         return A_RGEN;
     if (k > 3)
         return -1;
-    return A_R0 + g * 6 + (sub == RHY_PG ? 0 : 3) + k - 1;
+    {   /* page 1: HITS, STEPS, TURN (the values' places in a generator: 0 HITS, 1 TURN, 2 STEPS); page 2: PATTERN, CHANCE, MUTATE */
+        static const uint8_t RK[2][3] = {{RF_HIT, RF_LEN, RF_ROT}, {RF_MODE, RF_CH, RF_MUT}};
+        return A_R0 + g * 6 + RK[data_sub(pg, sub) - RHY_PG][k - 1];
+    }
 }
 static float *page_vals(int pg) { return pg == PG_GLO ? set.glo : pg == PG_SEL ? set.sel : pg == PG_ARP ? set.arp : 0; }
 static uint16_t fixed_colour(int pg) { return pg == PG_GLO ? K_GLO : pg == PG_SEL ? K_CHD : K_ARP; }
@@ -157,10 +173,13 @@ static uint16_t kc(int pi, uint16_t c)        /* parameter pi's knob's colour wh
 static int npages(int pg)
 {
     const ui_mod_t *m = page_mod(pg);
-    if (pg == PG_SEL) return SEL_OWN + 6;
-    if (pg == PG_ARP) return 2;
+    if (pg == PG_SEL) return SEL_OWN + (int)sizeof SEL_PG_MAP;
+    if (pg == PG_GLO) return GLO_OWN + 2;
+    if (pg == PG_ARP) return ARP_OWN + 2;
     return m ? m->npages + (pg == PG_LFO ? 3 : 0) + (has_mod_page(pg) ? MOD_ROWS : 0) : 1;
 }
+/* a page SELECT steps over (Phase 2's FILTER ADSR page; FM1 Rack has none yet) */
+static int sub_hidden(int pg, int sub) { (void)pg; (void)sub; return 0; }
 static int is_mod_sub(int pg) { const ui_mod_t *m = page_mod(pg); return m && has_mod_page(pg) && mn.sub >= m->npages; }
 
 /* ---------------------------------------------------------- values as the page shows them */
@@ -937,6 +956,16 @@ static void draw_mod_page(int pg)
         help("SELECT: ROW  K1 SRC K2 TARGET K3 AMT K4 VIA");
 }
 
+/* a fixed page's one-line help (the line under the controls) */
+static const char *fixed_help(int pg)
+{
+    if (pg == PG_GLO && mn.sub == 5) return "SELECT: PAGE   (MEASURED LIVE)";
+    if (rhy_pi(pg, mn.sub, 0) >= 0)
+        return data_sub(pg, mn.sub) == RHY_PG ? "HITS SPREAD EVENLY; TURN MOVES THEM" : "PATTERN: WHAT PLAYS  CHANCE: PER HIT";
+    if (pg == PG_GLO && mn.sub == 8) return "EACH LAYER'S MIDI CHANNEL: OFF OR 1-16";
+    if (pg == PG_GLO && mn.sub == 9) return "WHERE CHORDS AND ARP SOUND: FM-1, MIDI";
+    return "SELECT: PAGE   K1-K4: VALUES";
+}
 static void draw_param_page(int pg)
 {
     const ui_mod_t *m = page_mod(pg);
@@ -955,20 +984,18 @@ static void draw_param_page(int pg)
         mn.sub = npages(pg) - 1;
     title[0] = 0;
     if (is_fixed(pg)) {
-        static const char *const GT[] = {"SETTINGS", "PLAYING", "TUNING", "MIDI", "MASTER", "SYSTEM", "CLICK", "DISPLAY"};
-        static const char *const ST[] = {"SCALE + CHORD", "KEYS + STRUM", "STYLE", "LAYER MIDI CH", "CHORD + ARP", "FEEL",
-                                         "RHYTHM", "RHYTHM CHANCE"},
-                          *const AT[] = {"ARPEGGIATOR", "HOLD + TURING"};
-        int ic = pg == PG_GLO ? (mn.sub == 3 ? IC_MIDI : mn.sub == 4 ? IC_OUT : IC_GLOBAL) : pg == PG_SEL ? (mn.sub ? IC_SCALE : IC_CHORD) : IC_ARP;
-        header(pg == PG_GLO ? "GLO" : pg == PG_SEL ? "SEL" : "ARP", c, pg == PG_GLO ? GT[mn.sub % 8] : pg == PG_SEL ? ST[mn.sub % 8] : AT[mn.sub & 1],
+        static const char *const GT[] = {"TEMPO + VOICES", "TOUCH + LEDS", "TUNING + BEND", "MIDI", "EQ + COMP", "CPU + MEMORY", "CLICK + COUNT IN", "DISPLAY", "LAYER MIDI CH", "CHORD + ARP"};
+        static const char *const ST[] = {"SCALE + CHORD", "KEYS + STRUM", "BASS STYLE", "HUMANISE"},
+                          *const AT[] = {"ARPEGGIATOR", "HOLD + TURING", "RHYTHM: WHICH STEPS", "CHANCE: HOW OFTEN"};
+        int ic = pg == PG_GLO ? (mn.sub == 3 || mn.sub == 8 ? IC_MIDI : mn.sub == 4 ? IC_OUT : IC_GLOBAL) : pg == PG_SEL ? (mn.sub ? IC_SCALE : IC_CHORD) : IC_ARP;
+        header(pg == PG_GLO ? "GLO" : pg == PG_SEL ? "SEL" : "ARP", c, pg == PG_GLO ? GT[mn.sub % 10] : pg == PG_SEL ? ST[mn.sub % 4] : AT[mn.sub & 3],
                ic, npages(pg), mn.sub);
         page_well(pg);
         if (pg == PG_GLO && mn.sub == 5)
             system_cells(c);
         else
             fixed_controls(pg);
-        help(pg == PG_GLO && mn.sub == 5 ? "SELECT: PAGE   (MEASURED LIVE)" : rhy_pi(pg, mn.sub, 0) >= 0 ? "K1: GENERATOR   K2-K4: ITS VALUES" : pg == PG_ARP ? "SELECT: PAGE   K1-K4: VALUES"
-             : "SELECT: PAGE   K1-K4: VALUES");
+        help(fixed_help(pg));
         return;
     }
     if (pg == PG_LFO && mn.sub >= m->npages) {
@@ -987,6 +1014,7 @@ static void draw_param_page(int pg)
     {
         int np = npages(pg), sb = mn.sub;
         if (has_mod_page(pg)) { np -= MOD_ROWS - 1; if (sb > m->npages) sb = m->npages; }   /* the MOD page: one dot */
+        if (pg == PG_LFO) np = m->npages + 3;     /* (update 64, from Phase 2 2.34) the LFO group: its pages and their TARGET pages */
         header(pg == PG_OSC ? "OSC" : SLOT_TAG[slot], c, is_mod_sub(pg) ? title : pg == PG_OSC ? (mn.sub ? "MIXER" : "OSCILLATOR") : title,
                pg == PG_AMP ? IC_AMP : pg == PG_LFO ? IC_LFO : pg == PG_OSC ? IC_KNOB : module_icon(m->id), np, sb);
     }
@@ -1001,8 +1029,8 @@ static void draw_param_page(int pg)
         return;
     }
     param_cells(pg);
-    help(pg == PG_OSC ? "SELECT: PAGE   K1-K4: VALUES   EDIT: SOURCE" : pg == PG_AMP || pg == PG_LFO ? "SELECT: PAGE   K1-K4: VALUES"
-         : "SELECT: PAGE   K1-K4: VALUES   ALGO: MODULE");
+    help(pg == PG_OSC || pg == PG_AMP || pg == PG_LFO ? "SELECT: PAGE  K1-K4: VALUES  TAP: NEXT GROUP"
+         : "SELECT: PAGE  TAP: NEXT GROUP  ALGO: MODULE");   /* (update 64: tap the button again for the next group) */
 }
 
 /* a fixed page's four controls (GLOBAL, SEL, ARP: their values in set.*), also each frame while the sound moves */
@@ -1010,14 +1038,15 @@ static void fixed_controls(int pg)
 {
     const ui_mod_t *m = page_mod(data_pg(pg));
     float *fv = page_vals(data_pg(pg));
-    int i, off;
+    int i, off, ds;
     uint16_t c = page_colour(pg);
     if (!m || mn.sub >= npages(pg) || (pg == PG_GLO && mn.sub == 5))
         return;
-    off = page_first(m, mn.sub);
+    ds = data_sub(pg, mn.sub);
+    off = page_first(m, ds);
     for (i = 0; i < 4; i++) {
         int ri = rhy_pi(pg, mn.sub, i), pi = ri == -2 ? off + i : ri;
-        const ui_param_t *p = ri == -2 ? (i < m->pages[mn.sub] ? &m->p[off + i] : 0) : ri >= 0 ? &m->p[ri] : 0;
+        const ui_param_t *p = ri == -2 ? (i < m->pages[ds] ? &m->p[off + i] : 0) : ri >= 0 ? &m->p[ri] : 0;
         if (picture_first(pg))
             gauge(i, p, p ? fv[pi] : 0.0f, p ? fv[pi] : 0.0f, 0);
         else
@@ -1297,38 +1326,31 @@ static void load_module(void)
     }
 }
 
-/* a page button: the pages it cycles through, as the page's resolve(); a second press on the picker's slot loads */
+/* a page button (2.34, after Josh: tap again = the next GROUP, SELECT = the next page inside the group): the groups it cycles
+ * through, as the page's resolve(); a second press on the picker's slot loads. A cycle entry is a page, or (PB_GATE) the LFO
+ * page's GATE PATTERN pages, which are a group of their own. A button of one group stays where it is when tapped again */
+#define PB_GATE 0x80u
+static int is_gate_sub(int pg) { (void)pg; return 0; }   /* (GATE PATTERN: not yet in FM1 Rack) */
+#define GATE_PAGES 2
 static void page_button(const uint8_t *cyc, int n)
 {
-    int i, at = -1;
+    int i, at = -1, cur = (int)mn.page | (is_gate_sub(mn.page) ? (int)PB_GATE : 0);
     if (mn.pick)
         for (i = 0; i < n; i++)
-            if (cyc[i] == mn.page) {
+            if ((int)(cyc[i] & 0x7fu) == mn.page) {
                 load_module();
                 ui.redraw = 1;
                 return;
             }
     for (i = 0; i < n; i++)
-        if (cyc[i] == mn.page)
+        if (cyc[i] == cur)
             at = i;
-    if (at >= 0) {                            /* (update 51, after Josh: a menu button pressed again turns its pages)
-                                                 on one of its pages: the next page dot, then the next of its pages */
-        const ui_mod_t *m = page_mod(mn.page);
-        int last = npages(mn.page) - 1;
-        if (has_mod_page(mn.page) && m)
-            last = m->npages;                 /* (the MOD page: one stop, not its four rows) */
-        if (mn.sub < last) {
-            mn.sub = is_mod_sub(mn.page) ? last : mn.sub + 1;
-            ui.redraw = 1;
-            return;
-        }
-        if (n == 1) {                         /* its one page: round to the first dot */
-            mn.sub = 0;
-            ui.redraw = 1;
-            return;
-        }
-    }
-    go(cyc[at < 0 ? 0 : (at + 1) % n]);
+    if (at >= 0 && n == 1)
+        return;
+    i = cyc[at < 0 ? 0 : (at + 1) % n];
+    go(i & 0x7f);
+    if (i & PB_GATE)
+        mn.sub = UI_LFO.npages + 3;
 }
 
 static void edited(void)
@@ -1472,9 +1494,10 @@ static void knob(int k, int32_t e)
         if (pi == -1)
             return;
         if (pi == -2) {
-            pi = page_first(m, mn.sub) + k;
-            if (k >= m->pages[mn.sub])
+            int ds = data_sub(mn.page, mn.sub);
+            if (k >= m->pages[ds])
                 return;
+            pi = page_first(m, ds) + k;
         }
         old = fv[pi];
         undo_note(UN_FIXED, dp, pi, old, 0, 0, 0);
@@ -1679,7 +1702,7 @@ static int menu_input(uint32_t press, uint32_t btn)
             voices_readout();
         oct_both = oc;
     }
-    static const uint8_t ENV_CYC[] = {PG_AMP, PG_SHP}, LFO_CYC[] = {PG_MODA, PG_MODB, PG_LFO, PG_MSEQ, PG_MATRIX}, FX_CYC[] = {PG_FX1, PG_FX2};
+    static const uint8_t ENV_CYC[] = {PG_AMP, PG_SHP}, LFO_CYC[] = {PG_LFO, PG_MODA, PG_MODB, PG_MSEQ, PG_MATRIX}, FX_CYC[] = {PG_FX1, PG_FX2};
     static const uint8_t SRC_CYC[] = {PG_SRC, PG_OSC}, ARP_CYC[] = {PG_ARP}, SEL_CYC[] = {PG_SEL}, GLO_CYC[] = {PG_GLO};
     int32_t e;
     int k, both = (btn >> B_EDIT & 1u) && (btn >> B_SEL & 1u);
@@ -1716,15 +1739,26 @@ static int menu_input(uint32_t press, uint32_t btn)
         mn.edit_at = 0;
     }
     if (press >> B_ENV & 1u) page_button(ENV_CYC, 2);
-    /* LFO (update 38): a tap turns the page at once; a second tap within 0.3 s: the MATRIX */
+    /* LFO (update 38; update 64, from Phase 2 2.34): a tap on another page opens the LFO page at once; a second tap within 0.3 s:
+     * the MATRIX; a tap on one of the LFO button's own pages waits that 0.3 s, then goes to the next one (so a double tap is only
+     * ever the MATRIX) */
     if (press >> B_LFO & 1u) {
         if (mn.lfo_at && plat_ms() - mn.lfo_at < EDIT_DOUBLE_MS) {
             mn.lfo_at = 0;
+            mn.lfo_pend = 0;
             go(PG_MATRIX);
         } else {
+            int here = mn.page == PG_LFO || mn.page == PG_MODA || mn.page == PG_MODB || mn.page == PG_MSEQ || mn.page == PG_MATRIX;
             mn.lfo_at = ms_stamp();
-            page_button(LFO_CYC, 5);
+            if (here && !mn.pick)
+                mn.lfo_pend = 1;
+            else
+                page_button(LFO_CYC, 5);
         }
+    }
+    if (mn.lfo_pend && !(btn >> B_LFO & 1u) && plat_ms() - mn.lfo_at >= EDIT_DOUBLE_MS) {
+        mn.lfo_pend = 0;
+        page_button(LFO_CYC, 5);
     }
     /* FX (14 Nov 2026): a tap turns the page when let go; held, FX on/off is armed: then one tap FX 1, two taps FX 2 */
     if (press >> B_FX & 1u) {
@@ -1909,8 +1943,14 @@ static int menu_input(uint32_t press, uint32_t btn)
         } else if (mn.page == PG_MATRIX) {
             mn.row = (mn.row + (e > 0 ? 1 : -1) + 12) % 12;   /* round (all pages loop) */
         } else if (!mn.pick) {
-            int np = npages(mn.page);
-            mn.sub = (mn.sub + (e > 0 ? 1 : -1) + np) % np;
+            int lo = 0, n = npages(mn.page), d = e > 0 ? 1 : -1;   /* (2.34) round the page's group; the filter's hidden ADSR page is passed */
+            if (mn.page == PG_LFO) {
+                lo = is_gate_sub(PG_LFO) ? UI_LFO.npages + 3 : 0;
+                n = is_gate_sub(PG_LFO) ? GATE_PAGES : UI_LFO.npages + 3;
+            }
+            do
+                mn.sub = lo + (mn.sub - lo + d + n) % n;
+            while (sub_hidden(mn.page, mn.sub));
         }
         ui.redraw = 1;
     }

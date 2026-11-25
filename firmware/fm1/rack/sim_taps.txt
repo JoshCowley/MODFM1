@@ -10712,7 +10712,8 @@ key w12 up
 key w2 up
 wait 700
 expect gates_on 0
-wait 3000
+# (FM1 Rack update 64: this preset rings on longer after the keys are up: 5 s, not 3)
+wait 5000
 expect voices_on 0
 # WARM PAD STYLE: 8 keys, together
 key w1 down 100
@@ -10751,7 +10752,8 @@ key w12 up
 key w2 up
 wait 700
 expect gates_on 0
-wait 3000
+# (FM1 Rack update 64: this preset rings on longer after the keys are up: 5 s, not 3)
+wait 5000
 expect voices_on 0
 # WARM PAD STYLE: in order, one again
 key w3 down 100
@@ -10770,7 +10772,8 @@ wait 100
 key w8 up
 wait 700
 expect gates_on 0
-wait 3000
+# (FM1 Rack update 64: this preset rings on longer after the keys are up: 5 s, not 3)
+wait 5000
 expect voices_on 0
 # WARM PAD STYLE: octave moved while held
 key w5 down 100
@@ -10820,7 +10823,8 @@ key w12 up
 key w2 up
 wait 700
 expect gates_on 0
-wait 3000
+# (FM1 Rack update 64: this preset rings on longer after the keys are up: 5 s, not 3)
+wait 5000
 expect voices_on 0
 # WARM PAD STYLE, chords: 8 keys, together
 key w1 down 100
@@ -10859,7 +10863,8 @@ key w12 up
 key w2 up
 wait 700
 expect gates_on 0
-wait 3000
+# (FM1 Rack update 64: this preset rings on longer after the keys are up: 5 s, not 3)
+wait 5000
 expect voices_on 0
 # WARM PAD STYLE, chords: in order, one again
 key w3 down 100
@@ -10878,7 +10883,8 @@ wait 100
 key w8 up
 wait 700
 expect gates_on 0
-wait 3000
+# (FM1 Rack update 64: this preset rings on longer after the keys are up: 5 s, not 3)
+wait 5000
 expect voices_on 0
 # WARM PAD STYLE, chords: octave moved while held
 key w5 down 100
@@ -11046,7 +11052,8 @@ key w12 up
 key w2 up
 wait 700
 expect gates_on 0
-wait 3000
+# (FM1 Rack update 64: this preset rings on longer after the keys are up: 5 s, not 3)
+wait 5000
 expect voices_on 0
 # WARM PAD STYLE, arp, its FM-1 off: 8 keys, together
 key w1 down 100
@@ -11085,7 +11092,8 @@ key w12 up
 key w2 up
 wait 700
 expect gates_on 0
-wait 3000
+# (FM1 Rack update 64: this preset rings on longer after the keys are up: 5 s, not 3)
+wait 5000
 expect voices_on 0
 # WARM PAD STYLE, arp, its FM-1 off: in order, one again
 key w3 down 100
@@ -11104,7 +11112,8 @@ wait 100
 key w8 up
 wait 700
 expect gates_on 0
-wait 3000
+# (FM1 Rack update 64: this preset rings on longer after the keys are up: 5 s, not 3)
+wait 5000
 expect voices_on 0
 # WARM PAD STYLE, arp, its FM-1 off: octave moved while held
 key w5 down 100
