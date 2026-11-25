@@ -45,7 +45,8 @@ tap SEL
 wait 100
 tap SEL
 wait 450
-expect peak_db_max -80
+# (update 63: CHD FM-1 off, no STYLE: the keys still play the FM-1, Phase 2 2.20)
+expect peak_db_min -40
 expect_out USB 90 3B 64
 said CHORDS: SEND OFF
 shot y_chord_send_off.png

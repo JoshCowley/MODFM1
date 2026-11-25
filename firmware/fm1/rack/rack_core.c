@@ -45,6 +45,7 @@ void rk_fm1_fit(void);
 float rk_voice_env(int i);
 int rk_fm1_fit_needed(void);
 float rk_get_param(int slot, int param);
+float rk_eff_param(int slot, int param);
 float rk_get_route(int i, int *out);
 float *rk_monitor(int slot);
 void rk_set_worker(int (*run)(void (*)(uint32_t), uint32_t), int (*wait)(void));

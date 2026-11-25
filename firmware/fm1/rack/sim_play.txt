@@ -40,7 +40,8 @@ key w9 down 100
 key w11 down 100
 wait 700
 said ARP: ON FM-1 OFF
-expect peak_db_max -80
+# (update 63: ARP FM-1 off: the keys play the FM-1 themselves, the arp sends MIDI only; Phase 2 2.20)
+expect peak_db_min -40
 shot arp_updn.png
 peakreset
 key w7 up
@@ -51,7 +52,8 @@ wait 100
 key w7 down 100
 key w11 down 100
 wait 600
-expect peak_db_max -80
+# (update 63: as above)
+expect peak_db_min -40
 shot arp_turing.png
 key w7 up
 key w11 up
