@@ -51,7 +51,7 @@ void rk_set_worker(int (*run)(void (*)(uint32_t), uint32_t), int (*wait)(void));
 uint32_t rk_worker_blocks(void);
 
 typedef struct { const char *name, *cat; uint16_t at, len; uint8_t voices, mode; } rk_preset_t;
-typedef struct { uint8_t param; float lo, hi, span; } rk_meta_t;
+typedef struct { uint8_t param; int8_t lo, hi; } rk_meta_t;   /* (update 62: bytes; every range is a whole number and its span is hi - lo) */
 #include "presets.h"
 
 enum { RS_SRC, RS_SHP, RS_MODA, RS_MODB, RS_FX1, RS_FX2, RS_AMP, RS_GLO, RS_LFO, RS_N };
@@ -107,7 +107,7 @@ static void rc_meta(int slot, int key)
         if (META_OF[i].key == key)
             for (j = 0; j < META_OF[i].n; j++) {
                 const rk_meta_t *m = &META[META_OF[i].at + j];
-                rk_set_meta(slot, m->param, m->lo, m->hi, m->span);
+                rk_set_meta(slot, m->param, (float)m->lo, (float)m->hi, (float)(m->hi - m->lo));
             }
 }
 
@@ -332,7 +332,12 @@ static struct {
     volatile uint32_t quiet;                  /* (update 60) frames in a row the output stayed under -60 dB */
 } rc_audio;
 #define RC_FIN 441u                           /* 10 ms */
+#ifdef APP_BLOCK                              /* the firmware: a block is APP_BLOCK codec frames, always (fm1-base's REND_FRAMES), at most 279 engine frames */
+#define RC_BUFN 288u                          /* engine frames a block at most (update 62, from Phase 2 2.42: was 512; the engine's OUTN is the same, fm1.toml RACK_OUTN) */
+typedef char rc_bufn_check[RC_BUFN >= APP_BLOCK * 48000u / 44100u + 2u ? 1 : -1];
+#else
 #define RC_BUFN 512u                          /* engine frames a block at most (256 codec frames need ~280; update 44: was 1024) */
+#endif
 static float rc_buf_l[RC_BUFN + 1u], rc_buf_r[RC_BUFN + 1u];  /* position 0: the last frame; then this block's */
 /* the screen's scope: the last 1024 output frames (mono, 16-bit), written by the audio interrupt, read by the main
  * loop (a frame torn between the two only draws one wrong pixel) */
