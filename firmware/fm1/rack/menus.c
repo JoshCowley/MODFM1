@@ -141,7 +141,37 @@ static uint16_t slot_colour(int slot)
     return slot >= 0 && slot < 9 ? C[slot] : K_FG;
 }
 static const char *const SLOT_TAG[] = {"SRC", "SHP", "MOD A", "MOD B", "FX 1", "FX 2", "AMP", "GLO", "LFO"};
-static uint16_t page_colour(int pg) { return is_fixed(pg) ? fixed_colour(pg) : pg == PG_OSC ? K_OSC : pg == PG_SEQ ? K_SEQC : pg == PG_MSEQ ? K_LFO : slot_colour(page_slot(pg)); }
+/* the colour of a module (update 65, from Phase 2's update 40: HOME's icon and its page agree) */
+static uint16_t id_colour(int id)
+{
+    switch (id) {
+    case 1: return K_C_PLAITS;
+    case 2: return K_C_BRAIDS;
+    case 10: return K_C_RINGS;
+    case 12: return K_C_FILTER;
+    case 20: return K_C_PEAKS;
+    case 21: return K_C_TIDES;
+    case 23: return K_C_GRIDS;
+    case 24: return K_C_FUNC;
+    case 31: return K_C_DELAY;
+    case 32: return K_C_REVERB;
+    case 33: return K_C_CHORUS;
+    default: return 0;
+    }
+}
+static uint16_t page_colour(int pg)
+{
+    uint16_t c = 0;
+    if (is_fixed(pg)) return fixed_colour(pg);
+    if (pg == PG_OSC) return K_OSC;
+    if (pg == PG_SEQ) return K_SEQC;
+    if (pg == PG_MSEQ) return K_C_MSEQ;
+    if (pg == PG_MATRIX) return K_C_KNOB;
+    if (pg == PG_LFO) return K_C_LFO;
+    if (pg >= PG_SRC && pg <= PG_FX2 && page_mod(pg))
+        c = id_colour(page_mod(pg)->id);
+    return c ? c : slot_colour(page_slot(pg));
+}
 static void choices(int slot, const uint8_t **ch, int *n)
 {
     if (slot == RS_SRC) { *ch = SRC_CH; *n = 2; }
@@ -156,6 +186,7 @@ static int page_first(const ui_mod_t *m, int sub)
         o += m->pages[i];
     return o;
 }
+static int page_ix(const ui_mod_t *m, int sub, int k) { return page_first(m, sub) + k; }   /* (the parameter on knob k of page sub) */
 /* a module, AMP or OSC page ends in its MOD page (12 Nov 2026, after the Dirtywave M8's mod slots): the matrix rows
  * into that module, four at a time. SELECT steps through its four rows as it steps through pages (MOD_ROWS subs) */
 #define MOD_ROWS 4
@@ -445,6 +476,16 @@ static void adsr(int32_t w, int32_t h, uint16_t c)
 #undef cv_pset
 #undef cv_rect
 #undef rrect
+/* (update 65) what Phase 2's pictures read that FM1 Rack does not have yet: JAM, the GATE PATTERN, the knobs' names per preset
+ * (each set here until its feature comes) */
+#define JAM_IS_ON 0
+#define JAM_ACT 0.0f
+#define GATE_SRC(s) 0
+#define GATE_ACT 0.0f
+#define HAS_MNAMES 0
+#define MNAME(e, k) ""
+#define MACRO_TARGET(k, i, o) 0
+#include "vis_clouds.c"                     /* (update 65, from Phase 2: the picture family, HOME and the module pictures) */
 
 static void well(int pg, const ui_mod_t *m, uint16_t c)
 {
@@ -982,6 +1023,10 @@ static void draw_param_page(int pg)
     }
     if (mn.sub >= npages(pg))
         mn.sub = npages(pg) - 1;
+    if (pic_scene(pg) >= 0) {                 /* (update 65, from Phase 2's updates 7, 13, 15) every module's page: the picture to the read-outs, no header, no help line */
+        clouds_screen(pg, m, 0);
+        return;
+    }
     title[0] = 0;
     if (is_fixed(pg)) {
         static const char *const GT[] = {"TEMPO + VOICES", "TOUCH + LEDS", "TUNING + BEND", "MIDI", "EQ + COMP", "CPU + MEMORY", "CLICK + COUNT IN", "DISPLAY", "LAYER MIDI CH", "CHORD + ARP"};
@@ -1123,7 +1168,7 @@ static void draw_hub(void)
     int rows[12], n = hub_sorted(rows), k, top, sel = mn.hrow[1], lastslot = -99;
     char t[32];
     if (sel >= n) sel = mn.hrow[1] = n ? n - 1 : 0;
-    header("MATRIX", K_MX, "BY TARGET", IC_MATRIX, NHUB, 1);
+    header("MATRIX", K_C_KNOB, "BY TARGET", IC_MATRIX, NHUB, 1);
     cv_begin(240, 16, K_BG);
     cv_text(8, 2, &FONT_T, "TARGET", K_DIM);
     cv_text(120, 2, &FONT_T, "FROM", K_DIM);
@@ -1147,7 +1192,7 @@ static void draw_hub(void)
             int32_t a = (int32_t)(amt * 100.0f + (amt < 0 ? -0.5f : 0.5f));
             if (isel) {
                 rrect(0, 0, 232, 22, K_SEL, 4);
-                cv_rect(0, 0, 2, 22, K_MX);
+                cv_rect(0, 0, 2, 22, K_C_KNOB);
             }
             dst_name(d, t);
             if (same) {                       /* under its slot's first row: the parameter alone, indented */
@@ -1194,7 +1239,7 @@ static void draw_matrix(void)
     cat(t, "ROW ");
     int_text(mn.row + 1, t + 4);
     cat(t, "/12");
-    header("MATRIX", K_MX, t, IC_MATRIX, NHUB, 0);
+    header("MATRIX", K_C_KNOB, t, IC_MATRIX, NHUB, 0);
     cv_begin(240, 16, K_BG);
     cv_text(8, 2, &FONT_T, "SOURCE", K_DIM);
     cv_text(72, 2, &FONT_T, "DESTINATION", K_DIM);
@@ -1211,7 +1256,7 @@ static void draw_matrix(void)
         cv_begin(232, 22, K_BG);
         if (sel) {
             rrect(0, 0, 232, 22, K_SEL, 4);
-            cv_rect(0, 0, 2, 22, K_MX);
+            cv_rect(0, 0, 2, 22, K_C_KNOB);
         }
         if (src) rrect(5, 8, 5, 5, on ? src_colour(src) : mix565(src_colour(src), K_BG, 100), 2);   /* its kind's colour */
         cv_text(13, 4, &FONT_T, src_name(src), on ? src_colour(src) : c);

@@ -511,6 +511,9 @@ static void vis_tick(void)
 }
 
 /* the well for a page: slot -1 the output's scope (home) */
+#ifndef VIS_OLD_MODULES
+#define VIS_OLD_MODULES 0
+#endif
 static void vis_draw(int slot, int id, int sub, uint16_t c)
 {
     const float *mon;
@@ -535,6 +538,7 @@ static void vis_draw(int slot, int id, int sub, uint16_t c)
         return;
     }
     switch (id) {
+#if VIS_OLD_MODULES                           /* (update 65: the module pages draw the picture family now; these only served the picker's preview, so left out for flash) */
     case 1: vis_plaits(mon, c); break;
     case 2: vis_braids(mon, c); break;
     case 10: vis_rings(mon, c); break;
@@ -549,6 +553,7 @@ static void vis_draw(int slot, int id, int sub, uint16_t c)
     case 31: vis_delay(mon, c); break;
     case 32: vis_reverb(mon, c); break;
     case 33: vis_chorus(mon, c); break;
+#endif
     default:
         cv_rect(4, 21, 220, 1, K_MID);
         scope(VW, VH, mix565(c, K_WELL, 150));
