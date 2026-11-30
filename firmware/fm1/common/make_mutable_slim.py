@@ -11,6 +11,9 @@ each copy. Every change leaves every sample the firmware makes exactly as it was
    filter tables nothing else reads are not linked.
 3. Braids' QuestionMark (digital shape 34 = macro shape 47) is past the shape list, which the engine clamps to 46
    (engine/rack.cc list_norm): its function is not compiled and its entry writes silence.
+4. (update 67) Rings' sine table: 5,121 floats (a sine and a quarter, for the chorus's cosine), but the only reader FM1
+   Rack links is the FM voice (fm_voice.h SineFm: entries 0-4096; the string-synth part with its chorus and ensemble is
+   not linked). The first 4,097 are kept: 4 KB less flash, the same numbers.
 Unlike Phase 2, FM1 Rack keeps every Braids and Rings model, so nothing else is withdrawn.
 """
 
@@ -67,6 +70,18 @@ def _digital(c):
     return c
 
 
+def _rings_sine(c):
+    a = c.index("\nconst float lut_sine[] = {")
+    b = c.index("};", a)
+    nums = c[c.index("{", a) + 1:b].split(",")
+    nums = [n.strip() for n in nums if n.strip()]
+    if len(nums) != 5121:
+        raise SystemExit("make_mutable_slim: Rings' lut_sine is not the 5,121 floats expected")
+    keep = nums[:4097]
+    body = "".join(("\n  " if i % 4 == 0 else " ") + v + "," for i, v in enumerate(keep))
+    return c[:a] + "\nconst float lut_sine[] = {   // (update 67: the first 4,097 of 5,121: what SineFm reads)" + body + "\n" + c[b:]
+
+
 def files(eur):
     """{path under units/: text}: the headers (braids/..., ...) and the sources as mi_*.cc names."""
     out = {}
@@ -74,5 +89,6 @@ def files(eur):
         out[rel] = (NOTE % (rel, "const tables")) + apply_list((eur / rel).read_text(), edits, rel)
     for rel, edits in SOURCES.items():
         out["mi_" + rel.replace("/", "_")] = (NOTE % (rel, "const tables")) + apply_list((eur / rel).read_text(), edits, rel)
+    out["mi_rings_resources.cc"] = (NOTE % ("rings/resources.cc", "lut_sine cut to what FM1 Rack reads")) + _rings_sine((eur / "rings/resources.cc").read_text())
     out["mi_braids_digital_oscillator.cc"] = (NOTE % ("braids/digital_oscillator.cc", "const table, QuestionMark left out")) + _digital((eur / "braids/digital_oscillator.cc").read_text())
     return out

@@ -201,14 +201,19 @@ def main():
     D, tail = defs(), tail_of(rec)
     out = []
     out_presets = fm1_presets(json.loads((WEB / "presets.json").read_text()))
-    for pr in out_presets:
+    from presets_bank45 import bank45           # update 66: the factory bank is INIT and 45 (bank45_rack.py), built from the older list
+    bank = bank45(out_presets)
+    for pr in bank:
         c = calls_for(pr, D, tail)
-        c["fm1"] = {k: pr[k] for k in ("fm1_voices", "osc") if k in pr}
+        c["fm1"] = {k: pr[k] for k in ("fm1_voices", "osc", "bank", "cat") if k in pr}
+        if "bank45" in pr:
+            c["fm1"]["mnames"] = pr["bank45"]["labels"]
+            c["fm1"]["src"] = pr["bank45"]["src"]      # the older preset it came from: save.c and app.c map old numbers to new ones
         out.append(c)
     OUT.write_text(json.dumps(out))
     print(f"{OUT.name}: {len(out)} presets")
     from presets_fm1 import macro_test         # not a factory preset: make_presets.py packs it for rack_host's check 8 only
-    MT.write_text(json.dumps([calls_for(macro_test(out_presets), D, tail)]))
+    MT.write_text(json.dumps([calls_for(macro_test(bank), D, tail)]))
     print(f"{MT.name}: 1 test preset")
 
 

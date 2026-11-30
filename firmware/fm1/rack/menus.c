@@ -482,9 +482,8 @@ static void adsr(int32_t w, int32_t h, uint16_t c)
 #define JAM_ACT 0.0f
 #define GATE_SRC(s) 0
 #define GATE_ACT 0.0f
-#define HAS_MNAMES 0
-#define MNAME(e, k) ""
-#define MACRO_TARGET(k, i, o) 0
+#define HAS_MNAMES 1
+#define MACRO_TARGET(k, i, o) rk_get_macro_target(k, i, o)
 #include "vis_clouds.c"                     /* (update 65, from Phase 2: the picture family, HOME and the module pictures) */
 
 static void well(int pg, const ui_mod_t *m, uint16_t c)

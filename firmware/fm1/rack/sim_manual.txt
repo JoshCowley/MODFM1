@@ -7,7 +7,7 @@ key w1 down 100
 key w5 down 100
 key w8 down 100
 wait 1500
-said PD RESONANT
+said STRING MACH
 expect peak_db_min -40
 shot m_home.png
 tap HOME

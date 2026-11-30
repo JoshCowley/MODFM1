@@ -61,7 +61,6 @@ float* out_r(void);
 float* monitor(int slot);
 float voice_env(int i);
 float get_param(int slot, int param);   // a parameter as set (before modulation)
-float eff_param(int slot, int param);   // a parameter as the voices hear it, modulation and all (host checks)
 float get_route(int i, int* out);       // a matrix row: out[0] source, [1] slot, [2] param, [3] via; returns the amount           // voice i's amplitude envelope, 0-1 (the screen's voice lights)        // 200 values: live parameters, envelopes, voices, LFOs, levels
 float* scope(void);              // 128 samples for the scope
 

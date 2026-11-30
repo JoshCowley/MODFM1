@@ -6,7 +6,7 @@ wait 1500
 key w5 down 100
 wait 300
 expect peak_db_min -40
-said PD TEMPO GATE
+said GRID GATE
 shot u_home.png
 peakreset
 key w5 up

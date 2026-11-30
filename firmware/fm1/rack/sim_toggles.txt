@@ -28,7 +28,7 @@ wait 450
 said ARP: ON FM-1 OFF
 shot t_arp_on.png
 wait 500
-turn PRESET 38
+turn PRESET 33
 wait 600
 press FX
 wait 800

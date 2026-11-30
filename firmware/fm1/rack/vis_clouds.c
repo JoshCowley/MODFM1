@@ -96,7 +96,8 @@ static struct {
     uint32_t sh_draw10, sh_lcd10, sh_fps, sh_rows, sh_xf;      /* the last second's figures: ms x 10 of a frame, frames, rows and transfers a frame x 10 */
     int by, bh, freeze, mode;                 /* the band being drawn */
     int wob, lf, norefl, hsc, scene, cur, cy, H, nobirth, gm, hs;   /* update 13: the picture on screen (SC_*), the one last drawn, the ribbon's centre row, the picture's height, no grain births (HOME without Clouds), granular presence 0-256, hue shift of the motes */
-} cp = {.rng = 2463534242u, .pkey = -1, .force = 1, .cy = CP_CY, .H = CP_H, .gm = 256};
+} cp;                                         /* update 65: zeroed (bss, 3 KB less flash); cp_boot sets the rest */
+static void cp_boot(void) { cp.rng = 2463534242u; cp.pkey = -1; cp.force = 1; cp.cy = CP_CY; cp.H = CP_H; cp.gm = 256; }
 
 static uint32_t cp_rnd(void)
 {
@@ -368,27 +369,22 @@ static uint32_t home_sig(void);
 
 /* one of the four read-outs: name, a small arc, the value, in the knob's colour; g (0-256) how lately it was turned: it grows */
 static void cp_ro_cell(int k, const char *l, const char *t, float f, int bip, int list, uint16_t kcol, int32_t g)
-{
-    int32_t x0 = k * 60, cx = x0 + 13, cy = 27, r, w = 2, a;
+{   /* (FM1 Rack update 66, after Josh: sliders, not Phase 2's dials) the name, the value, then the knob's hairline slider and dot */
+    int32_t x0 = k * 60;
+    const felucca_font_t *fo = g > 40 && text_w(&FONT_B, t) <= 54 ? &FONT_B : &FONT_T;
     cv_text(x0 + 3, 2, &FONT_T, l, mix565(kcol, K_DIM, 110 + (uint32_t)g * 145u / 256u));
-    if (list) {
-        const felucca_font_t *fo = g > 40 && text_w(&FONT_B, t) <= 56 ? &FONT_B : &FONT_T;
-        cv_text(x0 + 3, fo == &FONT_B ? 15 : 19, fo, t, g > 40 ? K_FG : mix565(K_FG, K_DIM, 150));
+    cv_text(x0 + 3, fo == &FONT_B ? 12 : 15, fo, t, g > 40 ? K_FG : mix565(K_FG, K_DIM, 160 + (uint32_t)g / 4u));
+    if (pal_day && fo == &FONT_B)
+        cv_text(x0 + 4, 12, fo, t, K_FG);
+    if (list) {                               /* a list: no slider, a short line in the knob's colour while it is turned */
         if (g > 8)
-            cv_rect(x0 + 3, 37, 14 * g / 256, 1, kcol);
+            cv_rect(x0 + 3, 33, 14 * g / 256, 1, kcol);
         return;
     }
-    r = 8 + (int32_t)(3 * g / 256);
-    f = fm_clampf(f, 0.0f, 1.0f);
-    for (a = 0; a < 28; a++) {            /* the arc, 270 degrees from the bottom left, round over the top */
-        int32_t ang = 96 + a * 192 / 27, px = cx + (cp_cos(ang) * r >> 14), py = cy + (cp_sin(ang) * r >> 14);
-        int on = bip ? (f >= 0.5f ? a >= 13 && (float)a / 27.0f <= f + 0.02f : a <= 14 && (float)a / 27.0f >= f - 0.02f) : (float)a / 27.0f <= f + 0.001f;
-        cv_rect(px - (w - 1) / 2, py - (w - 1) / 2, w, w, on ? mix565(kcol, K_FG, 256u - (uint32_t)g / 3u) : mix565(kcol, K_BG, 50));
-    }
-    if (g > 40 && text_w(&FONT_B, t) <= 38)
-        cv_text(x0 + 26, 15, &FONT_B, t, K_FG);
-    else
-        cv_text(x0 + 24, 19, &FONT_T, t, mix565(K_FG, K_DIM, 160 + (uint32_t)g / 4u));
+    if (bip)
+        cv_rect(x0 + 3 + 25, 30, 1, 5, K_FAINT);   /* the centre of a two-way value */
+    wv_idx = k;
+    sl_line(x0 + 4, 31, 50, fm_clampf(f, 0.0f, 1.0f), kcol);
 }
 static void cp_ro_begin(void)
 {
@@ -547,6 +543,7 @@ static void clouds_screen(int pg, const ui_mod_t *m, int force)
         cp.sh_fps = (cp.a_n * 1000u + (now - cp.t_sec) / 2u) / (now - cp.t_sec);
         cp.sh_rows = cp.a_rows * 10u / n; cp.sh_xf = cp.a_xf * 10u / n;
 #ifdef PLAT_HOST
+        if (getenv("FM1R_PIC_LOG"))           /* (update 67: only when asked; on stderr it broke the sims' "ok" lines in a shared log) */
         fprintf(stderr, "picture %d: a second: %u frames, %u.%u rows and %u.%u transfers a frame, draw %u us a frame (host)\n", cp.scene, cp.a_n, cp.sh_rows / 10u, cp.sh_rows % 10u, cp.sh_xf / 10u, cp.sh_xf % 10u, cp.a_draw / (24u * n));
 #endif
         cp.t_sec = now; cp.a_draw = cp.a_lcd = cp.a_n = cp.a_rows = cp.a_xf = 0;

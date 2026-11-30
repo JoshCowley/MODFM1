@@ -101,6 +101,7 @@ static void rc_run(const uint8_t *p, uint32_t n)
         case 10: rk_set_ext_slew(a, PF(1)); p += 2; break;
         case 11: rk_set_tune(a, PF(1)); p += 2; break;
         case 12: rk_set_macro_target(a, b, c, d, (int8_t)p[4], p[5], p[6], p[7]); p += 8; break;   /* (the knob layer: k, entry, slot, param, depth %, start %, end %, curve) */
+        case 13: rk_set_macro_target(p[0] >> 6, (p[0] >> 3) & 7, p[1] >> 4, p[1] & 15, (int8_t)p[2], p[3], 100, p[0] & 7); p += 4; break;   /* (update 67: the same, packed: k entry curve, slot param, depth, start; end 100) */
         default: return;    /* (never: make_presets.py writes only these) */
         }
     }

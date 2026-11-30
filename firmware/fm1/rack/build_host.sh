@@ -31,4 +31,6 @@ ${CC:-cc} -O2 -ffp-contract=off -std=gnu99 -Wall -Wno-unused-function -c swclick
 ${CXX%% *} -o $OUT/swclick $(ls $OUT/*.o | grep -v rack_host.o) $OUT/swclick.oc -lm
 ${CC:-cc} -O2 -ffp-contract=off -std=gnu99 -Wall -Wno-unused-function -c stress.c -o $OUT/stress.oc
 ${CXX%% *} -o $OUT/stress $(ls $OUT/*.o | grep -v rack_host.o) $OUT/stress.oc -lm
-echo "built $OUT/rack_host $OUT/audition"
+${CC:-cc} -O2 -ffp-contract=off -std=gnu99 -Wall -Wno-unused-function -c render_preset.c -o $OUT/render_preset.or
+${CXX%% *} -o $OUT/render_preset $(ls $OUT/*.o | grep -v rack_host.o) $OUT/render_preset.or -lm
+echo "built $OUT/rack_host $OUT/audition $OUT/render_preset"

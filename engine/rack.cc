@@ -492,7 +492,6 @@ EXPORT float get_param(int slot, int param) {
   if (slot < 0 || slot >= NSLOT || param < 0 || param >= NP) return 0.0f;
   return glide_[slot] >> param & 1u ? tgt_[slot][param] : base_[slot][param];
 }
-EXPORT float eff_param(int slot, int param) { return P(slot, param, 0); }   // a parameter as the voices hear it, modulation and all (host checks; from Phase 2)
 // a matrix row as set: out[0] source, [1] slot, [2] param, [3] via; returns its amount
 EXPORT float get_route(int i, int* out) {
   if (i < 0 || i >= NROUTE) { out[0] = out[1] = out[2] = out[3] = 0; return 0.0f; }

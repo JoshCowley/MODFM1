@@ -3482,7 +3482,7 @@ peakreset
 wait 400
 expect peak_db_max -60
 # ---- sustained presets
-# preset 18 TONEWHEEL
+# preset 18 VIBES
 tap HOME
 wait 300
 turn PRESET 18
@@ -4035,7 +4035,7 @@ turn K1 -1
 wait 200
 tap HOME
 wait 300
-# preset 27 SLOW STRINGS
+# preset 27 VCF BASS
 tap HOME
 wait 300
 turn PRESET 9
@@ -4588,7 +4588,7 @@ turn K1 -1
 wait 200
 tap HOME
 wait 300
-# preset 33 WARM PAD
+# preset 33 CHORD PAD
 tap HOME
 wait 300
 turn PRESET 6
@@ -5141,7 +5141,7 @@ turn K1 -1
 wait 200
 tap HOME
 wait 300
-# preset 35 HORN SECT
+# preset 35 PD PAD
 tap HOME
 wait 300
 turn PRESET 2
@@ -5694,7 +5694,7 @@ turn K1 -1
 wait 200
 tap HOME
 wait 300
-# preset 37 SAW LEAD (mono)
+# preset 37 FM LEAD
 tap HOME
 wait 300
 turn PRESET 2
@@ -6247,7 +6247,7 @@ turn K1 -1
 wait 200
 tap HOME
 wait 300
-# preset 44 E PIANO
+# preset 44 RANDOM BELLS
 tap HOME
 wait 300
 turn PRESET 7
@@ -6800,7 +6800,7 @@ turn K1 -1
 wait 200
 tap HOME
 wait 300
-# preset 45 ROTARY ORGAN
+# preset 45 GHOST VOICE
 tap HOME
 wait 300
 turn PRESET 1
@@ -7353,7 +7353,7 @@ turn K1 -1
 wait 200
 tap HOME
 wait 300
-# preset 50 BS ANALOG (mono)
+# preset 4 CLAV
 tap HOME
 wait 300
 turn PRESET 5
@@ -7906,10 +7906,10 @@ turn K1 -1
 wait 200
 tap HOME
 wait 300
-# preset 68 LD BRASS
+# preset 24 DX BASS
 tap HOME
 wait 300
-turn PRESET 18
+turn PRESET 20
 wait 800
 key w1 down 100
 wait 6
@@ -8459,10 +8459,10 @@ turn K1 -1
 wait 200
 tap HOME
 wait 300
-# preset 71 LD UNISON (4 per key)
+# preset 25 RUBBER BASS
 tap HOME
 wait 300
-turn PRESET 3
+turn PRESET 1
 wait 800
 key w1 down 100
 wait 6
@@ -9012,7 +9012,7 @@ turn K1 -1
 wait 200
 tap HOME
 wait 300
-# preset 76 PD CHOIR
+# preset 30 CHIP BASS
 tap HOME
 wait 300
 turn PRESET 5
@@ -9565,7 +9565,7 @@ turn K1 -1
 wait 200
 tap HOME
 wait 300
-# preset 98 CH DRAWBAR
+# preset 6 DRAWBARS
 tap HOME
 wait 300
 turn PRESET 22
@@ -10118,7 +10118,7 @@ turn K1 -1
 wait 200
 tap HOME
 wait 300
-# preset 107 CH HOUSE ORGAN
+# preset 15 PIZZICATO
 tap HOME
 wait 300
 turn PRESET 9
@@ -10672,7 +10672,7 @@ wait 200
 tap HOME
 wait 300
 # ---- the same in STYLE, and with a strummed chord
-# preset 33 WARM PAD
+# preset 2 SOFT TINE
 tap HOME
 wait 300
 turn PRESET 33
@@ -11401,7 +11401,7 @@ turn K4 -40
 wait 300
 tap HOME
 wait 300
-# preset 18 TONEWHEEL
+# preset 33 CHORD PAD
 tap HOME
 wait 300
 turn PRESET -15
@@ -12110,7 +12110,7 @@ turn K4 -40
 wait 300
 tap HOME
 wait 300
-# preset 37 SAW LEAD (mono)
+# preset 6 DRAWBARS
 tap HOME
 wait 300
 turn PRESET 19

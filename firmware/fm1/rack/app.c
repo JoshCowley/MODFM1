@@ -966,6 +966,7 @@ void app_frame(void)
 void app_init(void)
 {
     int n, i;
+    cp_boot();
     if (plat_cpu2_set(1) == 0)                /* the second core (now: the one time it may start) renders half the voices */
         rk_set_worker(plat_cpu2_run, plat_cpu2_wait);
     n = plat_store_load(OBJ_SETTINGS, &set, sizeof set);
@@ -1051,6 +1052,16 @@ void app_init(void)
         set.preset = ok1 ? p : 0;
         set.octave = ok1 ? o : 0;
         set.voices = ok1 ? v : 0;
+        if (!ok1) set.rsv |= 1;
+    }
+    if (!(set.rsv & 1)) {                     /* (update 66) a record from before the 45-preset bank: its preset is the older bank's number (or its end + a user slot) */
+        if (set.preset < OLD_NPRESETS)
+            set.preset = OLD_TO_NEW[set.preset];
+        else if (set.preset < OLD_NPRESETS + 64)
+            set.preset = (uint8_t)(set.preset - OLD_NPRESETS < NUSER ? NPRESETS + set.preset - OLD_NPRESETS : 0);
+        else
+            set.preset = 0;
+        set.rsv |= 1;
     }
     if (set.preset >= NPRESETS + NUSER || set.octave < -3 || set.octave > 3 || set.voices > RC_MAXV) {
         set.preset = 0;
