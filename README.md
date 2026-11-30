@@ -1,69 +1,238 @@
-# MODFM1 · FM1 Rack 1.9.2
+<p align="center">
+  <a href="assets/logo.svg"><img src="assets/logo.svg" alt="FM1 RACK" width="560"></a>
+</p>
 
-A sound-design firmware design for the M-VAVE FM-1 pocket synth. You build a voice by slotting open-source eurorack modules into a fixed chain (source → shaper → amp, two modulators, two effects), patch them with a 12-row mod matrix, and play them through four macros, scale chords (SCL), a Clipper-style sequencer (SEQ, PLAY, REC: up to 64 steps, a piano roll, live and free-take recording, hold layers, parameter locks, ratchets, fills, spice and pattern generators), an arpeggiator with a Turing mode (ARP), modulation lanes, undo / morph / randomize tools, 13 tunings, a master EQ / compressor / limiter and full MIDI in and out over USB. 1.4 adds deeper editing pages on every menu: a filter with LP24, notch and peak types, its own ADSR, velocity, saturation styles and audio-rate FM; envelope delay, hold and curves; pitch envelope; LFO fade, phase, polarity and one-shot; the modules' hidden settings (Braids' AD envelope, Plaits' envelope amounts and AUX, Rings' internal exciter, Clouds' quality, Marbles' scales); and more delay, reverb and chorus controls. 1.5 adds granular controls to Clouds (tempo-synced grains, spray, pitch scatter with quantise, size scatter, scan and a wet-only tone) and lets the LFOs reach every effect parameter, switches included, with two direct targets per LFO. 1.6 reworks SEL (scale, root, chord and voicing on one page, Melodee-style QNT, and ChordStep's chord zone on the lowest keys) and adds Melodee-style pattern banks A-H, a 16-row song with transpose, jam-to-song, capture and quantize-on-take. 1.7 adds a library of 30 categorised presets (Bass, Pads, Lead, Chord, FX). 1.8 gives SAVE 64 named user slots (4 pages of 16, each with a category, stored compactly) and a second SAVE page that browses every preset by category, with load, copy, rename and delete. 1.9 adds an FM-1 hardware preview (GLOBAL > HARDWARE, on by default): each module's real memory size and measured CPU cost are checked against an assumed FM-1 budget, voices drop to what fits, patches that can't fit are flagged, and the delay is capped at 1 s in 16-bit. 1.9.1 adds `firmware/`: the engine made ready for FM-1 firmware (one memory arena, voices limited to what fits, 1 s 16-bit delay), built and tested on a computer, with the board interface and app glue; the page's FM-1 preview now matches that engine exactly. 1.9.2 adds 25 presets for electronic-music instruments (bass, leads, pads, keys, stabs, plucks, brass, textures; no drums) and FM1 Rack Lite (`build.py --lite`), the prototype of the FM-1 module set with a flash budget. This repo holds the 1.9.2 browser build, which runs the original module code compiled to WebAssembly.
+<p align="center"><b>A modular synth voice for the M-VAVE FM-1: patch Mutable Instruments modules together and play them from the keys.</b></p>
 
-**Status:** plays in a browser. FM-1 firmware is built and ready for its first hardware test (`firmware/packages/`), but **nothing has run on an FM-1 yet**.
+<p align="center">GPL-3.0 · built on <a href="https://github.com/charlesvestal/fm1-base">fm1-base</a> and Felucca by Leo Kuroshita / Hügelton Instruments · sound modules from Émilie Gillet's open-source Mutable Instruments code</p>
 
-## Try it on an FM-1
+<p align="center">
+  <a href="https://joshcowley.github.io/MODFM1/install/"><b>Install from your browser</b></a> ·
+  <a href="https://joshcowley.github.io/MODFM1/">Project page</a> ·
+  <a href="https://joshcowley.github.io/MODFM1/manual/fm1.html">Manual</a> ·
+  <a href="https://joshcowley.github.io/MODFM1/play/">Browser prototype</a> ·
+  <a href="prebuilt/fm1rack-u57/">Firmware files</a> ·
+  <a href="https://github.com/JoshCowley/MODFM1/issues">Report a bug</a>
+</p>
 
-Two installable packages are in [`firmware/packages/`](firmware/packages/), with their SHA-256 sums and [step-by-step instructions](firmware/packages/INSTALL.md):
+FM1 Rack turns the FM-1 into **a small modular synthesizer**: each sound is a chain of real Mutable Instruments module code (**Plaits** with 24 models or **Braids** with 47 shapes as the source, **Rings** or a multimode filter as the shaper, two modulator slots from **Peaks, Tides, Grids** and a Maths-style **FUNC**, two effect slots of delay, reverb or chorus, and an amp), patched with a **12-route modulation matrix**, three LFOs and a four-lane **modulation sequencer**, and played through **four macros on the knobs**. A **second oscillator per voice**, **LEARN** (turn a knob to link it), 16-step **UNDO**, up to **six voices across both processor cores**, **77 factory presets** and **64 named user slots**, a master **EQ and compressor**, **13 tunings**, and **USB audio in and out**. For playing: **scale chords**, a **STYLE** engine that plays **chords, a bass line and an arpeggio on three MIDI channels** (to the FM-1's own sound, to your other synths, or both), **RHYTHM** ring generators, an arpeggiator with a Turing mode, and an eight-bank, 64-step sequencer with a song mode.
 
-| Package | What it is | Install |
-| --- | --- | --- |
-| `fm1bench.fwsc` | Test firmware: checks the FPU, then times every Lite module (105 cases). Silent. | First |
-| `fm1rack.fwsc` | FM1 Rack Lite, first stage: 57 presets from the keys and MIDI, macros on K1-K4, voice modes | Only after the benchmark shows **FPU OK** |
+> **Status: update 57, pre-release.** The sound engine and menus have been played on the author's FM-1; later screens and features were tested in fm1-base's computer simulator, and this update 57 build has been checked on a computer only. FM1 Rack is the first of two FM-1 builds: its sister firmware, **[FM1 Phase 2](https://github.com/JoshCowley/FM1-Phase-2)**, adds a drum track with a kick sidechain, the JAM perform mode and a new macro-driven bank. Please [open an issue](https://github.com/JoshCowley/MODFM1/issues) with anything you find.
 
-Before installing anything, do the recovery round trip once: install Felucca with its [web installer](https://hugelton.github.io/Felucca/), then **Return to official V15**. Install over USB with fm1-base's `tools/fm1_install.py`. Untested firmware: install at your own risk.
+## Contents
 
-To rebuild the packages yourself: `sh firmware/tools/build_packages.sh` (fetches fm1-base, the Mutable code, JieLi's toolchain and the hash-checked SDK files; Docker on a Mac).
+1. [Why FM1 Rack: a synth, not a groovebox](#why-fm1-rack-a-synth-not-a-groovebox)
+2. [What's new](#whats-new)
+3. [Screenshots](#screenshots)
+4. [Features](#features)
+5. [Install](#install)
+6. [Your first sound in 60 seconds](#your-first-sound-in-60-seconds)
+7. [The controls](#the-controls)
+8. [MIDI and USB audio](#midi-and-usb-audio)
+9. [The browser prototype](#the-browser-prototype)
+10. [Compatibility](#compatibility)
+11. [Troubleshooting](#troubleshooting)
+12. [Specifications](#specifications)
+13. [Building](#building)
+14. [Contributing](#contributing)
+15. [Credits and thanks](#credits-and-thanks)
+16. [Licence](#licence)
 
-## Run it in your browser
+## Why FM1 Rack: a synth, not a groovebox
 
-The page loads its sound engine with `fetch`, so it has to be served over http. Double-clicking `index.html` won't start the engine.
+Most custom firmware for the FM-1 turns it into a **groovebox**: several tracks, a drum machine, patterns and songs (SLOOP, Clipper, Groove OS, Hortator, GR!MM, Melodee and others do this well). FM1 Rack goes the other way. It spends the FM-1's processor, memory and screen on **one deep, editable voice**, built the way a Eurorack synth is built:
 
-1. Download the repo (**Code → Download ZIP**) and unzip it.
-2. Open Terminal in the `web` folder and run `python3 -m http.server 8000`
-3. Go to http://localhost:8000 in Chrome, Edge, Firefox or Safari and press **Switch on**.
+- **You choose the modules.** Each slot takes a different module, and each module shows all of its controls, hidden settings included (Braids' AD envelope, Plaits' envelope amounts and AUX output, Rings' exciter).
+- **You patch them.** Twelve matrix routes, each with a via source that scales it, two direct targets per LFO, MSEQ lanes, and LEARN for linking by ear.
+- **You play it like an instrument.** Four macros per preset, velocity to level and tone, chords and arpeggios, and an external-synth "band" from one hand.
+- **You see it.** Every module page has a live picture of what that module is doing, in its own colour.
 
-Keys: `Z`–`/` and `Q`–`O` play notes, `-` and `=` shift the octave, `Space` starts and stops the sequencer. MIDI keyboards, controllers and DAWs work both ways in browsers that offer Web MIDI (Chrome, Edge).
+## What's new
 
-## What's here
-
-| Folder | Contents |
+| Update | What changed |
 | --- | --- |
-| `web/` | The page (`index.html`), the AudioWorklet (`worklet.js`), the engine (`rack.wasm`), the factory patches and the page sources in `src/`. Rebuild the page with `python3 build.py "<manual url>" --standalone` |
-| `engine/` | The C++ rack engine (`rack.cc`) (the same source builds the browser engine and, with `-DRACK_FM1`, the firmware-ready one) and `build.sh`, which rebuilds `rack.wasm` from scratch with clang 18 for wasm32-wasi. Set `EURORACK` to a checkout of github.com/pichenettes/eurorack |
-| `sound/` | The first 12 factory patches (1.9; the presets now come from `web/presets_src.py`) and a Node harness that renders each one through `rack.wasm`: `node sound/harness.js` |
-| `firmware/` | The engine made ready for FM-1 firmware (`-DRACK_FM1`, and `-DRACK_LITE` for the Lite module set), a desktop build, tests over the factory presets, the board interface and app glue, and the porting checklist. `fm1/bench/`: the benchmark firmware. `fm1/rack/`: FM1 Rack Lite, first stage. `packages/`: both built and ready to install. `tools/build_packages.sh`: rebuilds them. See `firmware/README.md` |
-| `manual/` | The user manuals in Markdown: the browser build (`FM1-Rack-Manual.md`) and the FM-1 firmware (`FM1-Rack-FM1-Firmware-Manual.md`). `python3 manual/build_html.py` writes the hosted pages, `web/manual/index.html` and `web/manual/fm1.html` |
+| **57** | **USB audio in and out**: record the FM-1 straight into a computer or phone, and play the computer through it. |
+| **55–56** | **DAYLIGHT** mode for reading the screen in the sun; two taps on GLO switch it. |
+| **50–54** | A refined look from A/B listening and viewing rounds: sliders in place of dials that trace the live output, IBM Plex type, pictures straight on the page. |
+| **48–49** | **RHYTHM**: Euclidean ring generators for the bass, chord and arp layers. |
+| **46–47, 52** | Bass and lead presets reworked; ten genre classics (house, drum and bass, ambient); 77 presets in all. |
+| **36–43** | Chords and arp on the FM-1 and sent; the sequencer's lasso, copy and paste, dynamics and articulations; click track and count-in; humanise and strum. |
 
-## Credits
+The full history is in the commit log and [`firmware/fm1/rack/README.md`](firmware/fm1/rack/README.md).
 
-- Plaits, Braids, Elements, Rings, Warps, Clouds, Peaks, Tides 2, Marbles and Grids: Émilie Gillet's original Mutable Instruments code, with stmlib. This project isn't affiliated with or endorsed by Mutable Instruments or M-VAVE.
-- The hardware port is planned on fm1-base (MPL-2.0), the FM-1 platform built from Felucca's board layer; see `firmware/PORTING.md`.
-- Many 1.2 and 1.3 workflows, including the sequencer, follow ideas from Clipper by isod89 (after SLOOP and Felucca), rebuilt here from its descriptions; no Clipper code is used.
-- Screen font: DotGothic16 by Fontworks (SIL Open Font License), loaded from Google Fonts.
+## Screenshots
+
+Screens from the FM-1's own display code, captured in the computer simulator (240 × 240, shown at 1:1).
+
+| | | |
+| :---: | :---: | :---: |
+| <img src="web/manual/img/fm1-home.png" width="240" alt="HOME"><br>**HOME**: the chain and the four macros | <img src="web/manual/img/fm1-matrix.png" width="240" alt="MATRIX"><br>**MATRIX**: 12 routes with a via | <img src="web/manual/img/fm1-style.png" width="240" alt="STYLE"><br>**STYLE**: chords, bass and arp on three channels |
+| <img src="web/manual/img/fm1-rhythm.png" width="240" alt="RHYTHM"><br>**RHYTHM**: Euclidean rings | <img src="web/manual/img/fm1-func.png" width="240" alt="FUNC"><br>**FUNC**: Maths-style slopes and a mixer | <img src="web/manual/img/fm1-daylight.png" width="240" alt="DAYLIGHT"><br>**DAYLIGHT**: for the sun |
+
+## Features
+
+### The rack
+
+| Slot | Choices |
+| --- | --- |
+| **SRC** (source) | **Plaits** (24 models: virtual analog, phase distortion, FM, wavetables, chords, speech, swarm, noise, particles, modal and string physics, drums) or **Braids** (47 shapes: saws, triple and swarm oscillators, sync, vowels, plucked, bowed and blown models, crushed and noisy shapes) |
+| **OSC** | A second oscillator per voice, with a mixer |
+| **SHP** (shaper) | **Rings** (STRING, FM VOICE, STR+VERB), the **filter** (LP, BP, HP, LP24, notch, peak; its own ADSR, drive, saturation, audio-rate FM) or empty |
+| **MOD A, MOD B** | **Peaks**, **Tides**, **Grids**, **FUNC** (two slopes, two inputs and a mixer, after Make Noise's Maths), or empty |
+| **FX 1, FX 2** | **Delay** (ping-pong, mono, tape; tempo-synced; ducking), **reverb** (plate, hall, shimmer; ducking), **chorus** (chorus, flanger, vibrato) |
+| **AMP** | Envelopes with delay, hold and curves; pitch envelope; voice modes (poly, mono, legato, unison) |
+| **MASTER** | Low, mid and high EQ and a compressor over every preset |
+
+Change a module with ALGORITHM on its page; FM1 Rack lays the memory out again and tells you how many voices fit.
+
+### Modulation
+
+- **Matrix**: 12 routes with an amount and a **via**, shown by route or **by target**.
+- **Sources**: the four macros, velocity, key, random, the amp and mod envelopes, MOD A and MOD B's two outputs each, **three LFOs** (six shapes, tempo sync, fade, phase, polarity, one-shot, two direct targets each), **MSEQ** (four 16-step lanes with drawn shapes).
+- **Each module's MOD page** lists the routes into it, so you edit modulation where it lands.
+- **LEARN**: hold SEL and EDIT, turn ALGORITHM to choose a source, then turn any parameter: the route is made and how far you turned is the amount.
+- **UNDO**: hold EDIT to step back through 16 changes.
+
+### Chords, bass and arpeggio
+
+- **SEL**: scale, root, chord type and voicing on one page; quantise; a chord zone on the lowest keys and a bass zone; strum and humanise.
+- **STYLE**: hold a chord and get **chord voicings on one MIDI channel, a bass line on a second and an arpeggio on a third**, in style-based rhythms (house and more). Each layer plays the FM-1's sound, sends MIDI, or both: two taps on SEL or ARP switch the FM-1's sound, three taps the send. Use the FM-1 as the brain of a small rig while it plays its own part.
+- **RHYTHM**: Euclidean rings (hits, steps, rotate, links, chance, mutate) for the bass, chord and arp.
+- **Arpeggiator** with HOLD and a Turing-machine mode.
+- **13 tunings**: equal, just, Pythagorean, meantone, Werckmeister III, Kirnberger III, rast, bayati, slendro, pelog, 19-, 24- and 31-EDO.
+
+### The sequencer
+
+Eight banks (A–H) of up to 64 steps, each step holding up to six notes with their own length, dynamics and articulation, plus ratchet, nudge, slide, chance and fill conditions. A piano roll, step entry and live recording with count-in and a click track, spice and generator tools, a 16-row song with transpose, a step layer on the white keys, and a lasso for editing notes as a group.
+
+There is no drum track in FM1 Rack. For rhythm, Grids gives drum-pattern triggers as a modulator and Plaits has drum models; FM1 Phase 2 has a full drum track.
+
+### Memory and the processor
+
+77 factory presets plus INIT and 64 named user slots with categories, a library to browse, copy, rename and delete, and the sequencer saved on demand. Voices are shared across both cores; if the processor runs out, a voice is shed (SHED on the status strip) rather than the sound breaking up, and the CPU and memory are always on screen.
+
+## Install
+
+> Custom firmware is installed **at your own risk**. FM1 Rack is not affiliated with or endorsed by M-VAVE, Mutable Instruments or Hügelton Instruments. You can always go back to the official firmware (below).
+
+### From the browser (recommended: Mac, Windows, Linux or ChromeOS)
+
+1. Connect the FM-1 **directly** to your computer with a **USB data cable** (no hub), and switch it on. Close any DAW or browser tab that uses MIDI.
+2. Open **[joshcowley.github.io/MODFM1/install](https://joshcowley.github.io/MODFM1/install/)** in **Chrome or Edge** and allow MIDI when asked.
+3. Press **Install** and keep the cable in until it says it's done.
+
+The installer is fm1-base's open-source web installer; it checks the package's identity before writing, and has a **Back to the stock firmware** section.
+
+### Other ways
+
+- **Mac / Linux script**: [`prebuilt/fm1rack-u57/install_fm1rack-u57.sh`](prebuilt/fm1rack-u57/install_fm1rack-u57.sh) checks the package's SHA-256, fetches fm1-base's installer at a fixed version and installs over USB MIDI.
+- **By hand**: `python3 fm1-base/tools/fm1_install.py fm1rack-u57.fwsc` (needs `pip install mido python-rtmidi`).
+- **Any FM-1 installer that takes a `.fwsc`**: [`prebuilt/fm1rack-u57/fm1rack-u57.fwsc`](prebuilt/fm1rack-u57/fm1rack-u57.fwsc).
+
+### Going back
+
+- **To the official firmware**: the installer page's *Back to the stock firmware* section, or M-VAVE's updater, **M-UPGRADE** (m-vave.com → Downloads → PC Software).
+- **To FM1 Phase 2** or another custom firmware: install it over FM1 Rack the same way.
+
+### Rescue
+
+- After two failed starts the FM-1 comes up in a **safe mode** (USB on, no audio) that accepts an install: run the installer again.
+- After four, the chip's own update mode takes over, and M-UPGRADE can restore the official firmware.
+- An interrupted install: plug straight in, close other MIDI apps, and install again.
+
+## Your first sound in 60 seconds
+
+1. Turn **PRESET**; **ALGORITHM** jumps a category (basses, leads, pads, keys, textures).
+2. Play, then turn **K1–K4**: each macro starts in the middle, where the preset sounds as designed.
+3. Press **EDIT** to see the source module, **ENV** for the envelopes and shaper, **LFO** for modulation, **FX** for the effects.
+4. On a module page, turn **ALGORITHM** to swap the module, and press the slot's button to load it.
+5. Hold **SEL** and **EDIT**, turn a parameter's knob: you've patched a macro to it.
+6. Tap **SEL** and play a chord; open **STYLE** and hold a chord for chords, bass and arpeggio.
+7. Press **SAVE** twice to keep it.
+
+## The controls
+
+| Control | What it does |
+| --- | --- |
+| **PRESET** | Presets: factory, then yours |
+| **ALGORITHM** | Jump a category on HOME; the module picker on a module page |
+| **SELECT** | Voices on HOME; turns pages and rows elsewhere |
+| **K1–K4** | Macros on HOME; the page's four parameters elsewhere |
+| **HOME** | HOME; tap again for RACK, an overview of every slot |
+| **EDIT** | The source, then OSC; hold for **UNDO**; with SEL, **LEARN** |
+| **ENV** | AMP, then the shaper |
+| **LFO** | MOD A, MOD B, the LFOs, MSEQ; two quick taps for the **MATRIX** |
+| **FX** | FX 1, FX 2; hold-let-go-tap to switch an effect off or on |
+| **SEL / ARP** | Chords and scales / the arpeggiator; two taps: the FM-1's sound on or off; three taps: the send |
+| **SEQ** | The sequencer; hold for the step layer |
+| **GLO** | Global settings; two taps for DAYLIGHT |
+| **SAVE**, **PLAY**, **REC**, **OCT− / OCT+** | Save, transport, recording, octave |
+
+## MIDI and USB audio
+
+- **In** (USB or TRS): notes, pitch bend, sustain, program change (optional), CC 20–23 for the macros, all-notes-off, clock with start and stop.
+- **Out** (USB): chords on CHORD CH, arpeggio on ARP CH, the STYLE bass on BASS CH, the sequencer on OUT CH, clock, and optionally the macros as CCs.
+- **USB audio**: the FM-1 appears as an audio device ("FM1 RACK"), recordable with no driver, and the computer can play through it.
+
+## The browser prototype
+
+[`web/`](web/) holds FM1 Rack 1.9.2, the browser version the firmware grew from: the same module code compiled to WebAssembly, with a larger module set (Elements, Warps, Clouds, Marbles, Tides 2), Web MIDI and its own [manual](https://joshcowley.github.io/MODFM1/manual/). Play it at **[joshcowley.github.io/MODFM1/play](https://joshcowley.github.io/MODFM1/play/)** (Chrome, Edge, Firefox or Safari; MIDI in Chrome and Edge), or serve the `web` folder locally with `python3 -m http.server 8000`. Keys: `Z`–`/` and `Q`–`O` play notes, `-` and `=` shift the octave, `Space` starts and stops the sequencer.
+
+## Compatibility
+
+| | |
+| --- | --- |
+| **Device** | M-VAVE FM-1 |
+| **Installer browser** | Chrome or Edge (desktop) on macOS, Windows, Linux or ChromeOS |
+| **Not supported** | Safari and Firefox for installing (no Web MIDI SysEx), USB hubs during an install, charge-only cables |
+
+## Troubleshooting
+
+**The installer doesn't find the FM-1.** Use a data cable, plug straight in, close DAWs and other MIDI tabs, allow MIDI, and reload. If it runs another custom firmware under another name, pick it from the installer's "Is the FM-1 under another name?" list.
+
+**SHED or crackles on a heavy preset.** Lower the voices with SELECT on HOME, or switch an effect off (hold FX, let go, tap). Plaits voices, Rings and the reverb cost the most.
+
+**NO ROOM when loading a module.** That combination doesn't fit in memory: shorten the delay, choose a lighter module, or lower the voices.
+
+**A preset is muted with TOO HEAVY FOR FM-1.** It doesn't fit even at one voice; choose another.
+
+## Specifications
+
+| | |
+| --- | --- |
+| **Voices** | Up to 6, shared across both processor cores |
+| **Sources** | Plaits (24 models), Braids (47 shapes), plus a second oscillator per voice |
+| **Shapers** | Rings (3 models), multimode filter (6 types) |
+| **Modulators** | Peaks, Tides, Grids, FUNC; 3 LFOs; MSEQ (4 × 16 steps); 2 envelopes |
+| **Matrix** | 12 routes with amount and via; 2 direct targets per LFO; LEARN |
+| **Effects** | Two slots of delay, reverb or chorus; master EQ and compressor |
+| **Presets** | 77 factory + INIT, 64 user slots |
+| **Playing** | Scale chords, STYLE (3 layers), RHYTHM, arpeggiator with Turing mode, 13 tunings |
+| **Sequencer** | 8 banks of up to 64 steps (6 notes a step), 16-row song |
+| **MIDI** | In over USB and TRS, out over USB, clock in and out |
+| **USB audio** | In and out |
+| **Firmware** | Image 571,532 B; package `fm1rack-u57.fwsc`, identity FM-1_7800 |
+
+## Building
+
+The firmware is an [fm1-base](https://github.com/charlesvestal/fm1-base) app in [`firmware/fm1/rack/`](firmware/fm1/rack/); the same C++ engine ([`engine/rack.cc`](engine/)) builds the browser version and, with `-DRACK_FM1`, the firmware. `sh firmware/tools/build_packages.sh` fetches fm1-base, pichenettes/eurorack, JieLi's toolchain and the hash-checked SDK files at fixed versions, runs the computer checks and builds the packages (Linux x86-64, or Docker on a Mac). The project page and installer are built by [`site/make_pages.py`](site/make_pages.py) into the `gh-pages` branch. More in [`firmware/README.md`](firmware/README.md).
+
+## Contributing
+
+- **Issues**: bugs, crashes (a photo of the screen helps), crackles, CPU readings and sound feedback are all welcome.
+- **Pull requests**: welcome; please describe how you tested.
+- Contributions are accepted under GPL-3.0.
+
+## Credits and thanks
+
+- **Émilie Gillet**: the Mutable Instruments module code (Plaits, Braids, Rings, Peaks, Tides, Grids, and in the browser version Elements, Warps, Clouds, Marbles) and stmlib. Not affiliated with or endorsed by Mutable Instruments.
+- **Charles Vestal**: fm1-base, the FM-1 platform, its installer and its simulator.
+- **Leo Kuroshita / Hügelton Instruments**: Felucca and felucca-bsp.
+- **isod89**: SLOOP and Clipper, whose ideas shaped the sequencer (rebuilt from their descriptions; no code used) and whose README this one follows.
+- **Fonts**: IBM Plex Sans Condensed on the FM-1, DotGothic16 by Fontworks in the browser version (both SIL Open Font License).
 
 ## Licence
 
-GPL-3.0 (see `LICENSE`). The Mutable Instruments STM32 module code and stmlib are MIT; Grids and the Felucca platform are GPL-3.0, so the project as a whole is GPL-3.0.
+**GPL-3.0** (see [`LICENSE`](LICENSE)). The Mutable Instruments STM32 module code and stmlib are MIT; Grids and the Felucca platform are GPL-3.0; fm1-base's app template is MPL-2.0. No warranty.
 
-"Mutable Instruments" is a registered trademark. The module names are kept on screen for now; renaming them is on the to-do list before any public release.
-
-
-## Hosting on Cloudflare Pages
-
-The `web/` folder is the whole site, already built: `index.html` (the synth), `worklet.js`, `rack.wasm`, and `manual/` (the manuals as web pages: `index.html` for the browser build, `fm1.html` for the FM-1 firmware). There is no build step.
-
-**Connect the repo (once):**
-
-1. In the Cloudflare dashboard, go to **Workers & Pages → Create → Pages → Connect to Git**.
-2. Authorise GitHub and pick **JoshCowley/MODFM1** (a private repo is fine).
-3. Settings: **Framework preset** None · **Build command** leave empty · **Build output directory** `web` · **Root directory** leave empty.
-4. Save and deploy. Every push to `main` redeploys; other branches get preview URLs.
-
-`wrangler.toml` holds the same settings (`pages_build_output_dir = "web"`), so you can also deploy from a computer with `npx wrangler pages deploy` or preview with `npx wrangler pages dev web`. `web/_headers` serves `rack.wasm` as `application/wasm` with a short cache, so updates reach players within the hour.
-
-The page needs HTTPS for its audio engine (AudioWorklet) and Web MIDI, which Cloudflare provides. Web MIDI works in Chromium browsers (Chrome, Edge); Safari plays the synth without MIDI.
-
-**Updating the site:** edit `web/src/`, then from `web/` run `python3 build.py "manual/" --standalone` to rebuild `index.html`, and push. `python3 build.py "manual/" --single` writes `fm1-rack-single.html`, one file with the engine embedded that opens by double-clicking; add `--lite` for FM1 Rack Lite (`lite.html`, or `fm1-rack-lite-single.html`).
+"Mutable Instruments" is a registered trademark of its owner; module names are used only to say where the code comes from. M-VAVE and FM-1 are trademarks of their respective owners.
