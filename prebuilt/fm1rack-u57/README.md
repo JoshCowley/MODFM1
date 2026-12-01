@@ -10,4 +10,4 @@ Built 1 Dec 2026 from this repo's `main` (commit `107e315`, update 57) with `fir
 
 The easiest way to install is the browser installer: https://joshcowley.github.io/MODFM1/install/ (Chrome or Edge).
 
-Build size: image 571,532 B; static RAM 90,932 of 98,304 B; memory pool 334,864 of 344,064 B.
+Build size (update 57): image 571,532 B; static RAM 90,932 of 98,304 B; memory pool 334,864 of 344,064 B.

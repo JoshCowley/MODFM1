@@ -671,7 +671,7 @@ The banks, song and MSEQ lanes stay in memory while the FM-1 is on. To keep them
 
 ## 12. Saving and the library
 
-There are 64 user presets. A user preset keeps the six modules and their parameters, AMP, OSC, the LFOs, all the routes, the macros, the tempo, a name of up to 10 characters and a category.
+There are 15 user presets (64 before update 65). A user preset keeps the six modules and their parameters, AMP, OSC, the LFOs, all the routes, the macros, the tempo, a name of up to 10 characters and a category.
 
 ### Saving
 
@@ -708,125 +708,91 @@ The FM-1 has two processor cores. FM1 Rack shares the voices between them: the f
 
 ## 14. Factory presets
 
-There are 77: 17 keys (CH), 14 basses (BS), 11 leads (LD), 19 pads (PD), 15 textures (FX) and INIT. PRESET steps through INIT, then the basses, leads, pads, keys and textures, and on to your own; ALGORITHM jumps between categories.
+There are 45 (update 65), plus INIT, in seven groups: keys 1–8, plucks 9–16, bells and mallets 17–23, basses 24–30, pads 31–35, leads 36–39 and textures 40–45. PRESET steps through them in that order and on to your own; ALGORITHM jumps between categories (keys, plucks and bells are KEYS; textures are FX).
 
-**Genre classics** (update 52, marked "new, update 52"):
+Every preset sets up its own four knobs (the knob layer, update 65): each knob moves up to eight things at once, each over its own part of the knob's travel and with its own curve, and HOME shows the four knobs' names. The lower half of a knob's travel is the gentle part; the top is where each preset goes further. The presets are matched in loudness; the struck ones (MARIMBA, MUSIC BOX, RANDOM BELLS, GHOST VOICE) sound a little quieter because their peaks reach the limiter first.
 
-- **House**: CH HOUSE ORGAN (the percussive organ of 90s house, a 2:1 FM organ with a key click through chorus), CH DEEP STAB (the deep house minor-chord stab: a saw through a resonant low-pass that snaps shut, with a dotted-eighth echo; play a minor 7th or 9th), BS DEEP HOUSE (a round, plucky bass with a short filter envelope).
-- **Drum and bass**: BS REESE (two saws slightly apart, beating, through a driven low-pass that slowly breathes; M2 widens the detune), LD HOOVER (the rave hoover: four detuned saws, a pitch that scoops up into each note, chorus), BS DNB SUB (a gliding sine sub, driven just enough to be heard on small speakers), PD LIQUID (a soft, chorused pad for liquid rollers).
-- **Ambient**: PD AMBIENT WASH (Plaits' swarm into a shimmer hall, drifting), PD FROZEN (a string-machine pad that barely moves, a long hall), CH GLASS BELL (FM at a ratio of pi, so it rings like glass rather than a chime, with echoes).
+A preset saved before update 65 still loads. The older bank's 77 presets are gone; where a new preset was built from an old one, settings that pointed at the old one now point at the new one.
 
-Reworked in update 52 because they were harsh and thin: CH SOFT PIANO (now a soft hammer into Rings' string), CH MARIMBA (a softer mallet and a filter that follows the keys and velocity), CH HARP (Braids' pluck into Rings' string), FX SINGING BOWL (Rings' FM voice struck softly, with a slow chorus beating against it).
+### Keys (1–8)
 
-Every preset:
+| # | Preset | Knobs | Voices | What it is |
+| --- | --- | --- | --- | --- |
+| 1 | DX TINE | TINE · TREMOLO · ROOM · DIRT | 5 | The bank's reference FM electric piano: Plaits' 6-op FM, a low-pass that opens with velocity, chorus and a plate. |
+| 2 | SOFT TINE | BELL · WOBBLE · HALL · TAPE | 5 | A softer FM tine for ballads: a round 2-op note through a tape echo and a hall. |
+| 3 | REED EP | BARK · VIBE · ROOM · AMP | 6 | A reedy, barking electric piano: velocity drives a saturating low-pass, chorus and a plate around it. |
+| 4 | CLAV | PICKUP · WAH · PHASE · FUZZ | 6 | A funk clavinet: a nasal pluck through a low-pass, Peaks' envelope for a wah, a flanger and a small plate. |
+| 5 | FELT KEYS | HAMMER · SUSTAIN · ROOM · DETUNE | 5 | A muffled felt piano from Plaits' string model, a low-pass that follows the keys, a hall. |
+| 6 | DRAWBARS | DRAWBAR · ROTOR · ROOM · OVERDRV | 4 | A drawbar organ from Plaits' additive model, a vibrato-chorus rotor and a plate. |
+| 7 | TOY PIANO | METAL · RING · ECHO · BROKEN | 4 | A toy piano: Plaits' modal struck high and bright, a ping-pong echo and a plate. |
+| 8 | FM GLASS | CRYSTAL · SHIMMER · WIDTH · STRETCH | 5 | An 80s crystal FM piano: Plaits' 6-op through chorus and a low shimmer. |
 
-- has four macros that start in the middle (the M1–M4 column below says what each moves);
-- responds to velocity in level and tone;
-- is matched in loudness to the others, so you can switch without touching MASTER. The struck ones (CH MARIMBA, CH MUSIC BOX, FX CHIMES, FX GLASS RAIN) are a little quieter: their peaks reach the limiter first.
+### Plucks (9–16)
 
-The Voices column gives how many notes each plays at once on the FM-1 (mono, legato and unison presets play one key at a time). Twenty presets, marked new, are the FM-1's own; the other 57 are shared with the browser version, though the FM-1 plays some with fewer voices or lighter modules so that every one fits the processor.
+| # | Preset | Knobs | Voices | What it is |
+| --- | --- | --- | --- | --- |
+| 9 | KS PLUCK | MATERIAL · DECAY · ECHO · BEND | 5 | The plain Karplus-Strong pluck from Plaits' string model, a ping-pong echo and a plate. |
+| 10 | NYLON | FINGER · STRUM · BODY · FRET | 5 | A nylon guitar for the chord layer: Plaits' string model, a light chorus and a small hall. |
+| 11 | KOTO | PLECTRUM · BEND · SPACE · SNAP | 6 | A koto: Braids' plucked string into Rings, a mono echo and a hall. Pairs with the chord layer's PENT MIN. |
+| 12 | SYMPATHY | STRINGS · RING · HALL · BUZZ | 4 | A harp-sitar: Braids' pluck into Rings' sympathetic strings, which ring on round each note. Check Rings' tuning. |
+| 13 | WEST PLUCK | COLOUR · DECAY · ECHO · FM | 5 | A west-coast pluck: Plaits' 2-op FM through its own low-pass gate, a ping echo and a plate. |
+| 14 | SYNTH PLUCK | SNAP · LENGTH · SPACE · GRIT | 6 | The everyday dance pluck for the arpeggiator: a saw through a snapping low-pass, an echo and a hall. |
+| 15 | PIZZICATO | BOW · SECTION · HALL · PLUCK | 5 | Pizzicato strings for the chord layer: short string plucks, a section chorus and a hall. |
+| 16 | CHIP ARP | PULSE · ARP · ECHO · BITS | 6 | Game-music sparkle: Plaits' chiptune model and a fast ping echo. |
 
-### Keys (CH, 17)
+### Bells and mallets (17–23)
 
-| Preset | Built from | Voices | M1 · M2 · M3 · M4 |
-| --- | --- | --- | --- |
-| CH ROUND EP | Plaits 2OP FM · chorus, plate reverb | 5 | SRC.TIMBRE · SRC.MORPH · FX 1.MIX · FX 2.MIX |
-| CH BRIGHT EP | Plaits 2OP FM · chorus, delay | 6 | SRC.TIMBRE · SRC.MORPH · FX 1.MIX · FX 2.MIX |
-| CH SOFT PIANO | Plaits 2OP FM, Rings STRING · hall reverb | 4 | SHP.BRIGHT · SHP.DAMPING · FX 1.MIX · SHP.POSITION |
-| CH MARIMBA | Plaits MODAL, filter LP · plate reverb | 5 | SRC.TIMBRE · SHP.CUTOFF · FX 1.MIX · SRC.MORPH |
-| CH VIBES | Plaits 2OP FM · chorus, hall reverb | 5 | SRC.TIMBRE · FX 1.DEPTH · FX 2.MIX · AMP.DECAY |
-| CH DRAWBAR | Plaits ADDITIVE · chorus | 4 | SRC.TIMBRE · SRC.MORPH · FX 1.RATE · FX 1.DEPTH |
-| CH POLY SYNTH | Braids CSAW, filter LP · chorus, plate reverb | 6 | SHP.CUTOFF · SHP.RESO · FX 1.MIX · SHP.F DEC |
-| CH NYLON | Plaits STRING · hall reverb | 5 | SRC.TIMBRE · SRC.MORPH · FX 1.MIX · SRC.HARMO |
-| CH HARP | Braids PLUK, Rings STRING · hall reverb | 4 | SHP.BRIGHT · SHP.DAMPING · FX 1.MIX · SHP.POSITION |
-| CH CLAV | Plaits WAVESHP, filter LP · chorus | 6 | SHP.CUTOFF · SRC.TIMBRE · FX 1.MIX · SHP.RESO |
-| CH MUSIC BOX | Plaits MODAL · delay, hall reverb | 4 | SRC.TIMBRE · SRC.HARMO · FX 1.MIX · FX 2.MIX |
-| CH KOTO | Braids PLUK, Rings STRING · plate reverb | 6 | SHP.BRIGHT · SHP.POSITION · FX 1.MIX · SHP.DAMPING |
-| CH SYNTH PLUCK (new) | Braids //-_, filter LP · delay, plate reverb | 6 | SHP.CUTOFF · SHP.F DEC · FX 1.MIX · SHP.RESO |
-| CH REED KEYS (new) | Plaits WAVESHP · chorus, plate reverb | 6 | SRC.TIMBRE · LFO.RATE 2 · FX 2.MIX · SRC.ENV>TIMB |
-| CH HOUSE ORGAN (new, update 52) | Plaits 2OP FM, filter LP · chorus, plate reverb | 5 | SRC.TIMBRE · SHP.CUTOFF · FX 1.MIX · SRC.MORPH |
-| CH DEEP STAB (new, update 52) | Plaits VA VCF, filter LP24 · delay, plate reverb | 5 | SHP.CUTOFF · SHP.ENV AMT · FX 1.MIX · SHP.RESO |
-| CH GLASS BELL (new, update 52) | Plaits 2OP FM · delay, hall reverb | 5 | SRC.TIMBRE · SRC.HARMO · FX 1.MIX · FX 2.MIX |
+| # | Preset | Knobs | Voices | What it is |
+| --- | --- | --- | --- | --- |
+| 17 | MARIMBA | MALLET · BAR · ROOM · ROLL | 5 | A wooden marimba from Plaits' modal model, a low-pass and a small room. |
+| 18 | VIBES | MALLET · MOTOR · PEDAL · WARBLE | 5 | Jazz vibes: a 2-op FM bar, the motor's tremolo on K2, chorus and a hall. |
+| 19 | KALIMBA | TINE · RING · SPACE · BUZZ | 4 | A physical-model thumb piano: Plaits' modal tine, a dotted echo and a hall. |
+| 20 | MBIRA | TINE · BUZZ · SPACE · DRIFT | 5 | A buzzier, longer thumb piano: the bottle-cap buzz of a real mbira from the filter's fold. |
+| 21 | DX BELL | STRIKE · RING · HALL · CHIME | 5 | The classic FM bell from Plaits' 6-op, chorus and a hall. |
+| 22 | GAMELAN | METAL · RING · TEMPLE · BEAT | 4 | Gamelan bells: Plaits' modal model, inharmonic, a quarter echo and a temple hall. (No Marbles in FM1 Rack: no pattern of its own.) |
+| 23 | MUSIC BOX | COMB · WIND · ROOM · RUST | 4 | A music box: Plaits' modal comb, high and bright, the spring winding down on K2. |
 
-### Bass (BS, 14)
+### Basses (24–30)
 
-| Preset | Built from | Voices | M1 · M2 · M3 · M4 |
-| --- | --- | --- | --- |
-| BS ROUND SUB | Plaits VA VCF, filter LP24 · OSC sub | legato | SHP.CUTOFF · SHP.ENV AMT · SHP.DRIVE · AMP.GLIDE |
-| BS ANALOG | Braids CSAW, filter LP24 · OSC sub | legato | SHP.CUTOFF · SHP.RESO · SHP.ENV AMT · SHP.F DEC |
-| BS ACID | Braids //-_, filter LP · delay | legato | SHP.CUTOFF · SHP.RESO · SHP.ENV AMT · SHP.F DEC |
-| BS PICKED | Plaits 2OP FM, filter LP · OSC sub | mono | SHP.CUTOFF · SRC.TIMBRE · SRC.MORPH · AMP.DECAY |
-| BS FINGER | Plaits STRING, filter LP · OSC sub | mono | SHP.CUTOFF · SRC.TIMBRE · SRC.MORPH · SHP.DRIVE |
-| BS PULSE | Plaits VA VCF, filter LP24 · OSC sub | legato | SHP.CUTOFF · SRC.MORPH · SHP.ENV AMT · SHP.RESO |
-| BS WARM MOOG | Plaits PAIR VA, filter LP24 · OSC sub | legato | SHP.CUTOFF · SHP.RESO · SHP.DRIVE · AMP.GLIDE |
-| BS DUB SINE | Plaits 2OP FM, filter LP · delay · OSC sub | legato | SRC.TIMBRE · SHP.DRIVE · FX 1.MIX · AMP.GLIDE |
-| BS SOFT KEYS | Plaits WAVESHP, filter LP · OSC sub | mono | SRC.TIMBRE · SRC.MORPH · SHP.CUTOFF · SRC.HARMO |
-| BS SUB BOOM (new) | Plaits BASS DR, filter LP · OSC sub | mono | SRC.TIMBRE · SRC.HARMO · SHP.DRIVE · AMP.RELEASE |
-| BS WOBBLE (new) | Braids //-_, filter LP24, FUNC · OSC sub | legato | SHP.CUTOFF · MOD A.LVL 4 · SHP.RESO · MOD A.FALL 4 |
-| BS DEEP HOUSE (new, update 52) | Plaits VA VCF, filter LP24 · OSC sub | legato | SHP.CUTOFF · SHP.ENV AMT · SHP.DRIVE · AMP.GLIDE |
-| BS REESE (new, update 52) | Braids CSAW, filter LP24 · chorus | unison 2 | SHP.CUTOFF · AMP.DETUNE · SHP.DRIVE · SHP.RESO |
-| BS DNB SUB (new, update 52) | Plaits 2OP FM, filter LP | legato | SHP.DRIVE · SRC.TIMBRE · AMP.GLIDE · SHP.CUTOFF |
+| # | Preset | Knobs | Voices | What it is |
+| --- | --- | --- | --- | --- |
+| 24 | DX BASS | PUNCH · SLAP · GLIDE · GROWL | 1 | The 80s FM bass from Plaits' 6-op, a low-pass and a touch of plate. |
+| 25 | RUBBER BASS | TONE · BOUNCE · GLIDE · FOLD | 1 | A low-pass-gate bass: soft, round and bouncing, from Plaits' waveshaper through its own gate. |
+| 26 | FINGER BASS | PLUCK · SUSTAIN · SLIDE · FRET | 1 | A played electric bass from Plaits' string model, for the bass MIDI channel. |
+| 27 | VCF BASS | CUTOFF · SQUELCH · GLIDE · SUB | 1 | Plaits' own analogue bass: its low-pass with Peaks' envelope for the squelch. |
+| 28 | 808 BOOM | PUNCH · SLIDE · TAIL · DIST | 1 | Plaits' kick played as a tuned 808 bass. Check the tuning C1 to C3. |
+| 29 | YOI BASS | VOWEL · TALK · GLIDE · GROWL | 1 | A talking bass from Plaits' speech model; nothing else in either bank has SPEECH as a bass. |
+| 30 | CHIP BASS | PULSE · OCTAVES · GLIDE · CRUNCH | 1 | A square bass for chip and synth-pop, from Plaits' chiptune model. |
 
-### Lead (LD, 11)
+### Pads (31–35)
 
-| Preset | Built from | Voices | M1 · M2 · M3 · M4 |
-| --- | --- | --- | --- |
-| LD SOFT SAW | Braids CSAW, filter LP · delay, plate reverb | legato | SHP.CUTOFF · SHP.RESO · FX 1.MIX · AMP.GLIDE |
-| LD SQUARE | Plaits VA VCF, filter LP · delay | legato | SHP.CUTOFF · SRC.MORPH · FX 1.MIX · AMP.GLIDE |
-| LD SYNC | Braids SYN/, filter LP · delay | legato | SRC.TIMBRE · SHP.CUTOFF · FX 1.MIX · SRC.AD>TIMB |
-| LD FLUTE | Braids FLUT · hall reverb | legato | SRC.TIMBRE · SRC.COLOR · FX 1.MIX · AMP.ATTACK |
-| LD WHISTLE | Plaits 2OP FM · delay, hall reverb | legato | SRC.TIMBRE · AMP.GLIDE · FX 2.MIX · FX 1.MIX |
-| LD BRASS | Braids CSAW, filter LP · plate reverb | unison 2 | SHP.CUTOFF · SHP.F ATK · FX 1.MIX · SHP.ENV AMT |
-| LD REED | Plaits FORMANT, filter LP · plate reverb | legato | SRC.TIMBRE · SRC.MORPH · FX 1.MIX · SHP.CUTOFF |
-| LD BOWED | Braids BOWD, Rings STRING · hall reverb | legato | SHP.BRIGHT · SRC.TIMBRE · FX 1.MIX · SHP.MIX |
-| LD UNISON | Braids CSAW, filter LP · delay, plate reverb | unison 4 | SHP.CUTOFF · SHP.RESO · FX 1.MIX · AMP.GLIDE |
-| LD PHASE SWEEP (new) | Plaits PHASE D, FUNC · delay, plate reverb | legato | SRC.TIMBRE · MOD A.FALL 1 · FX 1.MIX · AMP.GLIDE |
-| LD HOOVER (new, update 52) | Braids CSAW, filter LP · chorus, plate reverb | unison 4 | SHP.CUTOFF · AMP.DETUNE · FX 1.MIX · AMP.GLIDE |
+| # | Preset | Knobs | Voices | What it is |
+| --- | --- | --- | --- | --- |
+| 31 | STRING MACH | ENSEMBLE · SWIRL · HALL · AGE | 5 | The Solina string machine Phase 2 cannot make: Plaits' string machine, an ensemble chorus and a hall. |
+| 32 | SWARM | DENSITY · SPREAD · HALL · BITE | 4 | A supersaw-like swarm from Plaits, a slow Tides loop, chorus and a hall. |
+| 33 | CHORD PAD | CHORD · VOICING · WAVE · SPACE | 3 | One key, one chord: Plaits' chord model, chorus and a hall. Keep the chord layer off with it. |
+| 34 | VOX CHOIR | VOWEL · BREATH · HALL · CHOIR | 4 | A choir from Plaits' formant model, breathing on an LFO, chorus and a hall. |
+| 35 | PD PAD | PHASE · TIDE · HALL · EDGE | 4 | A warm, slowly reshaping phase-distortion pad (a CZ), a slow Tides loop, chorus and a hall. |
 
-### Pads (PD, 19)
+### Leads (36–39)
 
-| Preset | Built from | Voices | M1 · M2 · M3 · M4 |
-| --- | --- | --- | --- |
-| PD WARM STRINGS | Plaits STR MACH · hall reverb | 5 | SRC.TIMBRE · SRC.MORPH · FX 1.MIX · AMP.ATTACK |
-| PD ANALOG | Plaits VA VCF, FUNC · chorus, hall reverb | 4 | SRC.TIMBRE · SRC.HARMO · FX 1.DEPTH · AMP.ATTACK |
-| PD CHOIR | Plaits FORMANT · chorus, hall reverb | 4 | SRC.MORPH · SRC.TIMBRE · FX 2.MIX · AMP.ATTACK |
-| PD GLASS | Plaits WAVETBL · shimmer reverb | 5 | SRC.TIMBRE · SRC.MORPH · FX 1.MIX · FX 1.SHIMMER |
-| PD SOFT SINE | Plaits 2OP FM · chorus, hall reverb | 5 | SRC.TIMBRE · SRC.MORPH · FX 2.MIX · AMP.ATTACK |
-| PD RESONANT | Plaits VA VCF, Rings STR+VERB | 4 | SHP.STRUCT · SHP.BRIGHT · SHP.DAMPING · SHP.MIX |
-| PD SHIMMER | Plaits 2OP FM · shimmer reverb | 6 | SRC.TIMBRE · FX 1.SHIMMER · FX 1.MIX · AMP.ATTACK |
-| PD HAZE | Braids CSAW, filter LP · chorus, hall reverb | 6 | SHP.CUTOFF · SHP.RESO · FX 2.MIX · AMP.ATTACK |
-| PD STRING ENS | Braids CSAW, filter LP · chorus, hall reverb | 6 | SHP.CUTOFF · FX 1.DEPTH · FX 2.MIX · AMP.ATTACK |
-| PD EVOLVING | Plaits TERRAIN, FUNC · chorus, hall reverb | 5 | SRC.TIMBRE · SRC.MORPH · FX 2.MIX · MOD A.LVL 4 |
-| PD DARK | Braids CSAW, filter LP24 · hall reverb | 6 | SHP.CUTOFF · SHP.RESO · FX 1.MIX · AMP.ATTACK |
-| PD ORGAN AIR | Plaits ADDITIVE · chorus, delay · OSC sub | 4 | SRC.TIMBRE · SRC.MORPH · FX 2.MIX · AMP.ATTACK |
-| PD BELL PAD | Plaits 2OP FM · chorus, hall reverb | 5 | SRC.TIMBRE · SRC.HARMO · FX 2.MIX · AMP.ATTACK |
-| PD LIQUID (new, update 52) | Plaits VA VCF, filter LP · chorus, hall reverb | 5 | SHP.CUTOFF · AMP.ATTACK · FX 2.MIX · SRC.TIMBRE |
-| PD AMBIENT WASH (new, update 52) | Plaits SWARM · chorus, shimmer reverb | 4 | SRC.TIMBRE · SRC.MORPH · FX 2.MIX · FX 2.SHIMMER |
-| PD FROZEN (new, update 52) | Plaits STR MACH, filter LP · chorus, hall reverb | 4 | SHP.CUTOFF · SRC.TIMBRE · FX 2.MIX · AMP.ATTACK |
-| PD SAW SWARM (new) | Plaits SWARM · hall reverb | 5 | SRC.TIMBRE · SRC.MORPH · FX 1.MIX · AMP.ATTACK |
-| PD TEMPO GATE (new) | Braids CSAW, filter LP, FUNC · chorus, hall reverb | 6 | SHP.CUTOFF · MOD A.FALL 1 · FX 2.MIX · SHP.RESO |
-| PD SLOW BLOOM (new) | Braids //x3, filter LP, FUNC · chorus, hall reverb | 5 | SHP.CUTOFF · MOD A.RISE 1 · FX 2.MIX · SHP.RESO |
+| # | Preset | Knobs | Voices | What it is |
+| --- | --- | --- | --- | --- |
+| 36 | TALK LEAD | VOWEL · TALK · SPACE · BITE | 1 | A talk-box lead from Plaits' formant model, a ping echo and a hall. |
+| 37 | FM LEAD | INDEX · VIBRATO · SPACE · SCREAM | 1 | The bright FM solo: Plaits' 2-op, a delayed vibrato, an echo and a plate. |
+| 38 | DUO LEAD | DETUNE · VIBRATO · SPACE · SYNC | 1 | A warm two-oscillator lead from Plaits' paired VA, an echo and a hall. |
+| 39 | CHIP LEAD | PULSE · VIBRATO · ECHO · ARP | 1 | A square lead from Plaits' chiptune model, a delayed vibrato and an echo. |
 
-### Textures (FX, 15)
+### Textures (40–45)
 
-| Preset | Built from | Voices | M1 · M2 · M3 · M4 |
-| --- | --- | --- | --- |
-| FX RESONATOR | Plaits 2OP FM, Rings STR+VERB, Tides | 4 | SHP.STRUCT · SHP.BRIGHT · SHP.MIX · SHP.DAMPING |
-| FX DRONE | Plaits CHORDS · chorus, hall reverb | 3 | SRC.TIMBRE · SRC.HARMO · FX 2.MIX · SRC.MORPH |
-| FX WIND | Plaits NOISE, filter BP · hall reverb | 5 | SHP.CUTOFF · SHP.RESO · FX 1.MIX · AMP.ATTACK |
-| FX RAIN | Plaits PARTICLE · delay, hall reverb | 3 | SRC.TIMBRE · SRC.MORPH · FX 2.MIX · FX 1.FEEDBACK |
-| FX OCEAN | Braids NOIS, filter LP, Tides · hall reverb | 6 | SHP.CUTOFF · MOD A.FREQ · FX 1.MIX · SHP.RESO |
-| FX STRING BLOOM | Plaits VA VCF, Rings STR+VERB | 4 | SHP.BRIGHT · SHP.STRUCT · SHP.DAMPING · AMP.ATTACK |
-| FX CHIMES | Plaits MODAL · delay, hall reverb | 4 | SRC.TIMBRE · SRC.HARMO · FX 1.FEEDBACK · FX 2.MIX |
-| FX ECHO KEYS | Plaits 2OP FM · delay, hall reverb | 4 | SRC.TIMBRE · FX 1.FEEDBACK · FX 1.MIX · FX 1.WOW |
-| FX CHORD DRIFT | Plaits CHORDS · chorus, hall reverb | 3 | SRC.HARMO · SRC.TIMBRE · FX 2.MIX · SRC.MORPH |
-| FX TIDAL WASH | Braids CSAW, filter LP, Tides · chorus, hall reverb | 6 | SHP.CUTOFF · SHP.RESO · FX 2.MIX · MOD A.FREQ |
-| FX SINGING BOWL | Plaits 2OP FM, Rings FM VOICE · chorus, hall reverb | 3 | SHP.STRUCT · SHP.BRIGHT · FX 2.MIX · SHP.DAMPING |
-| FX DEEP DRONE | Braids SUB-, filter LP24 · chorus, hall reverb | 6 | SHP.CUTOFF · SHP.RESO · FX 2.MIX · SRC.TIMBRE |
-| FX GLASS RAIN | Plaits WAVETBL, Peaks · delay, shimmer reverb | 4 | SRC.MORPH · SRC.TIMBRE · FX 1.FEEDBACK · FX 2.MIX |
-| FX BOUNCE (new) | Plaits WAVESHP, FUNC · delay, hall reverb | 5 | SRC.TIMBRE · MOD A.FALL 1 · FX 2.MIX · MOD A.FALL 4 |
-| FX SPEAK (new) | Plaits SPEECH, FUNC · delay | 4 | SRC.TIMBRE · SRC.HARMO · FX 1.MIX · MOD A.RISE 1 |
-
+| # | Preset | Knobs | Voices | What it is |
+| --- | --- | --- | --- | --- |
+| 40 | DROPLETS | DENSITY · SCATTER · SPACE · TONE | 3 | Pitched droplets from Plaits' particle model (kept tonal: the band-pass end of MORPH), an echo and a hall. |
+| 41 | TERRAIN | LAND · PATH · HALL · ROUGH | 4 | Wave-terrain drift: Plaits' terrain model wandered by Tides and Peaks, chorus and a hall. |
+| 42 | SITAR DRONE | JAWARI · TIDE · RING · BUZZ | 4 | A sitar-like drone under a melody: Plaits' gated FM exciting Rings' strings, a slow Tides loop on the bridge. Check Rings' tuning. |
+| 43 | GRID GATE | PATTERN · FILL · SPACE · METAL | 6 | A held chord chopped by Grids' pattern (its level and brightness). FM1 Rack's stand-in for MALLET GRID: Grids can't play notes on its own here. |
+| 44 | RANDOM BELLS | BELL · CHANCE · SPACE · RATE | 4 | Generative bells: an S&H LFO steps the modal bell's harmonics and brightness. (No Marbles in FM1 Rack: the stand-in for MARBLE BELLS.) |
+| 45 | GHOST VOICE | WORD · WHISPER · HAUNT · WARP | 4 | Half-heard voices in a long tail: Plaits' speech through a band-pass, a tape echo and a shimmer. |
 
 ## 15. Troubleshooting
 
