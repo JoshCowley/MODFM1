@@ -154,13 +154,13 @@ def bank(pool):
            ("RING", "Short to long rings.", "SRC.MORPH .4 0 1 L; AMP.RELEASE .4 .2 1 S; AMP.DECAY .3 .3 1 L"),
            ("ECHO", "The echo grows; at the top it runs on.", "FX 1.MIX .4 0 1 L; FX 1.FEEDBACK .45 .5 1 SL; FX 2.MIX .2 .2 1 L"),
            ("BROKEN", "Out of tune and grainy at the top.", "ROW @1 .08 .3 1 SL; SHP.DRIVE .5 .4 1 L; SHP.RESO .4 .6 1 SL")]))
-    a(P("CH GLASS BELL", "FM GLASS", "KEYS", kind="chords", slots={"FX1": ("CHORUS", CHO(0.35, "CHORUS", 0.25, 0.4, 0.8)),
+    a(P("CH GLASS BELL", "FM GLASS", "KEYS", kind="chords", slots={"SHP": ("FILTER", FL("LP", cut=0.45, reso=0.1, key=0.6, vel=0.3)), "FX1": ("CHORUS", CHO(0.35, "CHORUS", 0.25, 0.4, 0.8)),
                                                                  "FX2": ("REVERB", REV("SHIMMER", size=0.75, mix=0.25, SHIMMER=0.15))},
         edit={"SRC": {"MODEL": "6OP FM 2", "HARMO": 0.03}},
-        summary="An 80s crystal FM piano: Plaits' 6-op through chorus and a low shimmer.",
-        k=[("CRYSTAL", "Soft at 0, glassy in the middle, hard and bright at the top.", "SRC.TIMBRE .4 0 1 L; SRC.ENV>TIMB .3 .2 1 L; SRC.ENV>FM .2 .6 1 SL"),
+        summary="An 80s crystal FM piano: Plaits' 6-op through a low-pass that opens with K1 and velocity, chorus and a low shimmer.",
+        k=[("CRYSTAL", "Soft at 0, glassy in the middle, hard and bright at the top.", "SHP.CUTOFF .4 0 1 L; SHP.VEL AMT .3 .2 1 L; SHP.RESO .2 .5 1 L; SHP.DRIVE .3 .6 1 SL"),
            ("SHIMMER", "The shimmer rises out of the tail.", "FX 2.SHIMMER .6 0 1 L; FX 2.MIX .3 .2 1 L; FX 2.SIZE .2 .5 1 L"),
-           ("WIDTH", "Chorus width and spread; at the top it feeds back.", "FX 1.WIDTH .3 0 1 L; AMP.SPREAD .4 0 1 L; FX 1.MIX .3 .2 1 L; FX 1.FEEDBACK .4 .7 1 SL"),
+           ("WIDTH", "Chorus width and spread; at the top it feeds back.", "FX 1.WIDTH .3 0 1 L; AMP.SPREAD .4 0 1 L; FX 1.MIX .5 .2 1 L; FX 1.DEPTH .3 .3 1 L; FX 1.FEEDBACK .4 .7 1 SL"),
            ("STRETCH", "The patch's envelopes stretch into slurred swells.", "SRC.MORPH .6 0 1 L; AMP.ATTACK .3 .6 1 SL; AMP.RELEASE .3 .5 1 S")]))
 
     # ------------------------------------------------------------------------------------------------ PLUCKS (8)
@@ -178,14 +178,14 @@ def bank(pool):
            ("STRUM", "A wider section, like a 12-string at the top.", "AMP.SPREAD .4 0 1 L; FX 1.DEPTH .4 .2 1 L; FX 1.MIX .4 .3 1 L"),
            ("BODY", "More room and a longer ring.", "FX 2.MIX .3 0 1 L; FX 2.SIZE .3 .3 1 L; SRC.MORPH .3 0 1 L"),
            ("FRET", "Fret buzz, then a scattered pitch.", "SRC.HARMO .3 .3 1 L; ROW @1 .05 .6 1 SL; SHP.DRIVE .4 .5 1 L")]))
-    a(P("CH KOTO", "KOTO", "KEYS", kind="arp", move="medium", slots={"FX1": ("DELAY", DLY("1/4", fb=0.25, mix=0.15, mode="MONO")), "FX2": ("REVERB", REV("HALL", size=0.65, mix=0.2))},
+    a(P("CH KOTO", "KOTO", "KEYS", kind="arp", move="medium", edit={"SHP": {"FINE": -0.2}}, slots={"FX1": ("DELAY", DLY("1/4", fb=0.25, mix=0.15, mode="MONO")), "FX2": ("REVERB", REV("HALL", size=0.65, mix=0.2))},
         rows=[RND], summary="A koto: Braids' plucked string into Rings, a mono echo and a hall. Pairs with the chord layer's PENT MIN.",
         k=[("PLECTRUM", "A soft pick at 0, a hard, bright one at the top.", "SRC.TIMBRE .4 0 1 L; SRC.COLOR .3 0 1 L; SHP.BRIGHT .3 .3 1 L"),
            ("BEND", "A bend into each note, deeper towards the top.", "SRC.AD>PTCH .3 0 1 L; SRC.AD DEC .3 .2 1 L; SHP.POSITION .3 .5 1 L"),
            ("SPACE", "Echo and hall grow; at the top the echo runs on.", "FX 1.MIX .4 0 1 L; FX 2.MIX .3 0 1 L; FX 1.FEEDBACK .45 .6 1 SL"),
            ("SNAP", "A harder snap, then a crushed edge.", "SHP.DAMPING -.3 .3 1 L; SRC.SIGN .4 .6 1 SL; ROW @1 .05 .75 1 SL; SHP.STRUCT .3 .5 1 L")]))
     a(P("CH HARP", "SYMPATHY", "KEYS", kind="chords", move="medium", voices=4, slots={"FX1": ("REVERB", REV("HALL", size=0.75, mix=0.25))},
-        edit={"SHP": {"MODEL": "SYMPATH"}}, rows=[RND], summary="A harp-sitar: Braids' pluck into Rings' sympathetic strings, which ring on round each note. Check Rings' tuning.",
+        edit={"SHP": {"MODEL": "SYMPATH", "FINE": -0.1}}, rows=[RND], summary="A harp-sitar: Braids' pluck into Rings' sympathetic strings, which ring on round each note. Check Rings' tuning.",
         k=[("STRINGS", "Fewer, darker strings at 0, a bright ringing cloud at the top.", "SHP.STRUCT .3 0 1 L; SHP.BRIGHT .3 0 1 L; SHP.POSITION .3 .5 1 L"),
            ("RING", "Short to long rings.", "SHP.DAMPING .4 0 1 L; AMP.RELEASE .3 .2 1 S; SRC.AD DEC .3 .3 1 L"),
            ("HALL", "The hall opens.", "FX 1.MIX .4 0 1 L; FX 1.SIZE .2 .3 1 L; FX 1.PRE .3 .5 1 L"),
@@ -259,7 +259,7 @@ def bank(pool):
         k=[("METAL", "A soft gong at 0, bright inharmonic metal at the top.", "SRC.HARMO .2 0 1 L; SRC.TIMBRE .35 0 1 L; SRC.ENV>TIMB .3 .3 1 L"),
            ("RING", "Short to long rings.", "SRC.MORPH .4 0 1 L; AMP.RELEASE .4 .2 1 S; AMP.DECAY .3 .3 1 L"),
            ("TEMPLE", "Echo and hall grow.", "FX 1.MIX .4 0 1 L; FX 2.MIX .3 0 1 L; FX 2.SIZE .2 .3 1 L; FX 1.FEEDBACK .4 .7 1 SL"),
-           ("BEAT", "The beating pairs of gamelan tuning.", "AMP.SPREAD .5 0 1 L; ROW @1 .02 .2 1 L; LFO.RATE 3 .3 .5 1 SL")]))
+           ("BEAT", "The beating pairs of gamelan tuning.", "AMP.SPREAD .5 0 1 L; ROW @1 .04 .2 1 L; LFO.RATE 3 .4 0 1 L")]))
     a(P("CH MUSIC BOX", "MUSIC BOX", "KEYS", kind="arp", slots={"SHP": ("FILTER", FL("HP", cut=0.15, reso=0.05, key=0.3)), "FX2": ("REVERB", REV("PLATE", size=0.5, mix=0.2))},
         edit={"SRC": {"OCTAVE": 2}}, rows=[["LFO 3", "PITCH", 0.0], RND], lfo={"SHAPE 3": "SINE", "RATE 3": 0.1},
         summary="A music box: Plaits' modal comb, high and bright, the spring winding down on K2.",

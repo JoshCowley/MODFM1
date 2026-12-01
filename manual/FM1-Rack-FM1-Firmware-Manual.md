@@ -725,7 +725,7 @@ A preset saved before update 65 still loads. The older bank's 77 presets are gon
 | 5 | FELT KEYS | HAMMER · SUSTAIN · ROOM · DETUNE | 5 | A muffled felt piano from Plaits' string model, a low-pass that follows the keys, a hall. |
 | 6 | DRAWBARS | DRAWBAR · ROTOR · ROOM · OVERDRV | 4 | A drawbar organ from Plaits' additive model, a vibrato-chorus rotor and a plate. |
 | 7 | TOY PIANO | METAL · RING · ECHO · BROKEN | 4 | A toy piano: Plaits' modal struck high and bright, a ping-pong echo and a plate. |
-| 8 | FM GLASS | CRYSTAL · SHIMMER · WIDTH · STRETCH | 5 | An 80s crystal FM piano: Plaits' 6-op through chorus and a low shimmer. |
+| 8 | FM GLASS | CRYSTAL · SHIMMER · WIDTH · STRETCH | 5 | An 80s crystal FM piano: Plaits' 6-op through a low-pass that opens with K1 and velocity, chorus and a low shimmer. |
 
 ### Plucks (9–16)
 
