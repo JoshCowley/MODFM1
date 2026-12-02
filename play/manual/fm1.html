@@ -1,0 +1,1446 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FM1 Rack on the FM-1: Firmware Manual</title>
+<style>
+:root{--bg:#f4f2ec;--fg:#1d1d1b;--dim:#6b6a65;--line:#d9d6cc;--acc:#b5532a;--code:#e8e4da}
+@media (prefers-color-scheme:dark){:root{--bg:#141413;--fg:#ecebe6;--dim:#9b998f;--line:#2e2d2a;--acc:#f0a46e;--code:#24231f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px 16px 80px}
+a{color:var(--acc)}h1{font-size:2rem;line-height:1.2}h2{margin-top:2.6em;padding-top:.6em;border-top:1px solid var(--line)}h3{margin-top:1.8em}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.92rem;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{background:var(--code)}
+img{max-width:100%;height:auto;border-radius:6px}code,kbd{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:10px 12px;border-radius:6px;overflow-x:auto}pre code{padding:0}
+blockquote{margin:1em 0;padding:.4em 1em;border-left:3px solid var(--acc);background:var(--code);border-radius:4px}
+figure{margin:1em 0}figcaption{color:var(--dim);font-size:.9rem}
+img[src*="fm1-"]{width:320px;image-rendering:pixelated}
+.top{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px;font-weight:600}
+.top a{margin-right:1.2em}
+</style>
+<div class="top"><a href="../">← Back to FM1 Rack</a><a href="index.html">Browser manual</a><a href="fm1.html">FM-1 firmware manual</a></div>
+<main>
+<h1 id="fm1-rack-on-the-fm-1-firmware-manual">FM1 Rack on the FM-1: Firmware Manual</h1>
+<p>Nov 11, 2026 · Josh Cowley</p>
+<p>FM1 Rack turns the M-VAVE FM-1 into a small modular synthesizer built from Mutable Instruments' open module code. Each sound is a short chain of modules: a source (Plaits or Braids), a shaper (Rings or a filter), two modulators, two effects and an amplifier. You play it from the keys, shape it with the knobs, and link anything to anything through a modulation matrix. This manual covers the firmware on the FM-1; the browser version has its own manual, the <a href="index.html">FM1 Rack Manual</a>.</p>
+<blockquote>
+<p><strong>This is a test version (update 43).</strong> The sound engine and the first menus have been played on an FM-1. The newer screens, the FUNC module, the 67 factory presets, the button shortcuts, STYLE, the smoother preset and knob changes, LEARN on SEL + EDIT, the chords' and arpeggio's FM-1 / SEND switches, the finer pictures, the BASS zone and the sequencer's editing (lasso, copy and paste, dynamics, articulations) and the click track have so far run only in a computer simulator of the FM-1. Keep the recovery steps in section 2 to hand.</p>
+</blockquote>
+<h2 id="contents">Contents</h2>
+<ol type="1">
+<li>Quick start</li>
+<li>Installing, and getting back to stock</li>
+<li>The panel</li>
+<li>Reading the screen</li>
+<li>HOME</li>
+<li>How a sound is built</li>
+<li>AMP and OSC</li>
+<li>Modulation</li>
+<li>FUNC: functions and a mixer</li>
+<li>Playing: SEL, ARP, shortcuts, GLOBAL and MIDI</li>
+<li>The sequencer</li>
+<li>Saving and the library</li>
+<li>Voices and the processor</li>
+<li>Factory presets</li>
+<li>Troubleshooting</li>
+<li>What isn't in yet</li>
+</ol>
+<h2 id="1-quick-start">1. Quick start</h2>
+<ol type="1">
+<li><strong>Install</strong> with the script in section 2. The FM-1 starts on HOME with the first preset, INIT.</li>
+<li><strong>Choose a sound</strong>: turn <strong>PRESET</strong>. The new preset loads when you stop turning. <strong>ALGORITHM</strong> jumps a whole category (keys, bass, lead, pads, textures).</li>
+<li><strong>Play</strong> the keys. They respond to how hard you play.</li>
+<li><strong>Shape it</strong>: on HOME, <strong>K1–K4</strong> are the preset's four macros. Each starts in the middle, where the preset sounds as designed, and moves something useful (brightness, character, space, motion). The name under each says what it moves.</li>
+<li><strong>Look inside</strong>: press <strong>EDIT</strong> for the sound source, <strong>ENV</strong> for the envelopes and the shaper, <strong>LFO</strong> for the modulation, <strong>FX</strong> for the effects. On each page, <strong>K1–K4</strong> set the four parameters shown and <strong>SELECT</strong> turns the page.</li>
+<li><strong>Undo</strong>: hold <strong>EDIT</strong> to put back the last change.</li>
+<li><strong>Keep it</strong>: press <strong>SAVE</strong>, then SAVE again. Section 12 covers names and slots.</li>
+<li><strong>Back home</strong>: press <strong>HOME</strong>.</li>
+</ol>
+<h2 id="2-installing-and-getting-back-to-stock">2. Installing, and getting back to stock</h2>
+<h3 id="before-you-install">Before you install</h3>
+<ul>
+<li><strong>Do the recovery round trip once</strong>, so you know you can get back to the stock firmware:
+<ol type="1">
+<li>Plug the FM-1 <strong>straight into the Mac</strong>, with no hub.</li>
+<li>In Chrome or Edge, open Felucca's web installer (hugelton.github.io/Felucca) and install Felucca.</li>
+<li>Play it, then choose <strong>Return to official V15</strong>.</li>
+</ol></li>
+<li><strong>Run the benchmark once</strong> (<code>install_bench.sh</code>): its top line must read <strong>FPU OK: HARDWARE FLOAT, EXACT</strong>. FM1 Rack needs the FM-1's hardware floating point.</li>
+<li>Quit anything else that uses MIDI: DAWs, and browser tabs with Web MIDI.</li>
+</ul>
+<h3 id="installing">Installing</h3>
+<p>Everything is in the <strong>FM1-Rack</strong> folder (<code>Documents/iClaude/Projects/FM1-Rack</code>). In Terminal:</p>
+<pre><code>sh /Users/josh/Documents/iClaude/Projects/FM1-Rack/install_rack.sh</code></pre>
+<p>The script:</p>
+<ol type="1">
+<li>checks that <code>test-kit/packages/fm1rack.fwsc</code> is exactly the file that was built (its SHA-256 fingerprint);</li>
+<li>installs the installer's MIDI library if needed;</li>
+<li>fetches fm1-base's installer at a fixed version;</li>
+<li>finds the FM-1 and installs.</li>
+</ol>
+<p>Don't unplug the FM-1 until it says it's done. The firmware identifies itself as <strong>FM-1_7800</strong>.</p>
+<p>By hand, from the repo's <code>firmware/packages</code> folder:</p>
+<pre><code>shasum -a 256 -c SHA256SUMS
+python3 ~/fm1-base/tools/fm1_install.py fm1rack.fwsc</code></pre>
+<h3 id="getting-back-to-the-stock-firmware">Getting back to the stock firmware</h3>
+<p>In order of what to try:</p>
+<ol type="1">
+<li>Felucca's web installer again, then <strong>Return to official V15</strong>.</li>
+<li>fm1-base's installer page: "Back to the stock firmware".</li>
+<li>After two failed starts the FM-1 comes up in <strong>safe mode</strong> (no audio, USB on), which accepts an update.</li>
+<li>After four, the chip's own update mode: M-VAVE's <strong>M-UPGRADE</strong> (Downloads › PC Software) restores the stock firmware.</li>
+</ol>
+<p>These steps come from fm1-base and Felucca. None has been needed with FM1 Rack so far.</p>
+<h2 id="3-the-panel">3. The panel</h2>
+<h3 id="buttons">Buttons</h3>
+<p>Each page button opens its first page. <strong>Tap it again to turn through that page's pages</strong> (the dots in the header), one tap a dot; after the last dot (a module's MOD page counts as one) the next tap goes on to the button's next page, and after the last it comes back to the first (update 51). SELECT still turns the dots either way. A button counts as held only after 0.6 s, so a quick press is never taken for a hold.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Button</th>
+<th>Tap</th>
+<th>Tap again</th>
+<th>Hold, or two or three quick taps</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>HOME</strong></td>
+<td>HOME</td>
+<td>RACK, an overview of every slot; once more, HOME with all notes off</td>
+<td>Also closes the module picker, the SAVE page and LEARN</td>
+</tr>
+<tr class="even">
+<td><strong>EDIT</strong></td>
+<td>the source (Plaits or Braids)</td>
+<td>OSC, the second oscillator and mixer</td>
+<td><strong>Hold: UNDO</strong> the last change; hold again to go further back (up to 16). With SEL: LEARN. On the sequencer's NOTES: <strong>delete</strong> (section 11)</td>
+</tr>
+<tr class="odd">
+<td><strong>ENV</strong></td>
+<td>AMP (envelopes, voice mode)</td>
+<td>the shaper (Rings or the filter)</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><strong>LFO</strong></td>
+<td>MOD A</td>
+<td>MOD B, the LFOs, MSEQ, the MATRIX</td>
+<td><strong>Two taps: the MATRIX</strong></td>
+</tr>
+<tr class="odd">
+<td><strong>FX</strong></td>
+<td>FX 1</td>
+<td>FX 2</td>
+<td><strong>Hold, let go, then one tap: FX 1 off or on; two taps: FX 2</strong> (section 10)</td>
+</tr>
+<tr class="even">
+<td><strong>ARP</strong></td>
+<td>the arpeggiator</td>
+<td>HOLD + TURING</td>
+<td><strong>Two taps: the arpeggio on the FM-1 off or on. Three taps: its send off or on</strong> (section 10)</td>
+</tr>
+<tr class="odd">
+<td><strong>SEL</strong></td>
+<td>scale and chord</td>
+<td>(SELECT turns its pages: KEYS + STRUM, then the MIDI controller pages STYLE, LAYER MIDI CH, CHORD + ARP, then FEEL, RHYTHM and RHYTHM CHANCE)</td>
+<td><strong>Two taps: chords off (the keys play single notes) or back on. Three taps: the chords' send off or on</strong> (section 10). <strong>Hold SEL and EDIT together (half a second): LEARN on or off</strong> (section 8)</td>
+</tr>
+<tr class="even">
+<td><strong>GLO</strong></td>
+<td>GLOBAL settings</td>
+<td>its next page</td>
+<td><strong>Two taps (or hold): DAYLIGHT on or off</strong> (for the sun)</td>
+</tr>
+<tr class="odd">
+<td><strong>SAVE</strong></td>
+<td>the SAVE page</td>
+<td>SAVE again stores the preset</td>
+<td>On a sequencer page: stores the sequencer</td>
+</tr>
+<tr class="even">
+<td><strong>SEQ</strong></td>
+<td>the sequencer, at the page you last used</td>
+<td>the next sequencer page</td>
+<td><strong>Hold: the step layer</strong> (section 11)</td>
+</tr>
+<tr class="odd">
+<td><strong>PLAY</strong></td>
+<td>start or stop the sequencer</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td><strong>REC</strong></td>
+<td>stopped: REC READY (then PLAY: a bar's count-in, then recording); playing: recording on or off</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><strong>OCT− / OCT+</strong></td>
+<td>octave down or up</td>
+<td></td>
+<td>On SAVE: OCT+ opens the library. In the step layer: the previous or next 16 steps</td>
+</tr>
+</tbody>
+</table>
+<p>SEL held on its own does nothing, so LEARN can't start by accident; held together with EDIT it never counts as UNDO or a page turn.</p>
+<p>Buttons with a hold act when you let go; a single tap of SEL, ARP or LFO opens its page straight away, and a second or third quick tap (within 0.3 s) then does the double or triple tap's job and takes you back to the page you were on. (Update 38 fixed a fault that made about every other tap of EDIT, SEL, ARP, SEQ, HOME or FX count as a hold and do nothing.)</p>
+<p><strong>The lights</strong> show where you are. The page's button is lit and the others glow (GLOBAL › LED BRIGHT sets how much). SEL glows half while chords or QNT are on, and ARP while the arpeggiator is on. PLAY is lit while the sequencer runs; REC is lit while recording and blinks during REC READY. HOME blinks while LEARN is on.</p>
+<h3 id="knobs">Knobs</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Knob</th>
+<th>HOME</th>
+<th>A sound page (module, AMP, LFO, OSC)</th>
+<th>MATRIX</th>
+<th>Sequencer pages</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>PRESET</strong></td>
+<td>presets: factory, then yours; the preset loads when you stop turning</td>
+<td>the same</td>
+<td>the same</td>
+<td>the same</td>
+</tr>
+<tr class="even">
+<td><strong>ALGORITHM</strong></td>
+<td>jump a category</td>
+<td>the module picker</td>
+<td>ROUTES or TARGETS</td>
+<td>the page's action</td>
+</tr>
+<tr class="odd">
+<td><strong>SELECT</strong></td>
+<td>voices, 1–6</td>
+<td>the page within</td>
+<td>the row</td>
+<td>the step, bank or row</td>
+</tr>
+<tr class="even">
+<td><strong>K1–K4</strong></td>
+<td>macros M1–M4</td>
+<td>the page's four parameters</td>
+<td>source, destination, amount, via</td>
+<td>the page's four values</td>
+</tr>
+<tr class="odd">
+<td><strong>MASTER</strong></td>
+<td>volume</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>SELECT always goes round: past the last page or row it comes back to the first, both ways.</p>
+<h3 id="keys">Keys</h3>
+<p>The 27 keys play notes with velocity. While the step layer is open, the 16 white keys are sequencer steps instead.</p>
+<h2 id="4-reading-the-screen">4. Reading the screen</h2>
+<p><img src="img/fm1-home.png" alt="HOME" /></p>
+<p>Every page has the same frame, top to bottom.</p>
+<ul>
+<li><strong>The status strip</strong>:
+<ul>
+<li>a light for each voice, lit by its envelope;</li>
+<li>the cores and voice mode: <strong>2C POLY</strong> on two cores, <strong>1C</strong> on one, <strong>1C*</strong> if the second core didn't start;</li>
+<li><strong>SHED n</strong> in gold when n voices were dropped to save processor time, <strong>HEAVY</strong> in red when a preset is muted (section 13);</li>
+<li><strong>CPU</strong>, a bar and a number: gold above 70 %, red above 85 %;</li>
+<li><strong>RAM</strong>: how much of the sound memory the preset uses;</li>
+<li>the octave (<strong>O+1</strong> and so on; green while keys are held);</li>
+<li>the output meter (red near clipping).</li>
+</ul></li>
+<li><strong>The header</strong>: the page's icon in its section's colour, the page's name, and a dot for each page within it.</li>
+</ul>
+<p><strong>The look</strong> (update 53, chosen by A/B): true black (update 55: more contrast between the background and the graphics, brighter labels and colours) with greys of a slight warmth; the pictures sit straight on the page, with no boxes or edges (update 54), and each section draws in a quiet colour of its own (the source ochre, the shaper teal, modulation violet, FX steel blue, AMP terracotta); the four knobs in dusty colours; thin lines with a faint glow. The type is IBM Plex Sans Condensed (SIL Open Font License) at its lighter weights. The header is the page's icon and name, with no tag.</p>
+<ul>
+<li><strong>The picture</strong>: a moving picture of what the page does to the sound: the source's wave, the filter's curve, the envelope, the LFO shapes, Rings' ripples, the delay's repeats. It fills most of every page that has one (update 50: the sliders below gave it more room). GLOBAL › ANIMATION sets it to full, calm or still.</li>
+<li><strong>The sliders</strong> (update 50, replacing the round dials): one per knob along the bottom, each with its knob's number and name, the value in large type, and a slider underneath.
+<ul>
+<li>Each value is a dot on a hairline in its knob's colour; an amount (cutoff, level, time) draws the line up to the dot a little brighter, a bipolar one (+/-) from the middle.</li>
+<li>A choice is not an amount: a choice of two (ON/OFF, INT/EXT) is a switch; a short list or a small whole-number range shows a tick for each stop and a block at the one chosen; a list also shows which of how many (<strong>6/24</strong>) beside its name.</li>
+<li><strong>The sliders move with the sound, gently.</strong> While the FM-1 plays, each dot warms a little towards ivory as the sound gets louder, a faint halo breathes round it and brightens for a moment on each new hit, and now and then it bobs a pixel where the sound swings hardest. Each knob reads the sound at its own zoom, so the four move differently. When the sound stops they are still.</li>
+</ul></li>
+<li><strong>The help line</strong>: what the controls do on this page.</li>
+<li><strong>Messages</strong> appear for a moment in a grey band across the bottom, over the help line ("SAVED TO U01", "PLAITS 6 V", "CHORDS OFF").</li>
+</ul>
+<h3 id="knob-colours">Knob colours</h3>
+<p>Each knob keeps its colour on every page, its number drawn in it beside the name: <strong>K1 grey-blue, K2 sage, K3 sand, K4 clay</strong>. The part of the picture a knob moves is drawn in that colour, so turning the sage knob moves the sage part. The sequencer's four sliders take the same colours. For example:</p>
+<ul>
+<li><strong>AMP</strong>: attack, decay, sustain and release are four coloured segments of the envelope.</li>
+<li><strong>The filter</strong>: a dashed line at the cutoff and a dot on the resonance peak.</li>
+<li><strong>Plaits and Braids</strong>: the wave in TIMBRE's colour.</li>
+<li><strong>Rings</strong>: the guide rings in STRUCTURE's colour, the ripples in BRIGHTNESS's.</li>
+<li><strong>Delay, reverb, chorus</strong>: the repeats in FEEDBACK's colour, the reverb's cloud in SIZE's, the chorus' two lines in RATE's and DEPTH's.</li>
+</ul>
+<p>On HOME the macros take the same colours: M1 grey-blue, M2 sage, M3 sand, M4 clay.</p>
+<h3 id="modulation-on-the-sliders">Modulation on the sliders</h3>
+<p>A parameter that something is moving shows it, in the colour of what moves it:</p>
+<ul>
+<li>a glow round the slider shows the range it has swept lately, brighter the faster it moves;</li>
+<li>the dot is where it is now, and the small number beside the value (› 62) is its live value;</li>
+<li>a small tick on the hairline marks where you set it.</li>
+</ul>
+<p>On the slider pages the same shows as a halo round the track.</p>
+<p><img src="img/fm1-module.png" alt="A module page: TIMBRE and MORPH moved by FUNC and the macros" /></p>
+<p>Each kind of source has its colour everywhere:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Source</th>
+<th>Colour</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Macros M1–M4</td>
+<td>gold</td>
+</tr>
+<tr class="even">
+<td>Velocity</td>
+<td>green</td>
+</tr>
+<tr class="odd">
+<td>Key tracking</td>
+<td>sky blue</td>
+</tr>
+<tr class="even">
+<td>Random</td>
+<td>white</td>
+</tr>
+<tr class="odd">
+<td>AMP ENV and MOD ENV</td>
+<td>coral</td>
+</tr>
+<tr class="even">
+<td>MOD A and MOD B outputs</td>
+<td>orange</td>
+</tr>
+<tr class="odd">
+<td>LFO 1–3</td>
+<td>violet</td>
+</tr>
+<tr class="even">
+<td>SEQ 1–4 (MSEQ lanes)</td>
+<td>pink</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-home">5. HOME</h2>
+<p>HOME shows the preset's category, name and number (or its user slot), the sound's path, the four macros and the output.</p>
+<ul>
+<li><strong>The path</strong>: the slots in use, as live tiles in the order the sound goes through them: SRC › SHP › FX 1, then down to FX 2. Dots run along the arrows, as bright as the output. Empty slots are left out and the path closes up.</li>
+<li><strong>The tiles</strong>: each slot's module, moving with what it is doing to the sound right now. The colours tell the kinds apart: orange sources, teal shapers, purple modulators, blue effects.
+<ul>
+<li>A switched-off effect shows <strong>OFF</strong> (section 10).</li>
+<li>A red tile is a module the preset needs that didn't fit in memory.</li>
+</ul></li>
+<li><strong>The modulators</strong> loaded in MOD A and MOD B sit under the path; small arrows pulse up from them as their outputs move.</li>
+<li><strong>The macros</strong>: each with its value (0–100), a slider in its knob's colour (moving with the sound, as on the pages), and what it moves (the first destination, "+2" if more), or <strong>UNSET</strong>. K1–K4 turn them; so do MIDI CC 20–23.</li>
+<li><strong>The tabs</strong> along the bottom show what's on besides the preset: the scale and chord, the arpeggiator, the STYLE, a tuning. A red tab on the left, <strong>KEYS: FM-1 OFF</strong> (or <strong>ARP: FM-1 OFF</strong>), means the keys or the arpeggio aren't playing the FM-1's sound (SEL › CHORD + ARP › CHD FM-1, or two quick taps on ARP; section 10). (Update 39 took away the waveform that ran along the bottom, and HOME now only redraws the macros and tabs when they change, so it takes less of the processor's time.)</li>
+</ul>
+<p><strong>PRESET</strong> chooses the preset, <strong>ALGORITHM</strong> jumps a category and <strong>SELECT</strong> sets the voices (1–6). Changing preset, or loading a module into a slot, fades the sound out over a few milliseconds and the new one in, so it doesn't click; nothing of the old sound (its echoes, its last few samples) carries into the new one. Knobs glide to their new values over a few milliseconds too, so a level, a cutoff or a chorus turned quickly doesn't click or zipper; a choice from a list (a model, a type) still changes at once. Tap HOME again for <strong>RACK</strong>, a list of every slot, AMP, the outputs and how many matrix routes are set.</p>
+<p><img src="img/fm1-rack.png" alt="RACK" /></p>
+<h2 id="6-how-a-sound-is-built">6. How a sound is built</h2>
+<h3 id="the-chain">The chain</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Slot</th>
+<th>Choices</th>
+<th>Button</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>SRC</strong> (source)</td>
+<td>Plaits, Braids</td>
+<td>EDIT</td>
+</tr>
+<tr class="even">
+<td><strong>SHP</strong> (shaper)</td>
+<td>Rings, the filter, or empty</td>
+<td>ENV twice</td>
+</tr>
+<tr class="odd">
+<td><strong>MOD A</strong>, <strong>MOD B</strong> (modulators)</td>
+<td>Peaks, Tides, Grids, FUNC, or empty</td>
+<td>LFO</td>
+</tr>
+<tr class="even">
+<td><strong>FX 1</strong>, <strong>FX 2</strong></td>
+<td>delay, reverb, chorus, or empty (not the same one twice)</td>
+<td>FX</td>
+</tr>
+<tr class="odd">
+<td><strong>AMP</strong></td>
+<td>the envelopes and voice mode (always there)</td>
+<td>ENV</td>
+</tr>
+</tbody>
+</table>
+<p>Every voice has its own source, shaper and amplifier. The modulators and effects are shared by all the voices, and so is Rings (see below).</p>
+<h3 id="the-modules">The modules</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Module</th>
+<th>What it does</th>
+<th>Its main parameters</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Plaits</strong></td>
+<td>A macro oscillator with 24 models: virtual analog, phase distortion, FM, wavetables, chords, speech, swarm, noise, particles, modal and string physics, drums</td>
+<td>MODEL, HARMO, TIMBRE, MORPH; LPG and DECAY (its own low-pass gate); ENV&gt;TIMB, ENV&gt;MRPH, ENV&gt;FM; AUX MIX</td>
+</tr>
+<tr class="even">
+<td><strong>Braids</strong></td>
+<td>A macro oscillator with 47 shapes: saws, triple and swarm oscillators, sync, vowels, plucked, bowed and blown models, bit-crushed and noisy shapes</td>
+<td>MODEL, TIMBRE, COLOR, DRIFT; BITS and RATE (crushing); its own AD envelope onto TIMBRE, COLOR, pitch or level</td>
+</tr>
+<tr class="odd">
+<td><strong>Rings</strong></td>
+<td>A resonator that the voices ring; on the FM-1 the models STRING, FM VOICE and STR+VERB</td>
+<td>STRUCT, BRIGHT, DAMPING, POSITION, EXCITE, MIX (dry and rung), SPREAD, TUNE, CHORD</td>
+</tr>
+<tr class="even">
+<td><strong>Filter</strong></td>
+<td>A state-variable filter per voice: LP, BP, HP, LP24, NOTCH, PEAK</td>
+<td>CUTOFF, RESO, DRIVE; ENV AMT from AMP's envelope, its own (F ATK–F REL) or MOD ENV; KEY TRK; SAT; GAIN</td>
+</tr>
+<tr class="odd">
+<td><strong>Peaks</strong></td>
+<td>An envelope, LFO or tap-tempo LFO</td>
+<td>FUNC, K1, K2, GATE, SUSTAIN, INVERT</td>
+</tr>
+<tr class="even">
+<td><strong>Tides</strong></td>
+<td>A slope generator: AD, LOOP (an LFO) or AR</td>
+<td>FREQ, SHAPE, SLOPE, SMOOTH, RANGE, GATE</td>
+</tr>
+<tr class="odd">
+<td><strong>Grids</strong></td>
+<td>A drum-pattern map giving triggers and accents</td>
+<td>X, Y, FILL, OUT, CHAOS, DECAY</td>
+</tr>
+<tr class="even">
+<td><strong>FUNC</strong></td>
+<td>Two slopes, two scaled inputs and a mixer, after Maths (section 9)</td>
+<td>RISE, FALL, CURVE, CYCLE, TRIG, levels, outputs</td>
+</tr>
+<tr class="odd">
+<td><strong>Delay</strong></td>
+<td>Stereo echo: ping-pong, mono or tape</td>
+<td>TIME (in beats or free), FEEDBACK, TONE, MIX, WOW, LO CUT, DUCK</td>
+</tr>
+<tr class="even">
+<td><strong>Reverb</strong></td>
+<td>Plate, hall or shimmer</td>
+<td>SIZE, DAMP, DIFFUSE, MIX, PRE, SHIMMER, LO CUT, DUCK</td>
+</tr>
+<tr class="odd">
+<td><strong>Chorus</strong></td>
+<td>Chorus, flanger or vibrato</td>
+<td>RATE, DEPTH, WIDTH, MIX, FEEDBACK</td>
+</tr>
+</tbody>
+</table>
+<h3 id="module-pages">Module pages</h3>
+<p>Open a slot with its button. <strong>SELECT</strong> turns the pages within the module; <strong>K1–K4</strong> set the four parameters shown.</p>
+<p><strong>Changing a module</strong>: on its page, turn <strong>ALGORITHM</strong>. The picker opens on the module now loaded. Turn to choose, then press the slot's button again to load it, or HOME to leave it as it was. Loading stops the sound for a moment while memory is laid out again. It then says how many voices fit ("BRAIDS 6 V"), or "NO ROOM".</p>
+<p><img src="img/fm1-picker.png" alt="The module picker" /></p>
+<p><strong>Memory</strong>: some edits need more memory (a longer delay, Rings' STR+VERB, the shimmer reverb). When you stop turning, FM1 Rack lays the memory out again, with a moment's silence, and says <strong>MEMORY FITTED</strong> with the voices.</p>
+<p><strong>The MOD page</strong>: after a module's last page (and AMP's and OSC's) comes its <strong>MOD</strong> page. It lists the matrix routes into that module, four at a time, under the module's picture. SELECT steps down the rows. On the selected row, <strong>K1</strong> sets the source, <strong>K2</strong> the target (only this module's parameters, so the list is short), <strong>K3</strong> the amount and <strong>K4</strong> the via (section 8). On a free row, turning a knob adds a route.</p>
+<p><img src="img/fm1-modpage.png" alt="A module&#39;s MOD page" /></p>
+<p><strong>UNDO</strong>: hold EDIT to put the last change back: a parameter, a matrix route, or a SEL, ARP or GLOBAL setting ("UNDO SRC.COLOR"). Hold it again to go further back, up to 16 changes. One turn of a knob counts as one change. Changing preset or loading a module starts afresh.</p>
+<p>Edits are lost when you change preset unless you SAVE.</p>
+<h3 id="rings-on-the-fm-1">Rings on the FM-1</h3>
+<p>There is <strong>one Rings shared by all the voices</strong>, as on the hardware module. Every voice's sound excites it, and it rings up to two notes at once: each new note takes the next resonator, so a third note cuts off the oldest ring. The dry part of each voice (set by Rings' MIX) plays as well. Rings' parameters follow the last note played.</p>
+<ul>
+<li><strong>Models</strong>: STRING, FM VOICE and STR+VERB. MODAL, SYMPATH and SYM QNT are too heavy for the FM-1, so a preset asking for one plays STRING. For struck and bell sounds, Plaits' own MODAL and STRING models are the light alternatives.</li>
+<li><strong>STR+VERB</strong> adds Rings' own reverb to the strings. DAMPING then sets the strings' decay and the reverb's size together. It is much lighter on the processor than a separate reverb module.</li>
+<li><strong>Sample rate</strong>: to fit the processor, Rings runs at half the sample rate (24 kHz). Its tuning, decays and tone are kept, but it has nothing above 12 kHz.</li>
+</ul>
+<h2 id="7-amp-and-osc">7. AMP and OSC</h2>
+<h3 id="amp">AMP</h3>
+<p>ENV opens AMP, which has six pages:</p>
+<ol type="1">
+<li>ATTACK, DECAY, SUSTAIN, RELEASE</li>
+<li>VEL AMT, GLIDE, SPREAD (stereo), LEVEL</li>
+<li>M ATTACK, M DECAY, M LOOP: the mod envelope (the matrix source MOD ENV)</li>
+<li>MODE (POLY, MONO, LEGATO, UNI 2, UNI 4), DETUNE, VINTAGE</li>
+<li>DELAY, HOLD, A CURVE, D CURVE</li>
+<li>VEL&gt;ATK, KEY&gt;TIME, M SUST, PITCH ENV</li>
+</ol>
+<p>UNI 2 and UNI 4 play two or four detuned voices per key. The envelope is drawn on every page.</p>
+<p><img src="img/fm1-amp.png" alt="AMP" /></p>
+<h3 id="osc-the-second-oscillator">OSC: the second oscillator</h3>
+<p>Tap EDIT twice for OSC: a plain oscillator in every voice, mixed with the source <strong>before</strong> the shaper, so the filter or Rings, AMP and the effects take both.</p>
+<ul>
+<li>Page 1: <strong>WAVE</strong> (SINE, TRI, SAW, SQUARE, PULSE, NOISE), <strong>OCTAVE</strong> (−3 to +2), <strong>SEMI</strong> (±12), <strong>FINE</strong> (±1 semitone).</li>
+<li>Page 2, the mixer: <strong>PW</strong> (pulse width), <strong>OSC LVL</strong> (0, off, by default), <strong>MAIN LVL</strong> (the source's level, 100 by default), <strong>AUX LVL</strong> (Plaits' second output, on its own level; Plaits only).</li>
+</ul>
+<p>With OSC LVL at 0 a preset sounds as it would without OSC. Several factory basses use OSC as a sub-oscillator an octave down.</p>
+<p><img src="img/fm1-osc.png" alt="OSC" /> <img src="img/fm1-oscmix.png" alt="The mixer" /></p>
+<h2 id="8-modulation">8. Modulation</h2>
+<p>Anything in a preset can move anything else. The movers (sources) are:</p>
+<ul>
+<li>the macros <strong>M1–M4</strong>;</li>
+<li><strong>VELO</strong> (how hard a key was played), <strong>KEY TRK</strong> (which key), <strong>RANDOM</strong> (a new value each note);</li>
+<li>the envelopes <strong>AMP ENV</strong> and <strong>MOD ENV</strong>;</li>
+<li>the modulators' outputs <strong>A OUT 1, A OUT 2, B OUT 1, B OUT 2</strong>;</li>
+<li>the LFOs <strong>LFO 1–3</strong>;</li>
+<li>the MSEQ lanes <strong>SEQ 1–4</strong>.</li>
+</ul>
+<p>They reach their destinations three ways: the LFOs' own targets, the matrix (and each module's MOD page, which shows part of it), and LEARN.</p>
+<p>LFO steps through <strong>MOD A, MOD B, LFO, MSEQ</strong> and the <strong>MATRIX</strong>. Tap it twice quickly to go straight to the MATRIX.</p>
+<h3 id="lfos">LFOs</h3>
+<p><img src="img/fm1-lfo.png" alt="LFO" /></p>
+<p>The LFO page has nine pages (SELECT):</p>
+<ul>
+<li>pages 1–3: SHAPE (SINE, TRI, SAW, SQUARE, S&amp;H, DRIFT), RATE, SYNC (FREE, or 1/16 to 2 BARS of the tempo), RETRIG, for LFO 1, 2 and 3;</li>
+<li>pages 4–6: FADE (a fade-in from each note), PHASE, POLAR, 1SHOT, for each;</li>
+<li>pages 7–9: <strong>LFO TARGET</strong>, each LFO's two direct destinations. K1 and K3 choose the destination, K2 and K4 the amount.</li>
+</ul>
+<p>RATE runs from about 0.03 Hz to 30 Hz; at 75 it is about 5 Hz, a singer's vibrato.</p>
+<p><img src="img/fm1-lfotgt.png" alt="An LFO&#39;s targets" /></p>
+<h3 id="the-matrix">The matrix</h3>
+<p>The MATRIX holds 12 routes. <strong>SELECT</strong> chooses the row. <strong>K1</strong> sets the source, <strong>K2</strong> the destination, <strong>K3</strong> the amount (−100 to +100). <strong>K4</strong> sets a <strong>via</strong>: a second source that scales the route. With VELO as the via, for example, harder notes modulate more.</p>
+<p>Destinations are any parameter that can be modulated on SRC, SHP, MOD A, MOD B, FX 1, FX 2, AMP and OSC, plus pitch and pan.</p>
+<p><img src="img/fm1-matrix.png" alt="The matrix" /></p>
+<p><strong>By target</strong>: turn <strong>ALGORITHM</strong> to switch between <strong>ROUTES</strong> (the 12 rows) and <strong>TARGETS</strong>, the same routes sorted by what they move, so "what moves the cutoff?" reads off one place. SELECT moves along the list, and K1–K4 edit a route as on ROUTES.</p>
+<p><img src="img/fm1-hub.png" alt="The matrix by target" /></p>
+<h3 id="macros">Macros</h3>
+<p>M1–M4 are matrix sources you play with K1–K4 on HOME. Every factory preset sets them up so that at 50 the preset sounds as designed, and turning a macro moves its parameter either side.</p>
+<h3 id="learn-linking-by-turning-a-knob">LEARN: linking by turning a knob</h3>
+<ol type="1">
+<li>On HOME, turn the macro you want to link.</li>
+<li><strong>Hold SEL and EDIT together</strong> for half a second. LEARN is on: the macro is framed in gold on HOME, HOME blinks, and a gold band replaces the help line on every page.</li>
+<li>Go to any module, AMP, LFO or OSC page and <strong>turn the knob of the parameter</strong> you want it to move. The link is made in the matrix, and how far you turned sets the amount: <strong>M2&gt;SRC.TIMBRE +24</strong>.</li>
+<li>Turn more parameters to link more, then <strong>hold SEL and EDIT again</strong> to finish (tapping HOME also ends it).</li>
+</ol>
+<p><img src="img/fm1-learn.png" alt="LEARN on HOME, M1 selected" /></p>
+<p><strong>Any source</strong>: while LEARN is on, <strong>turn ALGORITHM</strong> to choose what you're linking: a macro, velocity, key tracking, random, an envelope, a modulator's output, an LFO or an MSEQ lane. The gold band shows it. Then turn a parameter's knob as before. For example: hold SEL and EDIT, turn ALGORITHM to LFO 1, open the filter and turn CUTOFF: <strong>LFO 1&gt;SHP.CUTOFF +20</strong>.</p>
+<p><img src="img/fm1-learnsrc.png" alt="LEARN choosing its source with ALGORITHM" /></p>
+<h3 id="mseq-the-modulation-sequencer">MSEQ: the modulation sequencer</h3>
+<p>MSEQ (on LFO, after the LFOs) has four lanes of 16 values that step with the tempo: the sources <strong>SEQ 1–4</strong>. <strong>SELECT</strong> chooses the step, <strong>ALGORITHM</strong> the lane, <strong>K1</strong> the value (−100 to +100), <strong>K2</strong> a shape to draw across the lane (RAMP+, RAMP−, TRI, SINE, SQR, RND, FLAT, INVERT, SHIFT), <strong>K3</strong> the RATE (1/32 to 2 BARS), <strong>K4</strong> SMOOTH.</p>
+<p><img src="img/fm1-mseq.png" alt="MSEQ" /></p>
+<h2 id="9-func-functions-and-a-mixer">9. FUNC: functions and a mixer</h2>
+<p>FUNC is a modulator for MOD A or MOD B, after Make Noise's Maths. To load it, open MOD A or B with LFO, turn ALGORITHM to FUNC, and press LFO. It has two function generators (channels 1 and 4), two inputs (channels 2 and 3) and a mixer, and gives two outputs to the matrix (<strong>A OUT 1</strong> and <strong>A OUT 2</strong> in MOD A).</p>
+<p><img src="img/fm1-func.png" alt="FUNC" /></p>
+<table>
+<thead>
+<tr class="header">
+<th>Page</th>
+<th>K1</th>
+<th>K2</th>
+<th>K3</th>
+<th>K4</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CH 1</td>
+<td>RISE 1</td>
+<td>FALL 1</td>
+<td>CURVE 1</td>
+<td>CYCLE 1</td>
+</tr>
+<tr class="even">
+<td>CH 4</td>
+<td>RISE 4</td>
+<td>FALL 4</td>
+<td>CURVE 4</td>
+<td>CYCLE 4</td>
+</tr>
+<tr class="odd">
+<td>TRIG</td>
+<td>TRIG 1</td>
+<td>TRIG 4</td>
+<td>TRIG SRC</td>
+<td>HOLD</td>
+</tr>
+<tr class="even">
+<td>IN</td>
+<td>CH 2 SRC</td>
+<td>CH 2 AMT</td>
+<td>CH 3 SRC</td>
+<td>CH 3 AMT</td>
+</tr>
+<tr class="odd">
+<td>MIX</td>
+<td>LVL 1</td>
+<td>LVL 2</td>
+<td>LVL 3</td>
+<td>LVL 4</td>
+</tr>
+<tr class="even">
+<td>OUT</td>
+<td>OUT 1</td>
+<td>OUT 2</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Channels 1 and 4</strong> rise and fall once for each trigger; each slope takes 1 ms to 20 s. <strong>CURVE</strong> bends them: one way the slope moves fast then slowly, the other way slowly then fast. <strong>CYCLE ON</strong> repeats a channel: an LFO whose shape is its rise and fall.</li>
+<li><strong>TRIG</strong> chooses what starts a channel:
+<ul>
+<li><strong>NOTE</strong>: each key;</li>
+<li><strong>GATE</strong>: keys held;</li>
+<li><strong>1/16, 1/8, 1/4, BAR</strong>: the tempo;</li>
+<li><strong>OTHER EOC</strong>: the other channel finishing, to chain them;</li>
+<li><strong>SOURCE</strong>: the source in TRIG SRC going over the middle, such as an LFO, an MSEQ lane or FUNC's own outputs;</li>
+<li><strong>OFF</strong>. A trigger during a slope starts the rise again from where it is.</li>
+</ul></li>
+<li><strong>HOLD</strong>: <strong>AD</strong> falls straight after the rise. <strong>AR</strong> stays at the top while the trigger is held, which makes an attack-release envelope with GATE or SOURCE. HOLD applies to both channels.</li>
+<li><strong>Channels 2 and 3</strong> take any matrix source and scale it by their AMT (−100 to +100). With no source, AMT is a fixed offset.</li>
+<li><strong>MIX</strong>: each channel's level into the SUM (−100 to +100).</li>
+<li><strong>OUT 1 and OUT 2</strong> each pick one of:
+<ul>
+<li><strong>CH 1</strong> or <strong>CH 4</strong>;</li>
+<li><strong>SUM</strong>, or <strong>INV</strong> (the SUM upside down);</li>
+<li><strong>OR</strong>: the highest of the four;</li>
+<li><strong>EOR</strong>: on while channel 1 falls;</li>
+<li><strong>EOC</strong>: a short pulse when channel 4 finishes.</li>
+</ul></li>
+<li>Every RISE, FALL, CURVE and LVL can be modulated, by FUNC's own outputs too.</li>
+</ul>
+<p>The picture draws both channels' shapes, with OUT 1 and OUT 2 scrolling underneath.</p>
+<p><strong>Some patches to start from</strong> (each is in a factory preset):</p>
+<ul>
+<li><strong>A filter that blooms while you hold a chord</strong> (PD SLOW BLOOM): CH 1 on GATE with HOLD AR, a slow rise; route A OUT 1 to the cutoff.</li>
+<li><strong>A rhythmic gate</strong> (PD TEMPO GATE): CH 1 on 1/8 with a quick rise and a short fall; route it to the cutoff and a little to AMP's LEVEL.</li>
+<li><strong>Two movements against each other</strong> (PD EVOLVING): CH 1 and CH 4 cycling at unrelated rates; CH 2 with no source and AMT −50 as an offset; OUT 1 the SUM to one parameter, OUT 2 the INV to another.</li>
+<li><strong>Ping-pong</strong> (FX BOUNCE): CH 1 cycling; OUT 1 its EOR; CH 4 triggered by SOURCE with TRIG SRC set to A OUT 1, so it rises as CH 1 falls. LVL 1 −100 and LVL 4 +100 make OUT 2 (SUM) swing both ways: route it to PAN.</li>
+<li><strong>A wobble mixed with a pluck</strong> (BS WOBBLE): CH 1 on NOTE, CH 4 on 1/8, both into the SUM; the wobble's level (LVL 4) on a macro.</li>
+</ul>
+<h2 id="10-playing-sel-arp-shortcuts-global-and-midi">10. Playing: SEL, ARP, shortcuts, GLOBAL and MIDI</h2>
+<p>SEL, ARP and GLOBAL are settings of the instrument, not of a preset. They stay when you change preset and are saved by themselves once you've stopped changing them for about 3 seconds and the sound has gone quiet for a moment (or at the next preset change). Saving to the FM-1's memory pauses the sound for a moment, so (update 60) it waits for a gap rather than cutting into what you're playing; if you play without a break for two minutes, it saves anyway, fading the sound out and back in around the save.</p>
+<h3 id="sel-scales-chords-and-the-keys">SEL: scales, chords and the keys</h3>
+<p><img src="img/fm1-sel.png" alt="SEL" /></p>
+<p><strong>Page 1, SCALE + CHORD</strong>:</p>
+<ul>
+<li><strong>SCALE</strong> (9 scales) and <strong>ROOT</strong>.</li>
+<li><strong>CHORD</strong>: OFF, TRIAD, 7TH, 9TH, 11TH, SUS4, 6TH, POWER. With a chord on, every key plays the scale's chord on that note, and the picture shows the chord and its name.</li>
+<li><strong>VOICING</strong>: CLOSE, LEAD, OPEN, INV1, INV2, +OCT.</li>
+</ul>
+<p><strong>Page 2, KEYS + STRUM</strong>:</p>
+<ul>
+<li><strong>QNT</strong>: snap notes to the scale; WHITE puts the scale on the white keys.</li>
+<li><strong>HARMONY</strong>.</li>
+<li><strong>ZONE</strong>: what the seven lowest keys (F3–B3) do:
+<ul>
+<li><strong>CHORDS</strong> (to start with): with chords on, they colour the chord: add 6, m7, M7 or 9, or force DIM, MIN or MAJ. MIN and MAJ together give sus.</li>
+<li><strong>OFF</strong>: they play notes like the others.</li>
+<li><strong>BASS</strong> (with a STYLE on): they pick the chord tone the STYLE's bass line plays, from left to right <strong>root, 3rd, 5th, 7th, octave up, 5th below, approach note</strong> (a semitone under the root). The style still gives the rhythm and accents; the key held last wins; with none held the style plays its own bass line. With HELD, the held bass moves to the new tone at once. Switching ZONE back to CHORDS returns the bass to the style's own line.</li>
+</ul></li>
+</ul>
+<p><img src="img/fm1-zone.png" alt="SEL › KEYS + STRUM with ZONE on BASS" /></p>
+<ul>
+<li><strong>STRUM</strong>: up to 80 ms between the chord's notes, lowest first. It also strums the chords the sequencer plays back (it's applied as they play, so turning it changes recorded chords too).</li>
+</ul>
+<p><strong>Page 6, FEEL</strong>: <strong>HUMAN</strong> (0–100, 0 to start with): each note of a chord comes a little late at random (up to 35 ms at 100) and a little softer or louder, so chords sound played rather than machine-tight. It works on the keys and on the chords the sequencer plays, together with STRUM, and is different every time.</p>
+<p><img src="img/fm1-feel.png" alt="SEL › FEEL: four notes of a chord as they&#39;d fall" /></p>
+<p><strong>Pages 7–8, RHYTHM and RHYTHM CHANCE</strong> (update 48): a ring generator for each layer. K1 (<strong>GEN</strong>) picks the generator to see and set: <strong>BASS M</strong> (the master), <strong>CHORD</strong> or <strong>ARP</strong>; K2–K4 set its values. All three are drawn over each other round one centre (BASS outside, CHORD, ARP inside), the one picked bright and on top, the others dimmed behind; a legend beside them gives each one's mode and hits. Steps are dots round the ring, the hits are joined into a shape, and a hand sweeps round as it plays.</p>
+<ul>
+<li><p><strong>RHYTHM</strong>: <strong>HITS</strong> (how many), <strong>ROTATE</strong> (turns the pattern round), <strong>STEPS</strong> (the ring's length, 2–32).</p></li>
+<li><p><strong>RHYTHM CHANCE</strong>: <strong>MODE</strong>, <strong>CHANCE</strong> (each hit's chance to play, 100% to start with), <strong>MUTATE</strong> (at the end of each cycle, the chance the ring turns a step or gains or loses a hit; a quarter of the time it goes back to the pattern as set).</p></li>
+<li><p><strong>MODE</strong>, BASS: <strong>STYLE</strong> (the style's own pattern, as before; ROTATE still turns it) or <strong>RING</strong> (HITS spread as evenly as possible round STEPS). CHORD and ARP: <strong>OFF</strong> (as before), <strong>RING</strong> (their own), <strong>SAME</strong> (the bass's hits) or <strong>ANSWER</strong> (the gaps between the bass's hits: call and response). <img src="img/fm1-rhythm.png" alt="SEL › RHYTHM: the CHORD ring, the bass and arp rings beside it" /></p></li>
+<li><p>With CHORD on, the chord you hold is struck in the ring's rhythm instead of held. With ARP on, the arp rests on the ring's empty steps. BASS and CHORD need a STYLE on; ARP works whenever the arp runs.</p></li>
+</ul>
+<p>The keys in the scale glow on the keybed.</p>
+<h3 id="arp-the-arpeggiator">ARP: the arpeggiator</h3>
+<p><img src="img/fm1-arp.png" alt="ARP" /></p>
+<ul>
+<li><strong>Page 1</strong>: MODE (OFF, UP, DOWN, UPDN, DNUP, RANDOM, ORDER, CHORD, REPEAT, UP+8, CONV, DIVG, PINKY, THUMB, TURING), RATE (1/4 to 1/32, with triplets), OCTAVE (1–4), GATE.</li>
+<li><strong>Page 2</strong>: HOLD (latch), MUTATE and LOOP (for TURING, a looping random pattern), SWING.</li>
+</ul>
+<p>It follows the tempo (GLOBAL › TEMPO) or MIDI clock, and the picture shows the pattern and the step playing.</p>
+<p><strong>HOLD as a chord latch</strong>: with HOLD on and MODE OFF, notes and chords keep sounding after you let go. Playing again once every key is up replaces them; keys added while others are held add to them. Turning HOLD off, changing MODE, or stopping the sequencer with PLAY ends them.</p>
+<h3 id="chords-and-arpeggio-on-the-fm-1-and-sent">Chords and arpeggio: on the FM-1, and sent</h3>
+<p>What you play on the keys (a chord, or a single note with chords off) and what the arpeggiator plays each have two stages, switched separately:</p>
+<ul>
+<li><strong>ON FM-1</strong>: you hear it on the FM-1's own sound;</li>
+<li><strong>SEND</strong>: it goes out over MIDI on its own channel, SEL › LAYER MIDI CH › <strong>CHORD CH</strong> (1 to start with) or <strong>ARP CH</strong> (3), so another synth can play it.</li>
+</ul>
+<p>All four are on to start with. Switch them on SEL's last page, <strong>CHORD + ARP</strong>, or with quick taps:</p>
+<p><img src="img/fm1-chordarp.png" alt="CHORD + ARP: each stage&#39;s switch, and where each layer goes" /></p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th>On the FM-1</th>
+<th>Sent</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Chords (SEL)</td>
+<td>on the page only</td>
+<td><strong>three taps on SEL</strong></td>
+</tr>
+<tr class="even">
+<td>Arpeggio (ARP)</td>
+<td><strong>two taps on ARP</strong></td>
+<td><strong>three taps on ARP</strong></td>
+</tr>
+<tr class="odd">
+<td>On the page</td>
+<td>CHD FM-1</td>
+<td>CHD SEND</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>ARP FM-1</td>
+<td>ARP SEND</td>
+</tr>
+</tbody>
+</table>
+<p>Each tap gesture shows what it did, for example <strong>CHORDS: SEND OFF</strong> or <strong>ARP: ON FM-1 OFF</strong>, and while one is off HOME shows a red <strong>KEYS: FM-1 OFF</strong> or <strong>ARP: FM-1 OFF</strong> tab, so a silent FM-1 is never a mystery.</p>
+<p><img src="img/fm1-fm1off.png" alt="HOME with the keys&#39; FM-1 stage off" /> Notes already sounding stop at once when you switch their stage off. With ON FM-1 off and SEND on, the FM-1 is silent and the other synth plays; with both off, nothing plays. SEND needs GLOBAL › MIDI OUT on (the message says so if it's off). The arpeggio's switches only matter while the arpeggiator is running (ARP › MODE).</p>
+<p>These work with or without a STYLE. Two quick taps on SEL don't silence the keys: they turn the chords off, so the keys play single notes (two taps again bring the chord type back). To turn the arpeggiator off, use ARP › MODE.</p>
+<h3 id="style-chords-bass-and-arpeggio-on-three-channels">STYLE: chords, bass and arpeggio on three channels</h3>
+<p>SEL's pages 3–5 (the MIDI controller pages; they were on ARP before update 38) turn the FM-1 into an accompaniment for itself and for other synths. While you hold a chord, it goes out in three layers:</p>
+<ul>
+<li><strong>CHORD</strong>: the chord, as you play it: it starts when you press the keys (strummed, if SEL › STRUM is set) and holds for as long as you hold them;</li>
+<li><strong>BASS</strong>: a bass line built from the chord's root (root, fifth, third, seventh, octave, passing and approach notes), <strong>in the style's rhythm</strong>. The style shapes the bass only;</li>
+<li><strong>ARP</strong>: the arpeggiator as it runs, when its MODE (page 1) is on.</li>
+</ul>
+<p>Each layer goes out on its own MIDI channel, and you choose which ones the FM-1 plays itself (the chords and the arpeggio as in the section above). With a layer's FM-1 switch off, you don't hear it on the FM-1: it goes only to the other synth. So the FM-1 can play the chords and the arpeggio while another synth takes the bass, or you can send everything out and let the FM-1 play nothing but what you choose.</p>
+<p><img src="img/fm1-style.png" alt="STYLE playing HOUSE" /> <img src="img/fm1-layers.png" alt="Where each layer goes" /></p>
+<p><strong>Page 3, STYLE</strong>:</p>
+<ul>
+<li><strong>STYLE</strong>: OFF, HELD (the bass holds the chord's root, with no rhythm) or one of 32 rhythms for the bass (below).</li>
+<li><strong>BASS OCT</strong>: the bass's octave, −2 to +1.</li>
+<li><strong>ACCENT</strong>: how much louder the accented bass notes (the roots marked as accents) are than the others.</li>
+<li><strong>BASS LEN</strong>: the bass notes' length, from short and punchy to legato.</li>
+</ul>
+<p><strong>Page 4, LAYER MIDI CH</strong>: <strong>CHORD CH</strong>, <strong>BASS CH</strong> and <strong>ARP CH</strong>, each OFF or 1–16 (1, 2 and 3 to start with), and <strong>BASS FM1</strong>: ON (you hear the bass on the FM-1, and it goes out too) or OFF (it goes out only, to start with). The bass is sent whenever its channel is set.</p>
+<p><strong>Page 5, CHORD + ARP</strong>: the chords' and the arpeggio's FM-1 and SEND switches (above). (If you saved your settings with update 34 or 35, ARP FM-1 may still be OFF: two taps on ARP turn it on.)</p>
+<p>How it plays:</p>
+<ul>
+<li>The bass rhythm starts from its first step when you press a chord with nothing held, at the tempo (GLOBAL › TEMPO) or on MIDI clock, and stops when you let go. With ARP › HOLD on, the bass keeps playing the last chord's root until you press another, stop with PLAY, or change a STYLE setting.</li>
+<li>With SEL's CHORD on, the bass follows the latest key you pressed. With CHORD OFF, the keys you hold together make the chord, and the lowest is the bass's root.</li>
+<li><strong>GLOBAL › MIDI OUT must be on</strong> for the layers to reach other synths. With STYLE OFF, there's no bass; the chords and the arpeggio still go out on their channels when their SEND is on.</li>
+<li>The picture on the STYLE page shows the style's bass rhythm (taller bars are the accented roots), with the step playing lit; the layer pages show where each layer goes. HOME shows the style's name in a tab at the bottom.</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>Group</th>
+<th>Styles</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Pop, rock, ballad</td>
+<td>POP 8THS, POP PUSH, ROCK, POWER ROCK, BALLAD, 6/8 BALLAD</td>
+</tr>
+<tr class="even">
+<td>Dance</td>
+<td>HOUSE, DEEP HOUSE, TECHNO, DISCO, TRANCE, UK GARAGE</td>
+</tr>
+<tr class="odd">
+<td>Drum and bass</td>
+<td>DNB ROLLER, LIQUID DNB, JUNGLE</td>
+</tr>
+<tr class="even">
+<td>Hip-hop and lo-fi</td>
+<td>BOOM BAP, TRAP, WEST COAST, LOFI, LOFI JAZZ</td>
+</tr>
+<tr class="odd">
+<td>Groove</td>
+<td>FUNK, R&amp;B, NEO SOUL</td>
+</tr>
+<tr class="even">
+<td>Ambient</td>
+<td>AMB SWELL, AMB PULSE, DRONE</td>
+</tr>
+<tr class="odd">
+<td>World and jazz</td>
+<td>REGGAE, BOSSA NOVA, SAMBA, AFROBEAT, SALSA, JAZZ SWING</td>
+</tr>
+</tbody>
+</table>
+<p>Most are one bar of 16ths; 6/8 BALLAD is in 12/8 triplets, and AMB SWELL, BOSSA NOVA and SALSA are two bars long. The swung styles (UK GARAGE, BOOM BAP, LOFI, LOFI JAZZ, NEO SOUL and others) swing their 16ths by themselves.</p>
+<h3 id="shortcuts-while-you-play">Shortcuts while you play</h3>
+<p>These gestures change things without opening a menu:</p>
+<ul>
+<li><strong>Two quick taps on SEL</strong>: chords off (single notes) or back on; <strong>three taps</strong>: the chords' send off or on.</li>
+<li><strong>Two quick taps on ARP</strong>: the arpeggio on the FM-1 off or on; <strong>three taps</strong>: its send off or on. (See <em>Chords and arpeggio: on the FM-1, and sent</em>, above.)</li>
+<li><strong>Hold FX, let go, then tap FX</strong>: after the hold the message says <strong>TAP FX 1, TWO TAPS FX 2</strong>. Within 2 seconds:
+<ul>
+<li>one tap turns FX 1 off or on;</li>
+<li>two quick taps turn FX 2 off or on;</li>
+<li>no tap leaves both as they were (<strong>NOTHING CHANGED</strong>).</li>
+</ul></li>
+</ul>
+<p>A switched-off effect shows <strong>OFF</strong> on its HOME tile and costs no processor time. Its settings stay, and when you turn it back on it starts clean, with no old echoes. Loading a preset turns both effects on again; this on/off isn't saved with a preset. UNDO puts back the chord and arpeggio switches, as it does a knob turn.</p>
+<p><img src="img/fm1-fxoff.png" alt="HOME with FX 2 switched off" /></p>
+<h3 id="global">GLOBAL</h3>
+<p>GLO opens seven pages:</p>
+<ol type="1">
+<li><p><strong>SETTINGS</strong>: TEMPO (60–180), MIDI CH (OMNI or 1–16), VOICES (AUTO or 1–6), CLOCK (internal or MIDI)</p></li>
+<li><p><strong>PLAYING</strong>: VEL CURVE, ANIMATION (full, calm, still), LED BRIGHT</p></li>
+<li><p><strong>TUNING</strong>: TUNING (13: equal, just, Pythagorean, meantone, Werckmeister III, Kirnberger III, rast, bayati, slendro, pelog, 19-, 24- and 31-EDO), T ROOT, A4 HZ, BEND (the pitch-bend range)</p></li>
+<li><p><strong>MIDI</strong>: PROG CHG, MIDI OUT, OUT CH, LOCAL</p></li>
+<li><p><strong>MASTER</strong>: LOW, MID and HIGH EQ and COMP, over every preset</p></li>
+<li><p><strong>SYSTEM</strong>: measured, not set: CPU history, memory, voices, cores</p></li>
+<li><p><strong>CLICK</strong>: the click track (section 11):</p>
+<ul>
+<li><strong>CLICK</strong>: OFF, REC (a click on every beat while recording; to start with) or REC+PLAY (whenever the sequencer runs);</li>
+<li><strong>COUNT IN</strong>: OFF, 1 BAR (to start with) or 2 BARS;</li>
+<li><strong>CLICK VOL</strong>: its level (MASTER turns it down too);</li>
+<li><strong>SOUND</strong>: TICK, BEEP or WOOD. The first beat of each bar is higher.</li>
+</ul></li>
+<li><p><strong>DISPLAY</strong> (update 55): <strong>NORMAL</strong> (the quiet look) or <strong>DAYLIGHT</strong>, for a screen read in the sun: true black, white words, the knobs' and sections' colours at full strength, nothing see-through, lines two pixels thick, solid slider bars and bold values. <strong>Tap GLO twice</strong> (within 0.3 s) on any page to switch between them, staying on the page you were on (update 56); holding GLO does the same. The choice is kept.</p>
+<p><img src="img/fm1-daylight.png" alt="DAYLIGHT on the source page" /></p></li>
+</ol>
+<p><img src="img/fm1-glo.png" alt="GLOBAL" /></p>
+<h3 id="usb-audio-update-57">USB audio (update 57)</h3>
+<p>Connected to a computer by USB, the FM-1 shows up as an audio device ("FM1 RACK") beside its MIDI port:</p>
+<ul>
+<li><strong>Recording</strong>: choose the FM-1 as the input in your DAW or audio app; it sends exactly what comes out of its headphone and line output, after MASTER.</li>
+<li><strong>Playback</strong>: choose the FM-1 as the output, and the computer's sound plays through the FM-1's output, mixed with its own.</li>
+</ul>
+<p>On a Mac it may take unplugging and plugging back in the first time, for the computer to see the new audio device. The FM-1 records at 44.1 kHz: set your DAW (or Audio MIDI Setup on a Mac) to 44.1 kHz for it, or the computer converts the rate on the way in. The recording keeps about 12 ms in hand (update 58), so it stays clean while the FM-1 works hard on a heavy preset. If the sound crackles while you record a heavy preset, the processor is the limit, not the USB: try a lighter preset or fewer voices.</p>
+<h3 id="midi">MIDI</h3>
+<p><strong>In</strong>, over USB or TRS, on GLOBAL › MIDI CH:</p>
+<ul>
+<li>notes, through SEL and the arpeggiator like the keys;</li>
+<li>pitch bend and sustain (CC 64);</li>
+<li>program change, when PROG CHG is on (factory presets, then yours);</li>
+<li>CC 120 and 123 (all notes off);</li>
+<li>CC 20–23 for the macros;</li>
+<li>clock, start and stop, when CLOCK is MIDI: the arpeggiator, the sequencer and the tempo follow it. (Update 59) The FM-1 follows the clock with a steady internal clock that the incoming ticks keep in step, so a little jitter in the clock, or in when the FM-1 reads it, doesn't make the groove wobble: notes land within about half a millisecond of the beat, a constant 3 ms behind it. It locks within a beat of the clock starting or changing tempo.</li>
+</ul>
+<p><strong>Out</strong>, over USB, when GLOBAL › MIDI OUT is on (off by default):</p>
+<ul>
+<li>the keys' notes and chords on CHORD CH and the arpeggio on ARP CH, when their SEND is on; the STYLE bass on BASS CH; the sequencer on OUT CH (MIDI that came in isn't echoed);</li>
+<li>clock on the internal tempo;</li>
+<li>with +CC, the macros as CC 21–24.</li>
+</ul>
+<h2 id="11-the-sequencer">11. The sequencer</h2>
+<p>Tap <strong>SEQ</strong> to open it; it remembers the page you were on. Tap SEQ again, or turn <strong>SELECT</strong>, to step through its six pages: <strong>NOTES, PATTERN, SPICE, GEN, BANKS, SONG</strong>. On each, the four values sit as sliders along the top and the rest of the screen is the piano roll or the page's picture.</p>
+<ul>
+<li><strong>PLAY</strong> starts and stops it from any page. Stopping also ends held notes (latched chords and the arpeggiator's HOLD).</li>
+<li>It plays at GLOBAL › TEMPO or on MIDI clock, and sends its notes to MIDI out when that's on.</li>
+<li>There are 8 <strong>banks</strong> (A–H) of up to 64 steps. Each step holds up to 6 notes, each with its own length, dynamics (PP, MP, MF, FF, FFF) and articulation (none, staccato, tenuto, accent, marcato), plus a ratchet, nudge, slide, chance and fill condition.</li>
+</ul>
+<h3 id="notes-writing-steps">NOTES: writing steps</h3>
+<p><img src="img/fm1-notes.png" alt="NOTES" /></p>
+<ul>
+<li><strong>Step entry</strong>: with the sequencer stopped, play a note or a chord and let go. It's written into the step under the cursor, and the cursor moves on.</li>
+<li><strong>SELECT</strong> turns the sequencer's pages; <strong>ALGORITHM</strong> moves the cursor four steps.</li>
+<li><strong>K1</strong> walks through every step, a click each: a step with a note picks it (highlighted), a step with a chord picks each of its notes in turn before moving on, an empty step is passed with nothing picked. <strong>K2</strong> the picked note's pitch, <strong>K3</strong> its length, <strong>K4</strong> its <strong>DYNAMICS</strong>: PP, MP, MF, FF, FFF.</li>
+<li><strong>Hold SEL and turn K4</strong>: the note's <strong>articulation</strong> instead (the slider reads ARTIC while SEL is held), drawn over the note:
+<ul>
+<li>none;</li>
+<li><strong>staccato</strong> <code>.</code>: half as long;</li>
+<li><strong>tenuto</strong> <code>_</code>: its full length, a little louder;</li>
+<li><strong>accent</strong> <code>&gt;</code>: a dynamic louder;</li>
+<li><strong>marcato</strong> (an accent standing up, like a tepee <code>^</code>): two dynamics louder and a little short.</li>
+</ul></li>
+</ul>
+<p><img src="img/fm1-artic.png" alt="Holding SEL: K4 sets the articulation (MARCATO); the note reads B♭4" /></p>
+<ul>
+<li>Only <strong>EDIT</strong> deletes: the note K1 picked (<strong>NOTE DELETED</strong>). Turning K4 down stops at PP.</li>
+<li><strong>Lasso</strong>: hold <strong>SEL</strong> and turn <strong>K1</strong>: the steps from where you started to where you turn are picked, lit gold. Then:
+<ul>
+<li>turn <strong>K1</strong> to move the whole group a step a click, <strong>K2</strong> to move all its notes up or down a semitone a click, <strong>K3</strong> to make all of them longer or shorter, <strong>K4</strong> to change all their dynamics, and hold <strong>SEL</strong> and turn <strong>K4</strong> for all their articulations (a message shows the new value);</li>
+<li><strong>EDIT</strong> clears every note in them;</li>
+<li><strong>hold SAVE</strong> copies them (<strong>COPIED 3 STEPS</strong>; up to 32).</li>
+</ul></li>
+<li><strong>Paste</strong>: move the cursor (ALGORITHM, or K1 to a note), then <strong>hold SAVE</strong> with nothing lassoed: what you copied is written from the cursor's step on (<strong>PASTED</strong>). A tap of SAVE still saves the sequencer.</li>
+<li>Note names follow the key signature (SEL's ROOT and SCALE): sharps in G, D, A, E, B and F# major and their relative minors, flats in the others, C included (B♭, E♭...).</li>
+<li><strong>To finish with a lasso, tap SEL</strong> (<strong>LASSO OFF</strong>): the notes stay where you left them and K1–K4 work on single notes again. Turning ALGORITHM, or SELECT to another page, also ends it.</li>
+</ul>
+<p><img src="img/fm1-lasso.png" alt="Three steps lassoed" /></p>
+<ul>
+<li>The roll has a lane for each semitone, a see-through keyboard down its left edge with the C's named, and notes as tall as their lane and at least three quarters of a step wide.</li>
+</ul>
+<h3 id="pattern">PATTERN</h3>
+<p><strong>K1</strong> LENGTH (1–64 steps), <strong>K2</strong> DIV (1/4, 1/8, 1/16, 1/32, 8T, 16T, 1/2, 1 BAR, 2 BAR, 4 BAR), <strong>K3</strong> SWING, <strong>K4</strong> GATE. ALGORITHM moves the cursor over the step grid.</p>
+<p><img src="img/fm1-pattern.png" alt="PATTERN" /></p>
+<h3 id="spice">SPICE</h3>
+<p><strong>K1</strong> SPICE adds random rests, octave jumps and force changes, more as you turn it up. <strong>K2</strong> DICE rolls the same amount differently. <strong>K3</strong> CHANCE sets how often the step under the cursor plays. <strong>K4</strong> FILL: –, FILL (only in a fill) or NO FILL (only outside one).</p>
+<p><img src="img/fm1-spice.png" alt="SPICE" /></p>
+<h3 id="gen-pattern-tools">GEN: pattern tools</h3>
+<p><strong>K1</strong> chooses the tool: EUCLID, RANDOM, ACID, ARP UP, ARP UPDN, BERLIN, OCTAVES, OFFBEAT, ROLLING, STABS, PROGRESS, GATES, SHIFT &gt;, SHIFT &lt;, REVERSE, DOUBLE, HALF or CLEAR. <strong>K2</strong> and <strong>K3</strong> are its two values (for EUCLID, pulses and rotation, with a ring showing the result), and <strong>K4</strong> is the seed. <strong>Turn ALGORITHM right to apply it, left to put the bank back.</strong> New notes follow SEL's scale and key.</p>
+<p><img src="img/fm1-gen.png" alt="GEN" /></p>
+<h3 id="banks">BANKS</h3>
+<p><strong>K1</strong> picks a bank. While playing, the switch waits for the end of the loop (the queued bank blinks) unless <strong>K4</strong> SWITCH is NOW. <strong>K2</strong> chooses an action (COPY TO, CLEAR, DOUBLE, HALVE) and <strong>K3</strong> the target bank for COPY TO. <strong>ALGORITHM right</strong> does it, <strong>left</strong> undoes it.</p>
+<p><img src="img/fm1-banks.png" alt="BANKS" /></p>
+<h3 id="song">SONG</h3>
+<p>16 rows, each a bank with how many times it repeats (1–16) and a transposition (±12). <strong>K1</strong> chooses the row, <strong>K2</strong> the bank (END stops the song there), <strong>K3</strong> REPEATS, <strong>K4</strong> TRANSP. <strong>ALGORITHM right</strong> turns the song on or off; <strong>ALGORITHM left</strong> turns your jam (the banks you've just played, in order) into the song.</p>
+<p><img src="img/fm1-song.png" alt="SONG" /></p>
+<h3 id="recording">Recording</h3>
+<ul>
+<li><strong>Stopped</strong>: tap REC for <strong>REC READY</strong>. Then <strong>PLAY</strong> counts you in (GLOBAL › CLICK › COUNT IN: a bar of four clicks to start with; the header reads COUNT IN) and recording starts on the next downbeat, with the click going on while you record. Or just play: the first note starts the sequencer recording straight away, with no count-in. PLAY during the count-in stops it; REC cancels REC READY.</li>
+</ul>
+<p><img src="img/fm1-countin.png" alt="Counting in" /></p>
+<ul>
+<li><strong>Playing</strong>: REC turns recording on and off. What you play is written into the steps as they pass.</li>
+</ul>
+<h3 id="the-step-layer">The step layer</h3>
+<p><strong>Hold SEQ</strong> (and keep holding) to turn the 16 white keys into steps:</p>
+<ul>
+<li>tap a key to switch that step on (with the notes you last played) or off;</li>
+<li>hold a step's key and turn <strong>K1</strong> NOTE, <strong>K2</strong> DYNAMICS, <strong>K3</strong> RATCHET, <strong>K4</strong> NUDGE;</li>
+<li><strong>OCT− / OCT+</strong> show the previous or next 16 steps.</li>
+</ul>
+<p>Let go of SEQ to play again.</p>
+<p><img src="img/fm1-layer.png" alt="The step layer" /></p>
+<h3 id="keeping-the-sequencer">Keeping the sequencer</h3>
+<p>The banks, song and MSEQ lanes stay in memory while the FM-1 is on. To keep them after switching off, <strong>press SAVE on a sequencer page</strong>. The sound stops for a moment while the flash is written, which is why FM1 Rack never saves the sequencer by itself while it plays.</p>
+<h2 id="12-saving-and-the-library">12. Saving and the library</h2>
+<p>There are 15 user presets (64 before update 65). A user preset keeps the six modules and their parameters, AMP, OSC, the LFOs, all the routes, the macros, the tempo, a name of up to 10 characters and a category.</p>
+<h3 id="saving">Saving</h3>
+<p>Press <strong>SAVE</strong> for the NAME + SLOT page:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Control</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>SELECT</td>
+<td>the letter to change</td>
+</tr>
+<tr class="even">
+<td>ALGORITHM or K1</td>
+<td>change the letter (A–Z, 0–9, −, #, .)</td>
+</tr>
+<tr class="odd">
+<td>K2 / K3 / K4</td>
+<td>the slot / the category / the page of 16 slots</td>
+</tr>
+<tr class="even">
+<td><strong>SAVE</strong></td>
+<td>store it in that slot</td>
+</tr>
+<tr class="odd">
+<td>OCT+</td>
+<td>the library</td>
+</tr>
+<tr class="even">
+<td>HOME</td>
+<td>close</td>
+</tr>
+</tbody>
+</table>
+<p>The preset you saved comes back at power-on.</p>
+<p><img src="img/fm1-save.png" alt="SAVE" /></p>
+<h3 id="the-library">The library</h3>
+<p>From SAVE, press <strong>OCT+</strong>. <strong>K1</strong> (or PRESET) picks a row, <strong>K2</strong> the tab (ALL, USR, BS, PD, LD, CH, FX, OTH), <strong>K3</strong> the action (LOAD, COPY, RENAME, DELETE). <strong>OCT+</strong> does it (DELETE asks twice). OCT− or SAVE goes back to NAME; HOME closes.</p>
+<p><img src="img/fm1-library.png" alt="The library" /></p>
+<h2 id="13-voices-and-the-processor">13. Voices and the processor</h2>
+<p>The FM-1 has two processor cores. FM1 Rack shares the voices between them: the first core also runs Rings and the reverb, so the second takes more of the voices.</p>
+<ul>
+<li><strong>Voices</strong>: each preset starts with its own number of voices, up to 6, within what fits in memory and time. SELECT on HOME (or GLOBAL › VOICES) asks for 1–6; FM1 Rack keeps to what fits.</li>
+<li><strong>SHED n</strong>: if a block of sound takes more than 78 % of its time (update 60; it was 90 %, which let the next chord tip it over and crackle), FM1 Rack drops a voice, fading it out, and the status strip shows SHED n. Once there's room again for 2 seconds, the voices come back one at a time, up to the number set (update 60; before, they came back only at the next preset load).</li>
+<li><strong>Saving while you play</strong> (update 60): writing to the FM-1's memory stops the sound for a moment. Settings wait for a quiet moment (above), and SAVE and the sequencer's save fade the sound out and back in around the write, so it's a short soft gap, not a crack.</li>
+<li><strong>TOO HEAVY FOR FM-1</strong>: a preset too heavy even at one voice is muted, with the message at the bottom of HOME and HEAVY in red on the status strip, so the screen and controls keep working. Pick another preset.</li>
+<li><strong>What costs most</strong>: Plaits voices cost more than Braids voices, and the reverb and Rings are the heaviest modules. The reverb and the delay also use the most memory, so presets with both may get fewer voices. Switching an effect off (section 10) frees its time.</li>
+</ul>
+<h2 id="14-factory-presets">14. Factory presets</h2>
+<p>There are 45 (update 65), plus INIT, in seven groups: keys 1–8, plucks 9–16, bells and mallets 17–23, basses 24–30, pads 31–35, leads 36–39 and textures 40–45. PRESET steps through them in that order and on to your own; ALGORITHM jumps between categories (keys, plucks and bells are KEYS; textures are FX).</p>
+<p>Every preset sets up its own four knobs (the knob layer, update 65): each knob moves up to eight things at once, each over its own part of the knob's travel and with its own curve, and HOME shows the four knobs' names. The lower half of a knob's travel is the gentle part; the top is where each preset goes further. The presets are matched in loudness; the struck ones (MARIMBA, MUSIC BOX, RANDOM BELLS, GHOST VOICE) sound a little quieter because their peaks reach the limiter first.</p>
+<p>A preset saved before update 65 still loads. The older bank's 77 presets are gone; where a new preset was built from an old one, settings that pointed at the old one now point at the new one.</p>
+<h3 id="keys-18">Keys (1–8)</h3>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Preset</th>
+<th>Knobs</th>
+<th>Voices</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>DX TINE</td>
+<td>TINE · TREMOLO · ROOM · DIRT</td>
+<td>5</td>
+<td>The bank's reference FM electric piano: Plaits' 6-op FM, a low-pass that opens with velocity, chorus and a plate.</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>SOFT TINE</td>
+<td>BELL · WOBBLE · HALL · TAPE</td>
+<td>5</td>
+<td>A softer FM tine for ballads: a round 2-op note through a tape echo and a hall.</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>REED EP</td>
+<td>BARK · VIBE · ROOM · AMP</td>
+<td>6</td>
+<td>A reedy, barking electric piano: velocity drives a saturating low-pass, chorus and a plate around it.</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>CLAV</td>
+<td>PICKUP · WAH · PHASE · FUZZ</td>
+<td>6</td>
+<td>A funk clavinet: a nasal pluck through a low-pass, Peaks' envelope for a wah, a flanger and a small plate.</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>FELT KEYS</td>
+<td>HAMMER · SUSTAIN · ROOM · DETUNE</td>
+<td>5</td>
+<td>A muffled felt piano from Plaits' string model, a low-pass that follows the keys, a hall.</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>DRAWBARS</td>
+<td>DRAWBAR · ROTOR · ROOM · OVERDRV</td>
+<td>4</td>
+<td>A drawbar organ from Plaits' additive model, a vibrato-chorus rotor and a plate.</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>TOY PIANO</td>
+<td>METAL · RING · ECHO · BROKEN</td>
+<td>4</td>
+<td>A toy piano: Plaits' modal struck high and bright, a ping-pong echo and a plate.</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>FM GLASS</td>
+<td>CRYSTAL · SHIMMER · WIDTH · STRETCH</td>
+<td>5</td>
+<td>An 80s crystal FM piano: Plaits' 6-op through a low-pass that opens with K1 and velocity, chorus and a low shimmer.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="plucks-916">Plucks (9–16)</h3>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Preset</th>
+<th>Knobs</th>
+<th>Voices</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>9</td>
+<td>KS PLUCK</td>
+<td>MATERIAL · DECAY · ECHO · BEND</td>
+<td>5</td>
+<td>The plain Karplus-Strong pluck from Plaits' string model, a ping-pong echo and a plate.</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>NYLON</td>
+<td>FINGER · STRUM · BODY · FRET</td>
+<td>5</td>
+<td>A nylon guitar for the chord layer: Plaits' string model, a light chorus and a small hall.</td>
+</tr>
+<tr class="odd">
+<td>11</td>
+<td>KOTO</td>
+<td>PLECTRUM · BEND · SPACE · SNAP</td>
+<td>6</td>
+<td>A koto: Braids' plucked string into Rings, a mono echo and a hall. Pairs with the chord layer's PENT MIN.</td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>SYMPATHY</td>
+<td>STRINGS · RING · HALL · BUZZ</td>
+<td>4</td>
+<td>A harp-sitar: Braids' pluck into Rings' sympathetic strings, which ring on round each note. Check Rings' tuning.</td>
+</tr>
+<tr class="odd">
+<td>13</td>
+<td>WEST PLUCK</td>
+<td>COLOUR · DECAY · ECHO · FM</td>
+<td>5</td>
+<td>A west-coast pluck: Plaits' 2-op FM through its own low-pass gate, a ping echo and a plate.</td>
+</tr>
+<tr class="even">
+<td>14</td>
+<td>SYNTH PLUCK</td>
+<td>SNAP · LENGTH · SPACE · GRIT</td>
+<td>6</td>
+<td>The everyday dance pluck for the arpeggiator: a saw through a snapping low-pass, an echo and a hall.</td>
+</tr>
+<tr class="odd">
+<td>15</td>
+<td>PIZZICATO</td>
+<td>BOW · SECTION · HALL · PLUCK</td>
+<td>5</td>
+<td>Pizzicato strings for the chord layer: short string plucks, a section chorus and a hall.</td>
+</tr>
+<tr class="even">
+<td>16</td>
+<td>CHIP ARP</td>
+<td>PULSE · ARP · ECHO · BITS</td>
+<td>6</td>
+<td>Game-music sparkle: Plaits' chiptune model and a fast ping echo.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="bells-and-mallets-1723">Bells and mallets (17–23)</h3>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Preset</th>
+<th>Knobs</th>
+<th>Voices</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>17</td>
+<td>MARIMBA</td>
+<td>MALLET · BAR · ROOM · ROLL</td>
+<td>5</td>
+<td>A wooden marimba from Plaits' modal model, a low-pass and a small room.</td>
+</tr>
+<tr class="even">
+<td>18</td>
+<td>VIBES</td>
+<td>MALLET · MOTOR · PEDAL · WARBLE</td>
+<td>5</td>
+<td>Jazz vibes: a 2-op FM bar, the motor's tremolo on K2, chorus and a hall.</td>
+</tr>
+<tr class="odd">
+<td>19</td>
+<td>KALIMBA</td>
+<td>TINE · RING · SPACE · BUZZ</td>
+<td>4</td>
+<td>A physical-model thumb piano: Plaits' modal tine, a dotted echo and a hall.</td>
+</tr>
+<tr class="even">
+<td>20</td>
+<td>MBIRA</td>
+<td>TINE · BUZZ · SPACE · DRIFT</td>
+<td>5</td>
+<td>A buzzier, longer thumb piano: the bottle-cap buzz of a real mbira from the filter's fold.</td>
+</tr>
+<tr class="odd">
+<td>21</td>
+<td>DX BELL</td>
+<td>STRIKE · RING · HALL · CHIME</td>
+<td>5</td>
+<td>The classic FM bell from Plaits' 6-op, chorus and a hall.</td>
+</tr>
+<tr class="even">
+<td>22</td>
+<td>GAMELAN</td>
+<td>METAL · RING · TEMPLE · BEAT</td>
+<td>4</td>
+<td>Gamelan bells: Plaits' modal model, inharmonic, a quarter echo and a temple hall. (No Marbles in FM1 Rack: no pattern of its own.)</td>
+</tr>
+<tr class="odd">
+<td>23</td>
+<td>MUSIC BOX</td>
+<td>COMB · WIND · ROOM · RUST</td>
+<td>4</td>
+<td>A music box: Plaits' modal comb, high and bright, the spring winding down on K2.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="basses-2430">Basses (24–30)</h3>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Preset</th>
+<th>Knobs</th>
+<th>Voices</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>24</td>
+<td>DX BASS</td>
+<td>PUNCH · SLAP · GLIDE · GROWL</td>
+<td>1</td>
+<td>The 80s FM bass from Plaits' 6-op, a low-pass and a touch of plate.</td>
+</tr>
+<tr class="even">
+<td>25</td>
+<td>RUBBER BASS</td>
+<td>TONE · BOUNCE · GLIDE · FOLD</td>
+<td>1</td>
+<td>A low-pass-gate bass: soft, round and bouncing, from Plaits' waveshaper through its own gate.</td>
+</tr>
+<tr class="odd">
+<td>26</td>
+<td>FINGER BASS</td>
+<td>PLUCK · SUSTAIN · SLIDE · FRET</td>
+<td>1</td>
+<td>A played electric bass from Plaits' string model, for the bass MIDI channel.</td>
+</tr>
+<tr class="even">
+<td>27</td>
+<td>VCF BASS</td>
+<td>CUTOFF · SQUELCH · GLIDE · SUB</td>
+<td>1</td>
+<td>Plaits' own analogue bass: its low-pass with Peaks' envelope for the squelch.</td>
+</tr>
+<tr class="odd">
+<td>28</td>
+<td>808 BOOM</td>
+<td>PUNCH · SLIDE · TAIL · DIST</td>
+<td>1</td>
+<td>Plaits' kick played as a tuned 808 bass. Check the tuning C1 to C3.</td>
+</tr>
+<tr class="even">
+<td>29</td>
+<td>YOI BASS</td>
+<td>VOWEL · TALK · GLIDE · GROWL</td>
+<td>1</td>
+<td>A talking bass from Plaits' speech model; nothing else in either bank has SPEECH as a bass.</td>
+</tr>
+<tr class="odd">
+<td>30</td>
+<td>CHIP BASS</td>
+<td>PULSE · OCTAVES · GLIDE · CRUNCH</td>
+<td>1</td>
+<td>A square bass for chip and synth-pop, from Plaits' chiptune model.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="pads-3135">Pads (31–35)</h3>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Preset</th>
+<th>Knobs</th>
+<th>Voices</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>31</td>
+<td>STRING MACH</td>
+<td>ENSEMBLE · SWIRL · HALL · AGE</td>
+<td>5</td>
+<td>The Solina string machine Phase 2 cannot make: Plaits' string machine, an ensemble chorus and a hall.</td>
+</tr>
+<tr class="even">
+<td>32</td>
+<td>SWARM</td>
+<td>DENSITY · SPREAD · HALL · BITE</td>
+<td>4</td>
+<td>A supersaw-like swarm from Plaits, a slow Tides loop, chorus and a hall.</td>
+</tr>
+<tr class="odd">
+<td>33</td>
+<td>CHORD PAD</td>
+<td>CHORD · VOICING · WAVE · SPACE</td>
+<td>3</td>
+<td>One key, one chord: Plaits' chord model, chorus and a hall. Keep the chord layer off with it.</td>
+</tr>
+<tr class="even">
+<td>34</td>
+<td>VOX CHOIR</td>
+<td>VOWEL · BREATH · HALL · CHOIR</td>
+<td>4</td>
+<td>A choir from Plaits' formant model, breathing on an LFO, chorus and a hall.</td>
+</tr>
+<tr class="odd">
+<td>35</td>
+<td>PD PAD</td>
+<td>PHASE · TIDE · HALL · EDGE</td>
+<td>4</td>
+<td>A warm, slowly reshaping phase-distortion pad (a CZ), a slow Tides loop, chorus and a hall.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="leads-3639">Leads (36–39)</h3>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Preset</th>
+<th>Knobs</th>
+<th>Voices</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>36</td>
+<td>TALK LEAD</td>
+<td>VOWEL · TALK · SPACE · BITE</td>
+<td>1</td>
+<td>A talk-box lead from Plaits' formant model, a ping echo and a hall.</td>
+</tr>
+<tr class="even">
+<td>37</td>
+<td>FM LEAD</td>
+<td>INDEX · VIBRATO · SPACE · SCREAM</td>
+<td>1</td>
+<td>The bright FM solo: Plaits' 2-op, a delayed vibrato, an echo and a plate.</td>
+</tr>
+<tr class="odd">
+<td>38</td>
+<td>DUO LEAD</td>
+<td>DETUNE · VIBRATO · SPACE · SYNC</td>
+<td>1</td>
+<td>A warm two-oscillator lead from Plaits' paired VA, an echo and a hall.</td>
+</tr>
+<tr class="even">
+<td>39</td>
+<td>CHIP LEAD</td>
+<td>PULSE · VIBRATO · ECHO · ARP</td>
+<td>1</td>
+<td>A square lead from Plaits' chiptune model, a delayed vibrato and an echo.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="textures-4045">Textures (40–45)</h3>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Preset</th>
+<th>Knobs</th>
+<th>Voices</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>40</td>
+<td>DROPLETS</td>
+<td>DENSITY · SCATTER · SPACE · TONE</td>
+<td>3</td>
+<td>Pitched droplets from Plaits' particle model (kept tonal: the band-pass end of MORPH), an echo and a hall.</td>
+</tr>
+<tr class="even">
+<td>41</td>
+<td>TERRAIN</td>
+<td>LAND · PATH · HALL · ROUGH</td>
+<td>4</td>
+<td>Wave-terrain drift: Plaits' terrain model wandered by Tides and Peaks, chorus and a hall.</td>
+</tr>
+<tr class="odd">
+<td>42</td>
+<td>SITAR DRONE</td>
+<td>JAWARI · TIDE · RING · BUZZ</td>
+<td>4</td>
+<td>A sitar-like drone under a melody: Plaits' gated FM exciting Rings' strings, a slow Tides loop on the bridge. Check Rings' tuning.</td>
+</tr>
+<tr class="even">
+<td>43</td>
+<td>GRID GATE</td>
+<td>PATTERN · FILL · SPACE · METAL</td>
+<td>6</td>
+<td>A held chord chopped by Grids' pattern (its level and brightness). FM1 Rack's stand-in for MALLET GRID: Grids can't play notes on its own here.</td>
+</tr>
+<tr class="odd">
+<td>44</td>
+<td>RANDOM BELLS</td>
+<td>BELL · CHANCE · SPACE · RATE</td>
+<td>4</td>
+<td>Generative bells: an S&amp;H LFO steps the modal bell's harmonics and brightness. (No Marbles in FM1 Rack: the stand-in for MARBLE BELLS.)</td>
+</tr>
+<tr class="even">
+<td>45</td>
+<td>GHOST VOICE</td>
+<td>WORD · WHISPER · HAUNT · WARP</td>
+<td>4</td>
+<td>Half-heard voices in a long tail: Plaits' speech through a band-pass, a tape echo and a shimmer.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="15-troubleshooting">15. Troubleshooting</h2>
+<table>
+<thead>
+<tr class="header">
+<th>What you see</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>No sound, <strong>TOO HEAVY FOR FM-1</strong></td>
+<td>The preset needs more than one core for one voice. Pick another preset, or swap its heaviest module</td>
+</tr>
+<tr class="even">
+<td><strong>SHED n</strong> on the status strip</td>
+<td>Voices were dropped for time (they come back when there's room). If it keeps happening, play fewer notes, lower the voices, switch an effect off, or choose lighter modules</td>
+</tr>
+<tr class="odd">
+<td>No effect on a preset</td>
+<td>It may be switched off: hold FX, let go, then one or two taps; or check the HOME tile for OFF</td>
+</tr>
+<tr class="even">
+<td>Chords or the arpeggiator won't stop</td>
+<td>PLAY ends latched notes; ARP › MODE OFF stops the arpeggiator</td>
+</tr>
+<tr class="odd">
+<td>The keys are silent (except while recording), or HOME shows <strong>KEYS: FM-1 OFF</strong></td>
+<td>The chords' FM-1 stage is off: SEL › CHORD + ARP › CHD FM-1 ON (update 38 turns it back on once). Also check GLOBAL › MIDI › LOCAL is ON</td>
+</tr>
+<tr class="even">
+<td>The arpeggio is silent, or HOME shows <strong>ARP: FM-1 OFF</strong></td>
+<td>Two quick taps on ARP (or SEL › CHORD + ARP › ARP FM-1)</td>
+</tr>
+<tr class="odd">
+<td>Another synth gets nothing</td>
+<td>GLOBAL › MIDI OUT on; three quick taps on SEL or ARP turn SEND on; check CHORD CH / ARP CH</td>
+</tr>
+<tr class="even">
+<td>A moment of silence when loading a module or editing a delay or reverb</td>
+<td>Normal: memory is being laid out again (<strong>MEMORY FITTED</strong>)</td>
+</tr>
+<tr class="odd">
+<td>A short gap when pressing SAVE on a sequencer page</td>
+<td>Normal: the flash is being written</td>
+</tr>
+<tr class="even">
+<td>A page opens a moment after the tap</td>
+<td>Normal on buttons with a hold or a double tap: the tap acts once it can't be either</td>
+</tr>
+<tr class="odd">
+<td>The installer can't find the FM-1</td>
+<td>Plug it straight into the Mac (no hub), quit DAWs and Web MIDI tabs, run the script again</td>
+</tr>
+<tr class="even">
+<td>The FM-1 won't start after an install</td>
+<td>Follow section 2, "Getting back to the stock firmware"</td>
+</tr>
+<tr class="odd">
+<td>A preset sounds wrong</td>
+<td>Note its name and what you hear, and report it: not every preset has been heard on an FM-1 yet</td>
+</tr>
+</tbody>
+</table>
+<h2 id="16-what-isnt-in-yet">16. What isn't in yet</h2>
+<ul>
+<li>In the sequencer: parameter locks, the free take, capture, note repeat and the FILL trigger (fill conditions are stored, but nothing triggers a fill yet).</li>
+<li>The TOOLS pages (compare, morph, randomize).</li>
+<li>Modules the FM-1 can't hold: Elements, Warps, Clouds and Marbles.</li>
+<li>Bluetooth MIDI, WiFi, screen mirroring, backup and restore, USB MIDI host.</li>
+</ul>
+<h2 id="credits-and-licences">Credits and licences</h2>
+<p>FM1 Rack's sound comes from Mutable Instruments' open module code (Émilie Gillet, MIT; Grids GPL-3.0), built for the FM-1 with fm1-base (charlesvestal) on the Felucca platform (GPL-3.0). FUNC is modelled on the behaviour of Make Noise's Maths; it shares no code with it. The screen's typeface is IBM Plex Sans Condensed (© IBM Corp., SIL Open Font License 1.1; firmware/fm1/rack/fonts/). The rack as a whole is distributed under GPL-3.0, with its source in the MODFM1 repository. This project isn't affiliated with or endorsed by Mutable Instruments, Make Noise or M-VAVE; "Mutable Instruments" is a registered trademark. See the <a href="index.html">FM1 Rack Manual</a> for the full credits.</p>
+</main>
+</html>
