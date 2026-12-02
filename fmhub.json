@@ -1,0 +1,7 @@
+{
+  "what": "A deep, editable synth voice built from Mutable Instruments' open module code: Plaits or Braids, Rings, a filter, Peaks, Tides and Grids, a 12-route mod matrix and three LFOs. Four macro knobs per preset, plus chords, bass and arpeggio on three MIDI channels.",
+  "kinds": ["synth"],
+  "author": "Josh Cowley",
+  "image": "docs/img/hub.png",
+  "color": "#FF7A59"
+}

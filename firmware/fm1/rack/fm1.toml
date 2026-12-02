@@ -34,3 +34,11 @@ tagline = "a modular synth voice from Mutable Instruments modules"
 credits = "Mutable Instruments' open-source module code (github.com/pichenettes/eurorack)"
 boot_pack = true
 unity_opt = "z"
+# for firmware hubs (firmware.json; fm1-base docs/FIRMWARE-JSON.md)
+author = "Josh Cowley"
+repo = "https://github.com/JoshCowley/MODFM1"
+site = "https://joshcowley.github.io/MODFM1/"
+install = "https://joshcowley.github.io/MODFM1/install/"
+description = "ModFM1 (FM1 Rack) turns the M-VAVE FM-1 into a deep, editable synth voice built from Mutable Instruments' open-source module code: Plaits or Braids sources, Rings, a multimode filter, Peaks, Tides, Grids and a Maths-style function generator, a 12-route modulation matrix, three LFOs, delay, reverb and chorus. Four macro knobs per preset, scale chords, and STYLE chords, bass and arpeggio on three MIDI channels. USB audio in and out. A pre-release."
+tags = ["synth", "chords", "experimental"]
+screenshot = "docs/img/hub.png"

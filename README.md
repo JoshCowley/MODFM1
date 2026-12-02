@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="assets/logo.svg"><img src="assets/logo.svg" alt="FM1 RACK" width="560"></a>
+  <a href="assets/logo.svg"><img src="assets/logo.svg" alt="ModFM1" width="560"></a>
 </p>
 
 <p align="center"><b>A modular synth voice for the M-VAVE FM-1: patch Mutable Instruments modules together and play them from the keys.</b></p>
@@ -11,13 +11,15 @@
   <a href="https://joshcowley.github.io/MODFM1/">Project page</a> ·
   <a href="https://joshcowley.github.io/MODFM1/manual/fm1.html">Manual</a> ·
   <a href="https://joshcowley.github.io/MODFM1/play/">Browser prototype</a> ·
-  <a href="prebuilt/fm1rack-u66/">Firmware files</a> ·
+  <a href="prebuilt/modfm1-1.66/">Firmware files</a> ·
   <a href="https://github.com/JoshCowley/MODFM1/issues">Report a bug</a>
 </p>
 
 FM1 Rack turns the FM-1 into **a small modular synthesizer**: each sound is a chain of real Mutable Instruments module code (**Plaits** with 24 models or **Braids** with 47 shapes as the source, **Rings** or a multimode filter as the shaper, two modulator slots from **Peaks, Tides, Grids** and a Maths-style **FUNC**, two effect slots of delay, reverb or chorus, and an amp), patched with a **12-route modulation matrix**, three LFOs and a four-lane **modulation sequencer**, and played through **four knobs each preset sets up** (up to 8 targets a knob). A **second oscillator per voice**, **LEARN** (turn a knob to link it), 16-step **UNDO**, up to **six voices across both processor cores**, **45 factory presets, each with its own four named knobs,** and **15 named user slots**, a master **EQ and compressor**, **13 tunings**, and **USB audio in and out**. For playing: **scale chords**, a **STYLE** engine that plays **chords, a bass line and an arpeggio on three MIDI channels** (to the FM-1's own sound, to your other synths, or both), **RHYTHM** ring generators, an arpeggiator with a Turing mode, and an eight-bank, 64-step sequencer with a song mode.
 
-> **Status: update 66, pre-release.** The sound engine and menus have been played on the author's FM-1; later screens and features were tested in fm1-base's computer simulator, and this update 66 build has been checked on a computer only (all 33 simulator scripts and the sound-engine checks pass). Update 65 brings over the look, knob layer and bank design of its sister firmware, **[FM1 Phase 2](https://github.com/JoshCowley/FM1-Phase-2)**, which also has a drum track with a kick sidechain and the JAM perform mode. Please [open an issue](https://github.com/JoshCowley/MODFM1/issues) with anything you find.
+> **ModFM1** is the new name for FM1 Rack. **1.66 works on newer FM-1s too** (the UC25HQ80 flash, `0xB36014`): see the compatibility table.
+>
+> **Status: update 66 (release 1.66), pre-release.** The sound engine and menus have been played on the author's FM-1; later screens and features were tested in fm1-base's computer simulator, and this update 66 build has been checked on a computer only (all 33 simulator scripts and the sound-engine checks pass). Update 65 brings over the look, knob layer and bank design of its sister firmware, **[FM1 Phase 2](https://github.com/JoshCowley/FM1-Phase-2)**, which also has a drum track with a kick sidechain and the JAM perform mode. Please [open an issue](https://github.com/JoshCowley/MODFM1/issues) with anything you find.
 
 ## Contents
 
@@ -130,9 +132,9 @@ The installer is fm1-base's open-source web installer; it checks the package's i
 
 ### Other ways
 
-- **Mac / Linux script**: [`prebuilt/fm1rack-u66/install_fm1rack-u66.sh`](prebuilt/fm1rack-u66/install_fm1rack-u66.sh) checks the package's SHA-256, fetches fm1-base's installer at a fixed version and installs over USB MIDI.
-- **By hand**: `python3 fm1-base/tools/fm1_install.py fm1rack-u66.fwsc` (needs `pip install mido python-rtmidi`).
-- **Any FM-1 installer that takes a `.fwsc`**: [`prebuilt/fm1rack-u66/fm1rack-u66.fwsc`](prebuilt/fm1rack-u66/fm1rack-u66.fwsc).
+- **Mac / Linux script**: [`prebuilt/modfm1-1.66/install_modfm1-1.66.sh`](prebuilt/modfm1-1.66/install_modfm1-1.66.sh) checks the package's SHA-256, fetches fm1-base's installer at a fixed version and installs over USB MIDI.
+- **By hand**: `python3 fm1-base/tools/fm1_install.py fm1rack-1.66.fwsc` (needs `pip install mido python-rtmidi`).
+- **Any FM-1 installer that takes a `.fwsc`**: [`prebuilt/modfm1-1.66/fm1rack-1.66.fwsc`](prebuilt/modfm1-1.66/fm1rack-1.66.fwsc).
 
 ### Going back
 
@@ -187,7 +189,8 @@ The installer is fm1-base's open-source web installer; it checks the package's i
 
 | | |
 | --- | --- |
-| **Device** | M-VAVE FM-1 |
+| **Device** | M-VAVE FM-1, original and newer units |
+| **Flash chip** | Both: the original Puya P25Q80 (`0x856014`) and the UC25HQ80 (`0xB36014`) in FM-1s sold since autumn 2026. Builds before 1.66 only knew the first: on a newer FM-1 their saves stayed in RAM and they refused updates |
 | **Installer browser** | Chrome or Edge (desktop) on macOS, Windows, Linux or ChromeOS |
 | **Not supported** | Safari and Firefox for installing (no Web MIDI SysEx), USB hubs during an install, charge-only cables |
 
@@ -216,7 +219,7 @@ The installer is fm1-base's open-source web installer; it checks the package's i
 | **Sequencer** | 8 banks of up to 64 steps (6 notes a step), 16-row song |
 | **MIDI** | In over USB and TRS, out over USB, clock in and out |
 | **USB audio** | In and out |
-| **Firmware** | Image 577,972 B (of 581,564); package `fm1rack-u66.fwsc`, identity FM-1_7800 |
+| **Firmware** | Image 577,972 B (of 581,564); package `fm1rack-1.66.fwsc`, identity FM-1_78016600 |
 
 ## Building
 
