@@ -141,7 +141,7 @@ def bank(pool):
            ("ROOM", "The hall opens; long tails at the top.", "FX 1.MIX .4 0 1 L; FX 1.SIZE .2 .3 1 L; FX 1.PRE .3 .5 1 L"),
            ("DETUNE", "A honky-tonk spread, then a wobbling, worn upright.", "AMP.SPREAD .4 0 1 L; ROW @1 .03 .4 1 SL; ROW @2 .05 .8 1 SL")]))
     a(P("CH DRAWBAR", "DRAWBARS", "KEYS", kind="chords", slots={"FX1": ("CHORUS", CHO(0.4, "VIBRATO", 0.2, 0.4, 0.7)), "FX2": ("REVERB", REV("PLATE", size=0.45, mix=0.15))},
-        rows=[["LFO 1", "PAN", 0.0]], lfo={"SHAPE 1": "SINE", "RATE 1": 0.2},
+        edit={"SRC": {"AUX MIX": 1.0}}, rows=[["LFO 1", "PAN", 0.0]], lfo={"SHAPE 1": "SINE", "RATE 1": 0.2},
         summary="A drawbar organ from Plaits' additive model, a vibrato-chorus rotor and a plate.",
         k=[("DRAWBAR", "From a flute stop through full drawbars to a bright, buzzing top.", "SRC.HARMO .3 0 1 L; SRC.TIMBRE .3 0 1 L; SRC.MORPH .3 .5 1 L"),
            ("ROTOR", "The rotor from slow to fast; the pan follows.", "FX 1.RATE .6 0 1 L; FX 1.DEPTH .3 .3 1 L; LFO.RATE 1 .6 0 1 L; ROW @1 .5 .2 1 L"),
@@ -341,7 +341,7 @@ def bank(pool):
            ("HALL", "The hall grows.", "FX 2.MIX .3 0 1 L; FX 2.SIZE .2 .3 1 L; AMP.RELEASE .3 .4 1 S"),
            ("CHOIR", "A wider choir, then a scattered pitch.", "AMP.SPREAD .4 0 1 L; FX 1.DEPTH .3 .2 1 L; ROW @2 .05 .7 1 SL")]))
     a(P("PD ANALOG", "PD PAD", "PAD", kind="chords", move="medium", slots={"MODA": ("TIDES", TD("LOOP", f=0.15, rng="LO"))},
-        edit={"SRC": {"MODEL": "PHASE D", "HARMO": 0.4, "TIMBRE": 0.35, "MORPH": 0.3}}, rows=[["A TIDES", "SRC.MORPH", 0.0]],
+        edit={"SRC": {"MODEL": "PHASE D", "HARMO": 0.4, "TIMBRE": 0.15, "MORPH": 0.3}}, rows=[["A TIDES", "SRC.MORPH", 0.0]],
         summary="A warm, slowly reshaping phase-distortion pad (a CZ), a slow Tides loop, chorus and a hall.",
         k=[("PHASE", "Soft to bright.", "SRC.TIMBRE .4 0 1 L; SRC.HARMO .3 0 1 L; AMP.ATTACK .2 .5 1 L"),
            ("TIDE", "Tides moves the wave further and faster.", "ROW @1 .4 0 1 L; MOD A.FREQ .4 .3 1 L; MOD A.SHAPE .3 .5 1 L"),
@@ -379,7 +379,7 @@ def bank(pool):
            ("ARP", "The model's own arpeggio comes in near the top.", "SRC.TIMBRE .5 .6 1 T; SRC.HARMO .3 .6 1 T; SHP.DRIVE .3 .3 1 L")]))
 
     # ------------------------------------------------------------------------------------------------ TEXTURES (6)
-    a(P("FX RAIN", "DROPLETS", "FX", kind="chords", move="medium", edit={"SRC": {"MORPH": 0.8}},
+    a(P("FX RAIN", "DROPLETS", "FX", kind="chords", move="medium", edit={"SRC": {"MORPH": 0.8, "OCTAVE": 2}},
         summary="Pitched droplets from Plaits' particle model (kept tonal: the band-pass end of MORPH), an echo and a hall.",
         k=[("DENSITY", "Sparse to dense.", "SRC.TIMBRE .4 0 1 L; AMP.SPREAD .2 .3 1 L; FX 1.MIX .2 .3 1 L"),
            ("SCATTER", "The pitch scatters; a shower at the top.", "SRC.HARMO .4 0 1 L; FX 1.FEEDBACK .3 .4 1 L; AMP.RELEASE .2 .5 1 L"),
@@ -399,6 +399,7 @@ def bank(pool):
            ("RING", "Longer rings.", "SHP.DAMPING .4 0 1 L; AMP.RELEASE .3 .3 1 S; SHP.MIX .2 .4 1 L"),
            ("BUZZ", "A harsher pluck and a scattered pitch.", "SRC.TIMBRE .4 .2 1 L; SRC.HARMO .3 .4 1 L; ROW @1 .05 .7 1 SL")]))
     a(P("FX DEEP DRONE", "GRID GATE", "FX", move="medium", slots={"MODA": ("GRIDS", {"X": 0.4, "Y": 0.6, "FILL": 0.6, "OUT": "KIT", "CHAOS": 0.1, "DECAY": 0.3})},
+        edit={"SRC": {"MODEL": "SUB/", "OCTAVE": 0}},
         rows=[["A GRID", "AMP.LEVEL", 0.0], ["A ACCENT", "SHP.CUTOFF", 0.0]],
         summary="A held chord chopped by Grids' pattern (its level and brightness). FM1 Rack's stand-in for MALLET GRID: Grids can't play notes on its own here.",
         k=[("PATTERN", "Moves round Grids' map.", "MOD A.X .5 0 1 L; MOD A.Y .5 0 1 L; MOD A.DECAY .2 .3 1 L"),
