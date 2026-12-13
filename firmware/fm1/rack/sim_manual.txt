@@ -1,13 +1,13 @@
 # the "said" lines read the screen-reader log: run with FM1B_SAID_LOG=FILE (run_sims.py sets it)
 peakreset
 wait 400
-turn PRESET 31
+turn PRESET 32
 wait 1500
 key w1 down 100
 key w5 down 100
 key w8 down 100
 wait 1500
-said STRING MACH
+said CHAMBER
 expect peak_db_min -40
 shot m_home.png
 tap HOME
