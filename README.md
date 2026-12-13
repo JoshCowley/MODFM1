@@ -116,7 +116,7 @@ There is no drum track in FM1 Rack. For rhythm, Grids gives drum-pattern trigger
 
 ### Memory and the processor
 
-45 factory presets plus INIT and 15 named user slots with categories, a library to browse, copy, rename and delete, and the sequencer saved on demand. Voices are shared across both cores; if the processor runs out, a voice is shed (SHED on the status strip) rather than the sound breaking up, and the CPU and memory are always on screen.
+50 factory presets plus INIT and 15 named user slots with categories, a library to browse, copy, rename and delete, and the sequencer saved on demand. Voices are shared across both cores; if the processor runs out, a voice is shed (SHED on the status strip) rather than the sound breaking up, and the CPU and memory are always on screen.
 
 ## Install
 
@@ -214,7 +214,7 @@ The installer is fm1-base's open-source web installer; it checks the package's i
 | **Modulators** | Peaks, Tides, Grids, FUNC; 3 LFOs; MSEQ (4 × 16 steps); 2 envelopes |
 | **Matrix** | 12 routes with amount and via; 2 direct targets per LFO; LEARN |
 | **Effects** | Two slots of delay, reverb or chorus; master EQ and compressor |
-| **Presets** | 45 factory + INIT (4 named knobs each), 15 user slots |
+| **Presets** | 50 factory + INIT (4 named knobs each), 15 user slots |
 | **Playing** | Scale chords, STYLE (3 layers), RHYTHM, arpeggiator with Turing mode, 13 tunings |
 | **Sequencer** | 8 banks of up to 64 steps (6 notes a step), 16-row song |
 | **MIDI** | In over USB and TRS, out over USB, clock in and out |

@@ -587,7 +587,7 @@ def macro_test(presets):
     a Tides loop, chorus, hall) with K1 driving 8 targets, each with its own window and curve (parameters, a Tides rate, an LFO rate, an FX
     parameter, a matrix row's depth, and a step for a glitch at the top of the knob)"""
     import copy
-    q = copy.deepcopy(next(p for p in presets if p["name"] == "PD PAD"))
+    q = copy.deepcopy(next(p for p in presets if p["name"] in ("SLOW MORPH", "PD PAD")))   # (bank50: SLOW MORPH, Plaits WAVETBL, a Tides loop, chorus, hall)
     q["name"] = "MACRO TEST"
     row = next(i for i, m in enumerate(q["matrix"]) if m[1] == "SRC.MORPH")   # (its Tides row: no other target here moves SRC.MORPH)
     q["mtgt"] = [[1, "SRC.TIMBRE", 0.5, 0.0, 1.0, "LIN"], [1, "SRC.HARMO", 0.3, 0.0, 0.6, "FAST"],

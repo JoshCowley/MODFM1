@@ -1,4 +1,4 @@
-"""FM1 Rack update 66 (from FM1 Phase 2 update 24): the knob-layer preset builder; the bank itself is bank45_rack.py. (Phase 2's text follows.) The factory bank of 45 (plus INIT at 0), built for the knob layer (update 19).
+"""FM1 Rack update 66 (from FM1 Phase 2 update 24): the knob-layer preset builder; the bank itself is bank50.py (13 Dec 2026; the bank of 45, bank45_rack.py, is in the history). (Phase 2's text follows.) The factory bank of 45 (plus INIT at 0), built for the knob layer (update 19).
 
 Every preset is built from `spec(...)`: a preset of the older banks taken as it is (kept), changed (rebuilt) or a new one,
 then given four knobs that each drive 4 to 8 targets of their own (the knob layer, engine/rack.cc: "mtgt"), each with a depth, a
@@ -171,9 +171,9 @@ def all_checks(L):
 
 
 def bank45(pool):
-    """INIT first, then FM1 Rack's 45 (bank45_rack.py; the pool is FM1 Rack's older list, from presets_fm1.fm1_presets)"""
+    """INIT first, then the factory bank of 50 (bank50.py, 13 Dec 2026; it replaced the bank of 45, bank45_rack.py in the history)"""
     out = [next(p for p in pool if p["name"] == "INIT")]
-    from bank45_rack import bank
+    from bank50 import bank
     out += bank(pool)
     lv = HERE / "presets_bank45_levels.json"
     if lv.exists():                     # the loudness fit (fit_levels.py): AMP LEVEL per preset, measured

@@ -1052,7 +1052,7 @@ void app_init(void)
         set.preset = ok1 ? p : 0;
         set.octave = ok1 ? o : 0;
         set.voices = ok1 ? v : 0;
-        if (!ok1) set.rsv |= 1;
+        if (!ok1) set.rsv |= 1 | 4;
     }
     if (!(set.rsv & 1)) {                     /* (update 66) a record from before the 45-preset bank: its preset is the older bank's number (or its end + a user slot) */
         if (set.preset < OLD_NPRESETS)
@@ -1061,7 +1061,14 @@ void app_init(void)
             set.preset = (uint8_t)(set.preset - OLD_NPRESETS < NUSER ? NPRESETS + set.preset - OLD_NPRESETS : 0);
         else
             set.preset = 0;
-        set.rsv |= 1;
+        set.rsv |= 1 | 4;                     /* (its numbers are this bank's now, so the step below is not for it) */
+    }
+    if (!(set.rsv & 4)) {                     /* (13 Dec 2026) a record from the 45-preset bank (INIT and 45): a user slot keeps its slot, now after the bank of 50; */
+        if (set.preset >= B45_NPRESETS && set.preset < B45_NPRESETS + NUSER)   /* a factory number keeps its number, a sound of the new bank */
+            set.preset = (uint8_t)(NPRESETS + set.preset - B45_NPRESETS);
+        else if (set.preset >= B45_NPRESETS)
+            set.preset = 0;
+        set.rsv |= 4;
     }
     if (set.preset >= NPRESETS + NUSER || set.octave < -3 || set.octave > 3 || set.voices > RC_MAXV) {
         set.preset = 0;
