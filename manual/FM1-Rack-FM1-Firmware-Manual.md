@@ -708,91 +708,100 @@ The FM-1 has two processor cores. FM1 Rack shares the voices between them: the f
 
 ## 14. Factory presets
 
-There are 45 (update 65), plus INIT, in seven groups: keys 1–8, plucks 9–16, bells and mallets 17–23, basses 24–30, pads 31–35, leads 36–39 and textures 40–45. PRESET steps through them in that order and on to your own; ALGORITHM jumps between categories (keys, plucks and bells are KEYS; textures are FX).
+There are 50, plus INIT (number 0), in seven groups: keys 1–8, plucks 9–16, bells and mallets 17–23, basses 24–31, pads 32–40, leads 41–45 and textures 46–50. PRESET steps through them in that order and on to your own slots; ALGORITHM jumps between categories (keys, plucks and bells are KEYS; textures are FX).
 
-Every preset sets up its own four knobs (the knob layer, update 65): each knob moves up to eight things at once, each over its own part of the knob's travel and with its own curve, and HOME shows the four knobs' names. The lower half of a knob's travel is the gentle part; the top is where each preset goes further. The presets are matched in loudness; the struck ones (MARIMBA, MUSIC BOX, RANDOM BELLS, GHOST VOICE) sound a little quieter because their peaks reach the limiter first.
+The bank of 50 (December 2026) replaces the 45 before it, and every sound and name in it is new. It is built around Plaits, Braids and Rings, and it follows the 2.49 tuning of the bank before it: darker at rest, with gentle movement of its own, and each knob opening from clean at the bottom towards its strongest at the top.
 
-A preset saved before update 65 still loads. The older bank's 77 presets are gone; where a new preset was built from an old one, settings that pointed at the old one now point at the new one.
+Every preset sets up its own four knobs (the knob layer): each knob moves several things at once, each over its own part of the knob's travel and with its own curve, and HOME shows the four knobs' names (the table gives them as K1 · K2 · K3 · K4). The presets are matched in loudness; ICE CELESTE and STARDUST sound a little quieter because their peaks reach the limiter first.
+
+Nothing in this bank has been heard on an FM-1 yet: every figure behind it is a desktop render of the engine.
+
+**Older saves.** A user preset saved with the bank of 45 still loads and plays as it was saved, every setting being in it, but its starting point is now INIT, so its four knobs no longer move what that bank's preset had them move. One saved on a bank before that loads the same way. The preset you last played keeps its number, now a sound of the new bank; a user slot stays your slot.
 
 ### Keys (1–8)
 
 | # | Preset | Knobs | Voices | What it is |
 | --- | --- | --- | --- | --- |
-| 1 | DX TINE | TINE · TREMOLO · ROOM · DIRT | 5 | The bank's reference FM electric piano: Plaits' 6-op FM, a low-pass that opens with velocity, chorus and a plate. |
-| 2 | SOFT TINE | BELL · WOBBLE · HALL · TAPE | 5 | A softer FM tine for ballads: a round 2-op note through a tape echo and a hall. |
-| 3 | REED EP | BARK · VIBE · ROOM · AMP | 6 | A reedy, barking electric piano: velocity drives a saturating low-pass, chorus and a plate around it. |
-| 4 | CLAV | PICKUP · WAH · PHASE · FUZZ | 6 | A funk clavinet: a nasal pluck through a low-pass, Peaks' envelope for a wah, a flanger and a small plate. |
-| 5 | FELT KEYS | HAMMER · SUSTAIN · ROOM · DETUNE | 5 | A muffled felt piano from Plaits' string model, a low-pass that follows the keys, a hall. |
-| 6 | DRAWBARS | DRAWBAR · ROTOR · ROOM · OVERDRV | 4 | A drawbar organ from Plaits' additive model, a vibrato-chorus rotor and a plate. |
-| 7 | TOY PIANO | METAL · RING · ECHO · BROKEN | 4 | A toy piano: Plaits' modal struck high and bright, a ping-pong echo and a plate. |
-| 8 | FM GLASS | CRYSTAL · SHIMMER · WIDTH · STRETCH | 5 | An 80s crystal FM piano: Plaits' 6-op through a low-pass that opens with K1 and velocity, chorus and a low shimmer. |
+| 1 | SUITCASE | BARK · TREMOLO · SPACE · GRIT | 5 | A suitcase electric piano: Plaits' 6-op FENDER 1 patch, a gentle low-pass, the amp's tremolo and pan on K2, chorus and plate. |
+| 2 | BARK REED | BARK · TREMOLO · SPACE · GRIT | 5 | A reed electric piano: the 6-op Mark III patch through a driven low-pass that opens with each strike, so hard playing barks. |
+| 3 | PARLOUR | HAMMER · BLOOM · SPACE · GRIT | 5 | A grand piano in a small room: Plaits' 6-op GRD PIANO1 patch, velocity on the hammers, a soft hall. |
+| 4 | STRUT CLAV | FUNK · WAH · SPACE · GRIT | 5 | A funk clavinet: the 6-op CLAVINET patch through a band-pass that each note sweeps open, a light chorus and a slap delay. |
+| 5 | VIRGINAL | QUILL · BUFF · SPACE · GRIT | 5 | A harpsichord: the 6-op HARPSICH 1 patch, an open low-pass, a little chorus for the second register and a church hall. |
+| 6 | JAZZ CELLAR | DRAWBAR · ROTOR · SPACE · GRIT | 5 | A tonewheel organ in a small club: the 6-op *Hammond 1 patch, the chorus as a rotary speaker that K2 speeds up, a little drive. |
+| 7 | CATHEDRAL | STOPS · AIR · SPACE · GRIT | 5 | A pipe organ in a stone church: the 6-op PIPES 1 patch, a slow speaking attack and a long hall. |
+| 8 | CHORDBOX | VOICING · WAH · SPACE · GRIT | 3 | One key, a whole chord: Plaits' CHORDS model (a minor seventh chord) struck through its low-pass gate, a ping-pong delay and a hall. |
 
 ### Plucks (9–16)
 
 | # | Preset | Knobs | Voices | What it is |
 | --- | --- | --- | --- | --- |
-| 9 | KS PLUCK | MATERIAL · DECAY · ECHO · BEND | 5 | The plain Karplus-Strong pluck from Plaits' string model, a ping-pong echo and a plate. |
-| 10 | NYLON | FINGER · STRUM · BODY · FRET | 5 | A nylon guitar for the chord layer: Plaits' string model, a light chorus and a small hall. |
-| 11 | KOTO | PLECTRUM · BEND · SPACE · SNAP | 6 | A koto: Braids' plucked string into Rings, a mono echo and a hall. Pairs with the chord layer's PENT MIN. |
-| 12 | SYMPATHY | STRINGS · RING · HALL · BUZZ | 4 | A harp-sitar: Braids' pluck into Rings' sympathetic strings, which ring on round each note. Check Rings' tuning. |
-| 13 | WEST PLUCK | COLOUR · DECAY · ECHO · FM | 5 | A west-coast pluck: Plaits' 2-op FM through its own low-pass gate, a ping echo and a plate. |
-| 14 | SYNTH PLUCK | SNAP · LENGTH · SPACE · GRIT | 6 | The everyday dance pluck for the arpeggiator: a saw through a snapping low-pass, an echo and a hall. |
-| 15 | PIZZICATO | BOW · SECTION · HALL · PLUCK | 5 | Pizzicato strings for the chord layer: short string plucks, a section chorus and a hall. |
-| 16 | CHIP ARP | PULSE · ARP · ECHO · BITS | 6 | Game-music sparkle: Plaits' chiptune model and a fast ping echo. |
+| 9 | GUT STRING | FINGER · BODY · SPACE · GRIT | 4 | A nylon-string guitar from Plaits' STRING model (a plucked, damped string), velocity on the brightness of the attack, a small hall. |
+| 10 | JANGLE | PICK · SHIMMER · SPACE · GRIT | 4 | A twelve-string guitar: a short Braids pulse strums Rings' strings with a wide spread (the paired strings), a chorus and a plate. |
+| 11 | LYRE | TOUCH · RING · SPACE · GRIT | 4 | A concert harp: Plaits' STRING model with a long decay and little damping, a quarter-note delay and a big hall. |
+| 12 | BAZAAR | JAWARI · VIBRATO · SPACE · GRIT | 5 | A sitar: the 6-op SITAR patch with its buzzing bridge, a slow flanger for the sympathetic strings and a hall. |
+| 13 | TIN PLUCK | METAL · TREMOLO · SPACE · GRIT | 6 | A metallic FM pluck: Plaits' 2-operator FM at a clangorous ratio struck through the low-pass gate, a ping-pong delay for arpeggios. |
+| 14 | PIXEL HARP | ARP · TREMOLO · SPACE · GRIT | 3 | A video-game harp: Plaits' CHIPTUNE model plays a fast arpeggio of the chord on each key, through the low-pass gate and a ping-pong delay. |
+| 15 | HAMMER DULC | MALLET · COURSE · SPACE · GRIT | 4 | A hammered dulcimer: a short Braids click strikes Rings' strings near the bridge, paired courses spread wide, a hall. |
+| 16 | WORD PLUCK | WORD · TREMOLO · SPACE · GRIT | 4 | A plucked voice: Plaits' SPEECH model says a syllable on every key through its low-pass gate, a small random step through the words. |
 
 ### Bells and mallets (17–23)
 
 | # | Preset | Knobs | Voices | What it is |
 | --- | --- | --- | --- | --- |
-| 17 | MARIMBA | MALLET · BAR · ROOM · ROLL | 5 | A wooden marimba from Plaits' modal model, a low-pass and a small room. |
-| 18 | VIBES | MALLET · MOTOR · PEDAL · WARBLE | 5 | Jazz vibes: a 2-op FM bar, the motor's tremolo on K2, chorus and a hall. |
-| 19 | KALIMBA | TINE · RING · SPACE · BUZZ | 4 | A physical-model thumb piano: Plaits' modal tine, a dotted echo and a hall. |
-| 20 | MBIRA | TINE · BUZZ · SPACE · DRIFT | 5 | A buzzier, longer thumb piano: the bottle-cap buzz of a real mbira from the filter's fold. |
-| 21 | DX BELL | STRIKE · RING · HALL · CHIME | 5 | The classic FM bell from Plaits' 6-op, chorus and a hall. |
-| 22 | GAMELAN | METAL · RING · TEMPLE · BEAT | 4 | Gamelan bells: Plaits' modal model, inharmonic, a quarter echo and a temple hall. (No Marbles in FM1 Rack: no pattern of its own.) |
-| 23 | MUSIC BOX | COMB · WIND · ROOM · RUST | 4 | A music box: Plaits' modal comb, high and bright, the spring winding down on K2. |
+| 17 | MOTOR VIBES | MALLET · MOTOR · SPACE · GRIT | 5 | A vibraphone with its motor on: the 6-op VIBE 1 patch, a tremolo on the bars that K2 speeds up, a hall. |
+| 18 | ROSEWOOD | MALLET · ROLL · SPACE · GRIT | 5 | A xylophone: the 6-op XYLOPHONE patch, short and woody, a plate behind it. |
+| 19 | TOWER BELL | BRONZE · SWING · SPACE · GRIT | 4 | A church tower bell: Plaits' MODAL resonator tuned inharmonic, a long decay and a big hall. |
+| 20 | TUBE CHIMES | STRIKE · SWAY · SPACE · GRIT | 5 | Orchestral tubular bells: the 6-op TUB BELLS patch, a long ring and a concert hall. |
+| 21 | TWINKLE | STRIKE · TREMOLO · SPACE · GRIT | 5 | A glockenspiel: the 6-op GLOKENSPL patch, a dark low-pass to keep it gentle, a ping-pong delay and a hall. |
+| 22 | PANYARD | STICK · TREMOLO · SPACE · GRIT | 4 | A steel pan: Plaits' MODAL resonator tuned to a pan's overtones, short and bright, a plate. |
+| 23 | ICE CELESTE | SPARKLE · TREMOLO · SPACE · GRIT | 4 | A celesta from additive harmonics: Plaits' ADDITIVE model through the low-pass gate, a delay and a hall. |
 
-### Basses (24–30)
-
-| # | Preset | Knobs | Voices | What it is |
-| --- | --- | --- | --- | --- |
-| 24 | DX BASS | PUNCH · SLAP · GLIDE · GROWL | 1 | The 80s FM bass from Plaits' 6-op, a low-pass and a touch of plate. |
-| 25 | RUBBER BASS | TONE · BOUNCE · GLIDE · FOLD | 1 | A low-pass-gate bass: soft, round and bouncing, from Plaits' waveshaper through its own gate. |
-| 26 | FINGER BASS | PLUCK · SUSTAIN · SLIDE · FRET | 1 | A played electric bass from Plaits' string model, for the bass MIDI channel. |
-| 27 | VCF BASS | CUTOFF · SQUELCH · GLIDE · SUB | 1 | Plaits' own analogue bass: its low-pass with Peaks' envelope for the squelch. |
-| 28 | 808 BOOM | PUNCH · SLIDE · TAIL · DIST | 1 | Plaits' kick played as a tuned 808 bass. Check the tuning C1 to C3. |
-| 29 | YOI BASS | VOWEL · TALK · GLIDE · GROWL | 1 | A talking bass from Plaits' speech model; nothing else in either bank has SPEECH as a bass. |
-| 30 | CHIP BASS | PULSE · OCTAVES · GLIDE · CRUNCH | 1 | A square bass for chip and synth-pop, from Plaits' chiptune model. |
-
-### Pads (31–35)
+### Basses (24–31)
 
 | # | Preset | Knobs | Voices | What it is |
 | --- | --- | --- | --- | --- |
-| 31 | STRING MACH | ENSEMBLE · SWIRL · HALL · AGE | 5 | The Solina string machine Phase 2 cannot make: Plaits' string machine, an ensemble chorus and a hall. |
-| 32 | SWARM | DENSITY · SPREAD · HALL · BITE | 4 | A supersaw-like swarm from Plaits, a slow Tides loop, chorus and a hall. |
-| 33 | CHORD PAD | CHORD · VOICING · WAVE · SPACE | 3 | One key, one chord: Plaits' chord model, chorus and a hall. Keep the chord layer off with it. |
-| 34 | VOX CHOIR | VOWEL · BREATH · HALL · CHOIR | 4 | A choir from Plaits' formant model, breathing on an LFO, chorus and a hall. |
-| 35 | PD PAD | PHASE · TIDE · HALL · EDGE | 4 | A warm, slowly reshaping phase-distortion pad (a CZ), a slow Tides loop, chorus and a hall. |
+| 24 | SOLID STATE | PUNCH · WAH · SPACE · GRIT | 1 | A punchy FM bass: the 6-op SOLID BASS patch, mono with a short glide, a low-pass to keep it round. |
+| 25 | ROUNDWOUND | PICK · WAH · SPACE · GRIT | 1 | An electric bass guitar: the 6-op ELEC BASS patch, velocity opening the tone, mono with a short glide. |
+| 26 | LADDER | FILTER · VIBRATO · SPACE · GRIT | 1 | A classic ladder-filter bass: Plaits' virtual-analogue VCF model, its filter swept by the mod envelope on each note, mono with glide. |
+| 27 | SQUELCH | ACID · WAH · SPACE · GRIT | 1 | An acid line: a Braids saw through a resonant four-pole low-pass that each note sweeps, velocity as accent, slides between notes. |
+| 28 | SYNC GROWL | SYNC · WAH · SPACE · GRIT | 1 | A hard-sync bass: Braids' synced saw, its sync ratio thrown up by the internal envelope on each note, a low-pass to tame it. |
+| 29 | WOBBLER | FILTER · WOBBLE · SPACE · GRIT | 1 | A wobble bass: three detuned saws through a resonant low-pass that an LFO synced to the tempo sweeps; K2 deepens it and steps up the rate. |
+| 30 | PHASE BASS | PHASE · WAH · SPACE · GRIT | 1 | A phase-distortion bass in the style of the CZ synths: Plaits' PHASE D model, its distortion swept by the mod envelope, a low-pass. |
+| 31 | DEEP SQUARE | PULSE · WAH · SPACE · GRIT | 1 | A square bass with a sub-octave: Braids' SUB- shape plus the OSC's sine an octave down, a low-pass with a short envelope. |
 
-### Leads (36–39)
-
-| # | Preset | Knobs | Voices | What it is |
-| --- | --- | --- | --- | --- |
-| 36 | TALK LEAD | VOWEL · TALK · SPACE · BITE | 1 | A talk-box lead from Plaits' formant model, a ping echo and a hall. |
-| 37 | FM LEAD | INDEX · VIBRATO · SPACE · SCREAM | 1 | The bright FM solo: Plaits' 2-op, a delayed vibrato, an echo and a plate. |
-| 38 | DUO LEAD | DETUNE · VIBRATO · SPACE · SYNC | 1 | A warm two-oscillator lead from Plaits' paired VA, an echo and a hall. |
-| 39 | CHIP LEAD | PULSE · VIBRATO · ECHO · ARP | 1 | A square lead from Plaits' chiptune model, a delayed vibrato and an echo. |
-
-### Textures (40–45)
+### Pads (32–40)
 
 | # | Preset | Knobs | Voices | What it is |
 | --- | --- | --- | --- | --- |
-| 40 | DROPLETS | DENSITY · SCATTER · SPACE · TONE | 3 | Pitched droplets from Plaits' particle model (kept tonal: the band-pass end of MORPH), an echo and a hall. |
-| 41 | TERRAIN | LAND · PATH · HALL · ROUGH | 4 | Wave-terrain drift: Plaits' terrain model wandered by Tides and Peaks, chorus and a hall. |
-| 42 | SITAR DRONE | JAWARI · TIDE · RING · BUZZ | 4 | A sitar-like drone under a melody: Plaits' gated FM exciting Rings' strings, a slow Tides loop on the bridge. Check Rings' tuning. |
-| 43 | GRID GATE | PATTERN · FILL · SPACE · METAL | 6 | A held chord chopped by Grids' pattern (its level and brightness). FM1 Rack's stand-in for MALLET GRID: Grids can't play notes on its own here. |
-| 44 | RANDOM BELLS | BELL · CHANCE · SPACE · RATE | 4 | Generative bells: an S&H LFO steps the modal bell's harmonics and brightness. (No Marbles in FM1 Rack: the stand-in for MARBLE BELLS.) |
-| 45 | GHOST VOICE | WORD · WHISPER · HAUNT · WARP | 4 | Half-heard voices in a long tail: Plaits' speech through a band-pass, a tape echo and a shimmer. |
+| 32 | CHAMBER | BOW · DRIFT · SPACE · GRIT | 5 | A chamber string section: the 6-op STRINGS C patch, a slow bow, a chorus for the section and a hall. |
+| 33 | FANFARE | BLARE · VIBRATO · SPACE · GRIT | 5 | A brass section: the 6-op BRASS 1 patch, velocity for the bite, a vibrato K2 brings in, a hall. |
+| 34 | MONK CHANT | VOWEL · DRIFT · SPACE · GRIT | 4 | A male choir chanting: Plaits' FORMANT model (formant-filtered grains) on a low vowel, a chorus for the voices and a stone hall. |
+| 35 | VELVET | WARMTH · DRIFT · SPACE · GRIT | 4 | A soft analogue pad: Plaits' pair of detuned oscillators through a dark low-pass, a slow Tides loop breathing the filter and the detune. |
+| 36 | FROSTBITE | ICE · DRIFT · SPACE · GRIT | 5 | An icy digital pad: the 6-op ICE PAD 2 patch, a chorus and a shimmer reverb. |
+| 37 | WIDESCREEN | SWELL · DRIFT · SPACE · GRIT | 5 | A film-score pad: the 6-op SOUNDTRACK patch, a slow Tides swell on the filter, a wide chorus and a big hall. |
+| 38 | SLOW MORPH | TABLE · DRIFT · SPACE · GRIT | 4 | An evolving wavetable pad: Plaits' WAVETBL model scanned slowly in two directions by a Tides loop, a chorus and a hall. |
+| 39 | WHISPER | BREATH · DRIFT · SPACE · GRIT | 4 | A breath pad: Plaits' NOISE model (noise through two resonant, pitched filters) tuned to the keys, a slow Tides loop, chorus and hall. |
+| 40 | HARMONIA | PARTIALS · DRIFT · SPACE · GRIT | 4 | An additive pad: Plaits' ADDITIVE model, its peak of harmonics walked slowly up and down the series by a Tides loop, so it sings. |
+
+### Leads (41–45)
+
+| # | Preset | Knobs | Voices | What it is |
+| --- | --- | --- | --- | --- |
+| 41 | SOLO SAW | BITE · VIBRATO · SPACE · GRIT | 1 | A classic mono synth lead: Braids' CS-80-style saw through a four-pole low-pass with its own envelope, glide and a delayed vibrato. |
+| 42 | BAMBOO | BREATH · VIBRATO · SPACE · GRIT | 1 | A bamboo flute: Braids' FLUT physical model (an air jet and a tube), a vibrato K2 fades in, a delay and a hall. |
+| 43 | SCREAMER | FOLD · VIBRATO · SPACE · GRIT | 1 | A wavefolder lead: Plaits' WAVESHP model folding a soft tone into a screaming one as K1 rises, a low-pass, a delay. |
+| 44 | AETHER | VOICE · WAVER · SPACE · GRIT | 1 | A theremin: three Braids sines in unison (K1 detunes the third), a long glide and a vibrato, a delay and a hall. |
+| 45 | FEEDBACKER | FEEDBACK · VIBRATO · SPACE · GRIT | 1 | An FM lead: Plaits' 2-operator FM with the modulator fed back on itself, so K1 runs from a clean tone to a growl. |
+
+### Textures (46–50)
+
+| # | Preset | Knobs | Voices | What it is |
+| --- | --- | --- | --- | --- |
+| 46 | STARDUST | DENSITY · DRIFT · SPACE · GRIT | 3 | Dust falling on strings: Plaits' PARTICLE model (random pings) excites Rings' strings and reverb, tuned to the held notes. |
+| 47 | NUMBERS | WORDS · TREMOLO · SPACE · GRIT | 4 | A talking machine: Plaits' SPEECH model reciting its word list in tune with the keys, a Peaks LFO stepping it along, a delay. |
+| 48 | TUNED TOMS | SKIN · TREMOLO · SPACE · GRIT | 4 | Melodic toms: Plaits' analogue BASS DR model played across the keyboard as a tuned drum, a delay and a plate. |
+| 49 | GALE | HOWL · DRIFT · SPACE · GRIT | 4 | Wind: Plaits' NOISE model through a resonant band-pass that a slow Tides loop gusts up and down, a wide chorus and a hall. |
+| 50 | TELEMETRY | SIGNAL · SCATTER · SPACE · GRIT | 4 | Computer chatter: Plaits' 2-operator FM through the low-pass gate, a sample-and-hold LFO stepping the ratio in tempo, a fast delay. |
 
 ## 15. Troubleshooting
 

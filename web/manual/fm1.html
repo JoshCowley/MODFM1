@@ -954,9 +954,30 @@ python3 ~/fm1-base/tools/fm1_install.py fm1rack.fwsc</code></pre>
 <li><strong>What costs most</strong>: Plaits voices cost more than Braids voices, and the reverb and Rings are the heaviest modules. The reverb and the delay also use the most memory, so presets with both may get fewer voices. Switching an effect off (section 10) frees its time.</li>
 </ul>
 <h2 id="14-factory-presets">14. Factory presets</h2>
-<p>There are 45 (update 65), plus INIT, in seven groups: keys 1–8, plucks 9–16, bells and mallets 17–23, basses 24–30, pads 31–35, leads 36–39 and textures 40–45. PRESET steps through them in that order and on to your own; ALGORITHM jumps between categories (keys, plucks and bells are KEYS; textures are FX).</p>
-<p>Every preset sets up its own four knobs (the knob layer, update 65): each knob moves up to eight things at once, each over its own part of the knob's travel and with its own curve, and HOME shows the four knobs' names. The lower half of a knob's travel is the gentle part; the top is where each preset goes further. The presets are matched in loudness; the struck ones (MARIMBA, MUSIC BOX, RANDOM BELLS, GHOST VOICE) sound a little quieter because their peaks reach the limiter first.</p>
-<p>A preset saved before update 65 still loads. The older bank's 77 presets are gone; where a new preset was built from an old one, settings that pointed at the old one now point at the new one.</p>
+<p>There are 50, plus INIT (number 0), in seven groups: keys 1–8, plucks
+9–16, bells and mallets 17–23, basses 24–31, pads 32–40, leads 41–45 and
+textures 46–50. PRESET steps through them in that order and on to your
+own slots; ALGORITHM jumps between categories (keys, plucks and bells
+are KEYS; textures are FX).</p>
+<p>The bank of 50 (December 2026) replaces the 45 before it, and every
+sound and name in it is new. It is built around Plaits, Braids and
+Rings, and it follows the 2.49 tuning of the bank before it: darker at
+rest, with gentle movement of its own, and each knob opening from clean
+at the bottom towards its strongest at the top.</p>
+<p>Every preset sets up its own four knobs (the knob layer): each knob
+moves several things at once, each over its own part of the knob's
+travel and with its own curve, and HOME shows the four knobs' names (the
+table gives them as K1 · K2 · K3 · K4). The presets are matched in
+loudness; ICE CELESTE and STARDUST sound a little quieter because their
+peaks reach the limiter first.</p>
+<p>Nothing in this bank has been heard on an FM-1 yet: every figure
+behind it is a desktop render of the engine.</p>
+<p><strong>Older saves.</strong> A user preset saved with the bank of 45
+still loads and plays as it was saved, every setting being in it, but
+its starting point is now INIT, so its four knobs no longer move what
+that bank's preset had them move. One saved on a bank before that loads
+the same way. The preset you last played keeps its number, now a sound
+of the new bank; a user slot stays your slot.</p>
 <h3 id="keys-18">Keys (1–8)</h3>
 <table>
 <thead>
@@ -971,59 +992,67 @@ python3 ~/fm1-base/tools/fm1_install.py fm1rack.fwsc</code></pre>
 <tbody>
 <tr class="odd">
 <td>1</td>
-<td>DX TINE</td>
-<td>TINE · TREMOLO · ROOM · DIRT</td>
+<td>SUITCASE</td>
+<td>BARK · TREMOLO · SPACE · GRIT</td>
 <td>5</td>
-<td>The bank's reference FM electric piano: Plaits' 6-op FM, a low-pass that opens with velocity, chorus and a plate.</td>
+<td>A suitcase electric piano: Plaits' 6-op FENDER 1 patch, a gentle
+low-pass, the amp's tremolo and pan on K2, chorus and plate.</td>
 </tr>
 <tr class="even">
 <td>2</td>
-<td>SOFT TINE</td>
-<td>BELL · WOBBLE · HALL · TAPE</td>
+<td>BARK REED</td>
+<td>BARK · TREMOLO · SPACE · GRIT</td>
 <td>5</td>
-<td>A softer FM tine for ballads: a round 2-op note through a tape echo and a hall.</td>
+<td>A reed electric piano: the 6-op Mark III patch through a driven
+low-pass that opens with each strike, so hard playing barks.</td>
 </tr>
 <tr class="odd">
 <td>3</td>
-<td>REED EP</td>
-<td>BARK · VIBE · ROOM · AMP</td>
-<td>6</td>
-<td>A reedy, barking electric piano: velocity drives a saturating low-pass, chorus and a plate around it.</td>
+<td>PARLOUR</td>
+<td>HAMMER · BLOOM · SPACE · GRIT</td>
+<td>5</td>
+<td>A grand piano in a small room: Plaits' 6-op GRD PIANO1 patch,
+velocity on the hammers, a soft hall.</td>
 </tr>
 <tr class="even">
 <td>4</td>
-<td>CLAV</td>
-<td>PICKUP · WAH · PHASE · FUZZ</td>
-<td>6</td>
-<td>A funk clavinet: a nasal pluck through a low-pass, Peaks' envelope for a wah, a flanger and a small plate.</td>
+<td>STRUT CLAV</td>
+<td>FUNK · WAH · SPACE · GRIT</td>
+<td>5</td>
+<td>A funk clavinet: the 6-op CLAVINET patch through a band-pass that
+each note sweeps open, a light chorus and a slap delay.</td>
 </tr>
 <tr class="odd">
 <td>5</td>
-<td>FELT KEYS</td>
-<td>HAMMER · SUSTAIN · ROOM · DETUNE</td>
+<td>VIRGINAL</td>
+<td>QUILL · BUFF · SPACE · GRIT</td>
 <td>5</td>
-<td>A muffled felt piano from Plaits' string model, a low-pass that follows the keys, a hall.</td>
+<td>A harpsichord: the 6-op HARPSICH 1 patch, an open low-pass, a little
+chorus for the second register and a church hall.</td>
 </tr>
 <tr class="even">
 <td>6</td>
-<td>DRAWBARS</td>
-<td>DRAWBAR · ROTOR · ROOM · OVERDRV</td>
-<td>4</td>
-<td>A drawbar organ from Plaits' additive model, a vibrato-chorus rotor and a plate.</td>
+<td>JAZZ CELLAR</td>
+<td>DRAWBAR · ROTOR · SPACE · GRIT</td>
+<td>5</td>
+<td>A tonewheel organ in a small club: the 6-op *Hammond 1 patch, the
+chorus as a rotary speaker that K2 speeds up, a little drive.</td>
 </tr>
 <tr class="odd">
 <td>7</td>
-<td>TOY PIANO</td>
-<td>METAL · RING · ECHO · BROKEN</td>
-<td>4</td>
-<td>A toy piano: Plaits' modal struck high and bright, a ping-pong echo and a plate.</td>
+<td>CATHEDRAL</td>
+<td>STOPS · AIR · SPACE · GRIT</td>
+<td>5</td>
+<td>A pipe organ in a stone church: the 6-op PIPES 1 patch, a slow
+speaking attack and a long hall.</td>
 </tr>
 <tr class="even">
 <td>8</td>
-<td>FM GLASS</td>
-<td>CRYSTAL · SHIMMER · WIDTH · STRETCH</td>
-<td>5</td>
-<td>An 80s crystal FM piano: Plaits' 6-op through a low-pass that opens with K1 and velocity, chorus and a low shimmer.</td>
+<td>CHORDBOX</td>
+<td>VOICING · WAH · SPACE · GRIT</td>
+<td>3</td>
+<td>One key, a whole chord: Plaits' CHORDS model (a minor seventh chord)
+struck through its low-pass gate, a ping-pong delay and a hall.</td>
 </tr>
 </tbody>
 </table>
@@ -1041,59 +1070,68 @@ python3 ~/fm1-base/tools/fm1_install.py fm1rack.fwsc</code></pre>
 <tbody>
 <tr class="odd">
 <td>9</td>
-<td>KS PLUCK</td>
-<td>MATERIAL · DECAY · ECHO · BEND</td>
-<td>5</td>
-<td>The plain Karplus-Strong pluck from Plaits' string model, a ping-pong echo and a plate.</td>
+<td>GUT STRING</td>
+<td>FINGER · BODY · SPACE · GRIT</td>
+<td>4</td>
+<td>A nylon-string guitar from Plaits' STRING model (a plucked, damped
+string), velocity on the brightness of the attack, a small hall.</td>
 </tr>
 <tr class="even">
 <td>10</td>
-<td>NYLON</td>
-<td>FINGER · STRUM · BODY · FRET</td>
-<td>5</td>
-<td>A nylon guitar for the chord layer: Plaits' string model, a light chorus and a small hall.</td>
+<td>JANGLE</td>
+<td>PICK · SHIMMER · SPACE · GRIT</td>
+<td>4</td>
+<td>A twelve-string guitar: a short Braids pulse strums Rings' strings
+with a wide spread (the paired strings), a chorus and a plate.</td>
 </tr>
 <tr class="odd">
 <td>11</td>
-<td>KOTO</td>
-<td>PLECTRUM · BEND · SPACE · SNAP</td>
-<td>6</td>
-<td>A koto: Braids' plucked string into Rings, a mono echo and a hall. Pairs with the chord layer's PENT MIN.</td>
+<td>LYRE</td>
+<td>TOUCH · RING · SPACE · GRIT</td>
+<td>4</td>
+<td>A concert harp: Plaits' STRING model with a long decay and little
+damping, a quarter-note delay and a big hall.</td>
 </tr>
 <tr class="even">
 <td>12</td>
-<td>SYMPATHY</td>
-<td>STRINGS · RING · HALL · BUZZ</td>
-<td>4</td>
-<td>A harp-sitar: Braids' pluck into Rings' sympathetic strings, which ring on round each note. Check Rings' tuning.</td>
+<td>BAZAAR</td>
+<td>JAWARI · VIBRATO · SPACE · GRIT</td>
+<td>5</td>
+<td>A sitar: the 6-op SITAR patch with its buzzing bridge, a slow
+flanger for the sympathetic strings and a hall.</td>
 </tr>
 <tr class="odd">
 <td>13</td>
-<td>WEST PLUCK</td>
-<td>COLOUR · DECAY · ECHO · FM</td>
-<td>5</td>
-<td>A west-coast pluck: Plaits' 2-op FM through its own low-pass gate, a ping echo and a plate.</td>
+<td>TIN PLUCK</td>
+<td>METAL · TREMOLO · SPACE · GRIT</td>
+<td>6</td>
+<td>A metallic FM pluck: Plaits' 2-operator FM at a clangorous ratio
+struck through the low-pass gate, a ping-pong delay for arpeggios.</td>
 </tr>
 <tr class="even">
 <td>14</td>
-<td>SYNTH PLUCK</td>
-<td>SNAP · LENGTH · SPACE · GRIT</td>
-<td>6</td>
-<td>The everyday dance pluck for the arpeggiator: a saw through a snapping low-pass, an echo and a hall.</td>
+<td>PIXEL HARP</td>
+<td>ARP · TREMOLO · SPACE · GRIT</td>
+<td>3</td>
+<td>A video-game harp: Plaits' CHIPTUNE model plays a fast arpeggio of
+the chord on each key, through the low-pass gate and a ping-pong
+delay.</td>
 </tr>
 <tr class="odd">
 <td>15</td>
-<td>PIZZICATO</td>
-<td>BOW · SECTION · HALL · PLUCK</td>
-<td>5</td>
-<td>Pizzicato strings for the chord layer: short string plucks, a section chorus and a hall.</td>
+<td>HAMMER DULC</td>
+<td>MALLET · COURSE · SPACE · GRIT</td>
+<td>4</td>
+<td>A hammered dulcimer: a short Braids click strikes Rings' strings
+near the bridge, paired courses spread wide, a hall.</td>
 </tr>
 <tr class="even">
 <td>16</td>
-<td>CHIP ARP</td>
-<td>PULSE · ARP · ECHO · BITS</td>
-<td>6</td>
-<td>Game-music sparkle: Plaits' chiptune model and a fast ping echo.</td>
+<td>WORD PLUCK</td>
+<td>WORD · TREMOLO · SPACE · GRIT</td>
+<td>4</td>
+<td>A plucked voice: Plaits' SPEECH model says a syllable on every key
+through its low-pass gate, a small random step through the words.</td>
 </tr>
 </tbody>
 </table>
@@ -1111,56 +1149,63 @@ python3 ~/fm1-base/tools/fm1_install.py fm1rack.fwsc</code></pre>
 <tbody>
 <tr class="odd">
 <td>17</td>
-<td>MARIMBA</td>
-<td>MALLET · BAR · ROOM · ROLL</td>
+<td>MOTOR VIBES</td>
+<td>MALLET · MOTOR · SPACE · GRIT</td>
 <td>5</td>
-<td>A wooden marimba from Plaits' modal model, a low-pass and a small room.</td>
+<td>A vibraphone with its motor on: the 6-op VIBE 1 patch, a tremolo on
+the bars that K2 speeds up, a hall.</td>
 </tr>
 <tr class="even">
 <td>18</td>
-<td>VIBES</td>
-<td>MALLET · MOTOR · PEDAL · WARBLE</td>
+<td>ROSEWOOD</td>
+<td>MALLET · ROLL · SPACE · GRIT</td>
 <td>5</td>
-<td>Jazz vibes: a 2-op FM bar, the motor's tremolo on K2, chorus and a hall.</td>
+<td>A xylophone: the 6-op XYLOPHONE patch, short and woody, a plate
+behind it.</td>
 </tr>
 <tr class="odd">
 <td>19</td>
-<td>KALIMBA</td>
-<td>TINE · RING · SPACE · BUZZ</td>
+<td>TOWER BELL</td>
+<td>BRONZE · SWING · SPACE · GRIT</td>
 <td>4</td>
-<td>A physical-model thumb piano: Plaits' modal tine, a dotted echo and a hall.</td>
+<td>A church tower bell: Plaits' MODAL resonator tuned inharmonic, a
+long decay and a big hall.</td>
 </tr>
 <tr class="even">
 <td>20</td>
-<td>MBIRA</td>
-<td>TINE · BUZZ · SPACE · DRIFT</td>
+<td>TUBE CHIMES</td>
+<td>STRIKE · SWAY · SPACE · GRIT</td>
 <td>5</td>
-<td>A buzzier, longer thumb piano: the bottle-cap buzz of a real mbira from the filter's fold.</td>
+<td>Orchestral tubular bells: the 6-op TUB BELLS patch, a long ring and
+a concert hall.</td>
 </tr>
 <tr class="odd">
 <td>21</td>
-<td>DX BELL</td>
-<td>STRIKE · RING · HALL · CHIME</td>
+<td>TWINKLE</td>
+<td>STRIKE · TREMOLO · SPACE · GRIT</td>
 <td>5</td>
-<td>The classic FM bell from Plaits' 6-op, chorus and a hall.</td>
+<td>A glockenspiel: the 6-op GLOKENSPL patch, a dark low-pass to keep it
+gentle, a ping-pong delay and a hall.</td>
 </tr>
 <tr class="even">
 <td>22</td>
-<td>GAMELAN</td>
-<td>METAL · RING · TEMPLE · BEAT</td>
+<td>PANYARD</td>
+<td>STICK · TREMOLO · SPACE · GRIT</td>
 <td>4</td>
-<td>Gamelan bells: Plaits' modal model, inharmonic, a quarter echo and a temple hall. (No Marbles in FM1 Rack: no pattern of its own.)</td>
+<td>A steel pan: Plaits' MODAL resonator tuned to a pan's overtones,
+short and bright, a plate.</td>
 </tr>
 <tr class="odd">
 <td>23</td>
-<td>MUSIC BOX</td>
-<td>COMB · WIND · ROOM · RUST</td>
+<td>ICE CELESTE</td>
+<td>SPARKLE · TREMOLO · SPACE · GRIT</td>
 <td>4</td>
-<td>A music box: Plaits' modal comb, high and bright, the spring winding down on K2.</td>
+<td>A celesta from additive harmonics: Plaits' ADDITIVE model through
+the low-pass gate, a delay and a hall.</td>
 </tr>
 </tbody>
 </table>
-<h3 id="basses-2430">Basses (24–30)</h3>
+<h3 id="basses-2431">Basses (24–31)</h3>
 <table>
 <thead>
 <tr class="header">
@@ -1174,105 +1219,72 @@ python3 ~/fm1-base/tools/fm1_install.py fm1rack.fwsc</code></pre>
 <tbody>
 <tr class="odd">
 <td>24</td>
-<td>DX BASS</td>
-<td>PUNCH · SLAP · GLIDE · GROWL</td>
+<td>SOLID STATE</td>
+<td>PUNCH · WAH · SPACE · GRIT</td>
 <td>1</td>
-<td>The 80s FM bass from Plaits' 6-op, a low-pass and a touch of plate.</td>
+<td>A punchy FM bass: the 6-op SOLID BASS patch, mono with a short
+glide, a low-pass to keep it round.</td>
 </tr>
 <tr class="even">
 <td>25</td>
-<td>RUBBER BASS</td>
-<td>TONE · BOUNCE · GLIDE · FOLD</td>
+<td>ROUNDWOUND</td>
+<td>PICK · WAH · SPACE · GRIT</td>
 <td>1</td>
-<td>A low-pass-gate bass: soft, round and bouncing, from Plaits' waveshaper through its own gate.</td>
+<td>An electric bass guitar: the 6-op ELEC BASS patch, velocity opening
+the tone, mono with a short glide.</td>
 </tr>
 <tr class="odd">
 <td>26</td>
-<td>FINGER BASS</td>
-<td>PLUCK · SUSTAIN · SLIDE · FRET</td>
+<td>LADDER</td>
+<td>FILTER · VIBRATO · SPACE · GRIT</td>
 <td>1</td>
-<td>A played electric bass from Plaits' string model, for the bass MIDI channel.</td>
+<td>A classic ladder-filter bass: Plaits' virtual-analogue VCF model,
+its filter swept by the mod envelope on each note, mono with glide.</td>
 </tr>
 <tr class="even">
 <td>27</td>
-<td>VCF BASS</td>
-<td>CUTOFF · SQUELCH · GLIDE · SUB</td>
+<td>SQUELCH</td>
+<td>ACID · WAH · SPACE · GRIT</td>
 <td>1</td>
-<td>Plaits' own analogue bass: its low-pass with Peaks' envelope for the squelch.</td>
+<td>An acid line: a Braids saw through a resonant four-pole low-pass
+that each note sweeps, velocity as accent, slides between notes.</td>
 </tr>
 <tr class="odd">
 <td>28</td>
-<td>808 BOOM</td>
-<td>PUNCH · SLIDE · TAIL · DIST</td>
+<td>SYNC GROWL</td>
+<td>SYNC · WAH · SPACE · GRIT</td>
 <td>1</td>
-<td>Plaits' kick played as a tuned 808 bass. Check the tuning C1 to C3.</td>
+<td>A hard-sync bass: Braids' synced saw, its sync ratio thrown up by
+the internal envelope on each note, a low-pass to tame it.</td>
 </tr>
 <tr class="even">
 <td>29</td>
-<td>YOI BASS</td>
-<td>VOWEL · TALK · GLIDE · GROWL</td>
+<td>WOBBLER</td>
+<td>FILTER · WOBBLE · SPACE · GRIT</td>
 <td>1</td>
-<td>A talking bass from Plaits' speech model; nothing else in either bank has SPEECH as a bass.</td>
+<td>A wobble bass: three detuned saws through a resonant low-pass that
+an LFO synced to the tempo sweeps; K2 deepens it and steps up the
+rate.</td>
 </tr>
 <tr class="odd">
 <td>30</td>
-<td>CHIP BASS</td>
-<td>PULSE · OCTAVES · GLIDE · CRUNCH</td>
+<td>PHASE BASS</td>
+<td>PHASE · WAH · SPACE · GRIT</td>
 <td>1</td>
-<td>A square bass for chip and synth-pop, from Plaits' chiptune model.</td>
+<td>A phase-distortion bass in the style of the CZ synths: Plaits' PHASE
+D model, its distortion swept by the mod envelope, a low-pass.</td>
 </tr>
-</tbody>
-</table>
-<h3 id="pads-3135">Pads (31–35)</h3>
-<table>
-<thead>
-<tr class="header">
-<th>#</th>
-<th>Preset</th>
-<th>Knobs</th>
-<th>Voices</th>
-<th>What it is</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
+<tr class="even">
 <td>31</td>
-<td>STRING MACH</td>
-<td>ENSEMBLE · SWIRL · HALL · AGE</td>
-<td>5</td>
-<td>The Solina string machine Phase 2 cannot make: Plaits' string machine, an ensemble chorus and a hall.</td>
-</tr>
-<tr class="even">
-<td>32</td>
-<td>SWARM</td>
-<td>DENSITY · SPREAD · HALL · BITE</td>
-<td>4</td>
-<td>A supersaw-like swarm from Plaits, a slow Tides loop, chorus and a hall.</td>
-</tr>
-<tr class="odd">
-<td>33</td>
-<td>CHORD PAD</td>
-<td>CHORD · VOICING · WAVE · SPACE</td>
-<td>3</td>
-<td>One key, one chord: Plaits' chord model, chorus and a hall. Keep the chord layer off with it.</td>
-</tr>
-<tr class="even">
-<td>34</td>
-<td>VOX CHOIR</td>
-<td>VOWEL · BREATH · HALL · CHOIR</td>
-<td>4</td>
-<td>A choir from Plaits' formant model, breathing on an LFO, chorus and a hall.</td>
-</tr>
-<tr class="odd">
-<td>35</td>
-<td>PD PAD</td>
-<td>PHASE · TIDE · HALL · EDGE</td>
-<td>4</td>
-<td>A warm, slowly reshaping phase-distortion pad (a CZ), a slow Tides loop, chorus and a hall.</td>
+<td>DEEP SQUARE</td>
+<td>PULSE · WAH · SPACE · GRIT</td>
+<td>1</td>
+<td>A square bass with a sub-octave: Braids' SUB- shape plus the OSC's
+sine an octave down, a low-pass with a short envelope.</td>
 </tr>
 </tbody>
 </table>
-<h3 id="leads-3639">Leads (36–39)</h3>
+<h3 id="pads-3240">Pads (32–40)</h3>
 <table>
 <thead>
 <tr class="header">
@@ -1284,37 +1296,83 @@ python3 ~/fm1-base/tools/fm1_install.py fm1rack.fwsc</code></pre>
 </tr>
 </thead>
 <tbody>
+<tr class="odd">
+<td>32</td>
+<td>CHAMBER</td>
+<td>BOW · DRIFT · SPACE · GRIT</td>
+<td>5</td>
+<td>A chamber string section: the 6-op STRINGS C patch, a slow bow, a
+chorus for the section and a hall.</td>
+</tr>
+<tr class="even">
+<td>33</td>
+<td>FANFARE</td>
+<td>BLARE · VIBRATO · SPACE · GRIT</td>
+<td>5</td>
+<td>A brass section: the 6-op BRASS 1 patch, velocity for the bite, a
+vibrato K2 brings in, a hall.</td>
+</tr>
+<tr class="odd">
+<td>34</td>
+<td>MONK CHANT</td>
+<td>VOWEL · DRIFT · SPACE · GRIT</td>
+<td>4</td>
+<td>A male choir chanting: Plaits' FORMANT model (formant-filtered
+grains) on a low vowel, a chorus for the voices and a stone hall.</td>
+</tr>
+<tr class="even">
+<td>35</td>
+<td>VELVET</td>
+<td>WARMTH · DRIFT · SPACE · GRIT</td>
+<td>4</td>
+<td>A soft analogue pad: Plaits' pair of detuned oscillators through a
+dark low-pass, a slow Tides loop breathing the filter and the
+detune.</td>
+</tr>
 <tr class="odd">
 <td>36</td>
-<td>TALK LEAD</td>
-<td>VOWEL · TALK · SPACE · BITE</td>
-<td>1</td>
-<td>A talk-box lead from Plaits' formant model, a ping echo and a hall.</td>
+<td>FROSTBITE</td>
+<td>ICE · DRIFT · SPACE · GRIT</td>
+<td>5</td>
+<td>An icy digital pad: the 6-op ICE PAD 2 patch, a chorus and a shimmer
+reverb.</td>
 </tr>
 <tr class="even">
 <td>37</td>
-<td>FM LEAD</td>
-<td>INDEX · VIBRATO · SPACE · SCREAM</td>
-<td>1</td>
-<td>The bright FM solo: Plaits' 2-op, a delayed vibrato, an echo and a plate.</td>
+<td>WIDESCREEN</td>
+<td>SWELL · DRIFT · SPACE · GRIT</td>
+<td>5</td>
+<td>A film-score pad: the 6-op SOUNDTRACK patch, a slow Tides swell on
+the filter, a wide chorus and a big hall.</td>
 </tr>
 <tr class="odd">
 <td>38</td>
-<td>DUO LEAD</td>
-<td>DETUNE · VIBRATO · SPACE · SYNC</td>
-<td>1</td>
-<td>A warm two-oscillator lead from Plaits' paired VA, an echo and a hall.</td>
+<td>SLOW MORPH</td>
+<td>TABLE · DRIFT · SPACE · GRIT</td>
+<td>4</td>
+<td>An evolving wavetable pad: Plaits' WAVETBL model scanned slowly in
+two directions by a Tides loop, a chorus and a hall.</td>
 </tr>
 <tr class="even">
 <td>39</td>
-<td>CHIP LEAD</td>
-<td>PULSE · VIBRATO · ECHO · ARP</td>
-<td>1</td>
-<td>A square lead from Plaits' chiptune model, a delayed vibrato and an echo.</td>
+<td>WHISPER</td>
+<td>BREATH · DRIFT · SPACE · GRIT</td>
+<td>4</td>
+<td>A breath pad: Plaits' NOISE model (noise through two resonant,
+pitched filters) tuned to the keys, a slow Tides loop, chorus and
+hall.</td>
+</tr>
+<tr class="odd">
+<td>40</td>
+<td>HARMONIA</td>
+<td>PARTIALS · DRIFT · SPACE · GRIT</td>
+<td>4</td>
+<td>An additive pad: Plaits' ADDITIVE model, its peak of harmonics
+walked slowly up and down the series by a Tides loop, so it sings.</td>
 </tr>
 </tbody>
 </table>
-<h3 id="textures-4045">Textures (40–45)</h3>
+<h3 id="leads-4145">Leads (41–45)</h3>
 <table>
 <thead>
 <tr class="header">
@@ -1327,46 +1385,99 @@ python3 ~/fm1-base/tools/fm1_install.py fm1rack.fwsc</code></pre>
 </thead>
 <tbody>
 <tr class="odd">
-<td>40</td>
-<td>DROPLETS</td>
-<td>DENSITY · SCATTER · SPACE · TONE</td>
-<td>3</td>
-<td>Pitched droplets from Plaits' particle model (kept tonal: the band-pass end of MORPH), an echo and a hall.</td>
-</tr>
-<tr class="even">
 <td>41</td>
-<td>TERRAIN</td>
-<td>LAND · PATH · HALL · ROUGH</td>
-<td>4</td>
-<td>Wave-terrain drift: Plaits' terrain model wandered by Tides and Peaks, chorus and a hall.</td>
+<td>SOLO SAW</td>
+<td>BITE · VIBRATO · SPACE · GRIT</td>
+<td>1</td>
+<td>A classic mono synth lead: Braids' CS-80-style saw through a
+four-pole low-pass with its own envelope, glide and a delayed
+vibrato.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>42</td>
-<td>SITAR DRONE</td>
-<td>JAWARI · TIDE · RING · BUZZ</td>
-<td>4</td>
-<td>A sitar-like drone under a melody: Plaits' gated FM exciting Rings' strings, a slow Tides loop on the bridge. Check Rings' tuning.</td>
-</tr>
-<tr class="even">
-<td>43</td>
-<td>GRID GATE</td>
-<td>PATTERN · FILL · SPACE · METAL</td>
-<td>6</td>
-<td>A held chord chopped by Grids' pattern (its level and brightness). FM1 Rack's stand-in for MALLET GRID: Grids can't play notes on its own here.</td>
+<td>BAMBOO</td>
+<td>BREATH · VIBRATO · SPACE · GRIT</td>
+<td>1</td>
+<td>A bamboo flute: Braids' FLUT physical model (an air jet and a tube),
+a vibrato K2 fades in, a delay and a hall.</td>
 </tr>
 <tr class="odd">
-<td>44</td>
-<td>RANDOM BELLS</td>
-<td>BELL · CHANCE · SPACE · RATE</td>
-<td>4</td>
-<td>Generative bells: an S&amp;H LFO steps the modal bell's harmonics and brightness. (No Marbles in FM1 Rack: the stand-in for MARBLE BELLS.)</td>
+<td>43</td>
+<td>SCREAMER</td>
+<td>FOLD · VIBRATO · SPACE · GRIT</td>
+<td>1</td>
+<td>A wavefolder lead: Plaits' WAVESHP model folding a soft tone into a
+screaming one as K1 rises, a low-pass, a delay.</td>
 </tr>
 <tr class="even">
+<td>44</td>
+<td>AETHER</td>
+<td>VOICE · WAVER · SPACE · GRIT</td>
+<td>1</td>
+<td>A theremin: three Braids sines in unison (K1 detunes the third), a
+long glide and a vibrato, a delay and a hall.</td>
+</tr>
+<tr class="odd">
 <td>45</td>
-<td>GHOST VOICE</td>
-<td>WORD · WHISPER · HAUNT · WARP</td>
+<td>FEEDBACKER</td>
+<td>FEEDBACK · VIBRATO · SPACE · GRIT</td>
+<td>1</td>
+<td>An FM lead: Plaits' 2-operator FM with the modulator fed back on
+itself, so K1 runs from a clean tone to a growl.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="textures-4650">Textures (46–50)</h3>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Preset</th>
+<th>Knobs</th>
+<th>Voices</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>46</td>
+<td>STARDUST</td>
+<td>DENSITY · DRIFT · SPACE · GRIT</td>
+<td>3</td>
+<td>Dust falling on strings: Plaits' PARTICLE model (random pings)
+excites Rings' strings and reverb, tuned to the held notes.</td>
+</tr>
+<tr class="even">
+<td>47</td>
+<td>NUMBERS</td>
+<td>WORDS · TREMOLO · SPACE · GRIT</td>
 <td>4</td>
-<td>Half-heard voices in a long tail: Plaits' speech through a band-pass, a tape echo and a shimmer.</td>
+<td>A talking machine: Plaits' SPEECH model reciting its word list in
+tune with the keys, a Peaks LFO stepping it along, a delay.</td>
+</tr>
+<tr class="odd">
+<td>48</td>
+<td>TUNED TOMS</td>
+<td>SKIN · TREMOLO · SPACE · GRIT</td>
+<td>4</td>
+<td>Melodic toms: Plaits' analogue BASS DR model played across the
+keyboard as a tuned drum, a delay and a plate.</td>
+</tr>
+<tr class="even">
+<td>49</td>
+<td>GALE</td>
+<td>HOWL · DRIFT · SPACE · GRIT</td>
+<td>4</td>
+<td>Wind: Plaits' NOISE model through a resonant band-pass that a slow
+Tides loop gusts up and down, a wide chorus and a hall.</td>
+</tr>
+<tr class="odd">
+<td>50</td>
+<td>TELEMETRY</td>
+<td>SIGNAL · SCATTER · SPACE · GRIT</td>
+<td>4</td>
+<td>Computer chatter: Plaits' 2-operator FM through the low-pass gate, a
+sample-and-hold LFO stepping the ratio in tempo, a fast delay.</td>
 </tr>
 </tbody>
 </table>

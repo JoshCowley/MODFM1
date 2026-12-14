@@ -201,7 +201,7 @@ def main():
     D, tail = defs(), tail_of(rec)
     out = []
     out_presets = fm1_presets(json.loads((WEB / "presets.json").read_text()))
-    from presets_bank45 import bank45           # update 66: the factory bank is INIT and 45 (bank45_rack.py), built from the older list
+    from presets_bank45 import bank45           # the factory bank is INIT and 50 (bank50.py, 13 Dec 2026; update 66 made it INIT and 45)
     bank = bank45(out_presets)
     for pr in bank:
         c = calls_for(pr, D, tail)

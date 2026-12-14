@@ -8,7 +8,7 @@ wait 300
 tap EDIT
 wait 500
 expect peak_db_min -40
-said VCF BASS
+said SQUELCH
 shot te_src.png
 tap ENV
 wait 200
@@ -41,7 +41,7 @@ wait 200
 tap FX
 wait 600
 expect peak_db_min -40
-said KS PLUCK
+said GUT STRING
 shot te_fx1.png
 tap FX
 wait 600

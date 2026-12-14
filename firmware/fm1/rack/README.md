@@ -214,6 +214,17 @@ range (at once against gliding), each against the same moment with nothing chang
 `build/host/audition OUTDIR` (built by build_host.sh) plays every preset through the firmware's sound path (rc_load,
 rc_render at 44.1 kHz) with a phrase for its category and writes a WAV each, with its peak and loudness.
 
+## The factory bank of 50 (13 Dec 2026; host-tested, NOT heard, NOT run on an FM-1)
+
+The bank is INIT and 50 presets (`NPRESETS` 51), all new sounds and names, built around Plaits, Braids and Rings: keys 1-8, plucks 9-16, bells and mallets 17-23,
+basses 24-31, pads 32-40, leads 41-45 and textures 46-50. `bank50.py` holds the presets and `bank50_lib.py` the knob templates they share
+(K1 the preset's own tone, K2 a movement: tremolo, vibrato, drift, rotor or wah; K3 the space; K4 grit, clean at 0); `presets_bank45.py` now
+takes its bank from `bank50.py`. The knob depths follow the 2.49 tuning of the bank before it. `fit_levels.py` fitted the levels; `bank45_report.py` measures them.
+
+**Older saves.** `B45_NPRESETS` (46) is the bank before this one. The settings record's `rsv` bit 2 marks a record of this bank: an older record's user
+slot moves up by 5, a factory number keeps its number. `upatch_t.pad` bit 4 marks a slot saved on this bank; a slot saved on the bank of 45 loads from INIT,
+its knob targets cleared, and plays as it was saved (every setting is in the slot).
+
 ## Updates 44-45 (space at no cost to the sound)
 
 - rc_buf and the engine's out_l_ / out_r_ 512 frames (were 1024; a block needs ~280, the bench 480): 8 KB RAM.
