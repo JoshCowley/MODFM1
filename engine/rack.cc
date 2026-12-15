@@ -74,6 +74,22 @@ static const int BLOCK = 48;
 static const int BLOCK = 24;
 #endif
 static const int MAXV = 6;
+// RAM code (16 Dec 2026, the sound quality plan's step 3): the busiest per-sample loops (the halfband filters, the
+// reverb's input stage and tank, the master's EQ, compressor and limiter, the delay, the chorus) run from the FM-1's
+// 32 KB RAM code region (fm1-base plat.h PLAT_RAM_CODE: section .app_ram), out of the way of the flash cache's misses.
+// Each such loop is a function of its own (RAM_FN) that calls nothing: everything it uses is inlined into it (flatten),
+// and fm1-base's build checks that none of them reaches back into the flash (tools/ramcode.py). The flash calls it
+// through a pointer the compiler can't turn back into a direct call (RAM_CALL: plat.h PLAT_FAR), as RAM is out of a
+// direct call's reach from the flash. -DRACK_NO_RAM (fm1.toml o2_cflags) leaves them in the flash, as before. The
+// samples are the same either way. The host and the browser: plain functions, plain calls.
+#if defined(RACK_FM1) && defined(FM1B_BUILD) && !defined(PLAT_HOST) && !defined(RACK_NO_RAM)
+#define RAM_FN __attribute__((section(".app_ram"), noinline, flatten))
+static inline __attribute__((always_inline)) void* ram_far_ptr(void* fn) { void* volatile held = fn; return held; }
+#define RAM_CALL(fn) ((__typeof__(&(fn)))ram_far_ptr((void*)&(fn)))
+#else
+#define RAM_FN
+#define RAM_CALL(fn) (&(fn))
+#endif
 
 enum Slot { S_SRC, S_SHP, S_MODA, S_MODB, S_FX1, S_FX2, S_AMP, S_GLO, S_LFO, NSLOT };
 enum ModId { M_NONE = 0, M_PLAITS = 1, M_BRAIDS = 2, M_ELEMENTS = 3,
@@ -377,28 +393,58 @@ static inline float fast_tanh(float x) {
   return x * (135135.0f + x2 * (17325.0f + x2 * (378.0f + x2))) / (135135.0f + x2 * (62370.0f + x2 * (3150.0f + x2 * 28.0f)));
 }
 // sin(2 pi p) for any p: a parabola, corrected (within 0.001 of sinf), for LFO-like uses (chorus, wow, windows)
+// floorf and fabsf inline (RAM code may call neither: floorf is a function in the flash), the same results exactly:
+// a float of 2^23 or more is a whole number already, and floorf(-0) is -0
+static inline __attribute__((always_inline)) float ram_floorf(float x) {
+  if (!(x > -8388608.0f && x < 8388608.0f)) return x;
+  float t = (float)(int)x;
+  if (t > x) t -= 1.0f;
+  return x == 0.0f ? x : t;
+}
+static inline __attribute__((always_inline)) float ram_absf(float x) {
+  union { float f; uint32_t u; } v; v.f = x; v.u &= 0x7fffffffu; return v.f;
+}
+// fmaxf(fabsf(a), fabsf(b)) as fmaxf takes a NaN (the other one), with no call
+static inline __attribute__((always_inline)) float ram_maxabs(float a, float b) {
+  a = ram_absf(a); b = ram_absf(b);
+  return a != a ? b : b != b ? a : a > b ? a : b;
+}
 static inline float fast_sin01(float p) {
-  p -= floorf(p);
+  p -= ram_floorf(p);
   float x = (p < 0.5f ? p : p - 1.0f) * 6.2831853f;            // -pi..pi
-  float y = 1.2732395f * x - 0.4052847f * x * fabsf(x);         // a parabola through the sine's zeros and peaks
-  return 0.225f * (y * fabsf(y) - y) + y;
+  float y = 1.2732395f * x - 0.4052847f * x * ram_absf(x);      // a parabola through the sine's zeros and peaks
+  return 0.225f * (y * ram_absf(y) - y) + y;
 }
 #define TANHF fast_tanh
 #define SIN01(p) fast_sin01(p)
+#define MAXABS(a, b) ram_maxabs(a, b)
 // 48 kHz <-> 24 kHz for the modules the FM-1 runs at half rate (Rings, the reverb): a 39-tap halfband filter (flat to
 // 10 kHz, -75 dB from 16 kHz), as its 10 taps either side of the middle (0.5); the others are 0
 static const float HB24[10] = {0.315457678f, -0.097823539f, 0.050681315f, -0.028869892f, 0.016396910f,
                                -0.008843422f, 0.004345613f, -0.001840541f, 0.000600712f, -0.000099368f};
+// (the filter loops are RAM code; the copies in and out of the history stay in the flash: a copy loop may become a
+// call to memcpy or memmove, which RAM code may not make)
+RAM_FN static void hb24_down_k(const float* h, float* y) {
+  for (int m = 0; m < BLOCK / 2; ++m) {
+    const float* c = h + 19 + 2 * m;
+    float v = 0.5f * c[0];
+    for (int j = 0; j < 10; ++j) v += HB24[j] * (c[-(2 * j + 1)] + c[2 * j + 1]);
+    y[m] = v;
+  }
+}
+RAM_FN static void hb24_up_k(const float* h, float* x) {
+  for (int k = 0; k < BLOCK / 2; ++k) {
+    const float* u = h + 9 + k;
+    float v = 0.0f;
+    for (int j = 0; j < 10; ++j) v += HB24[j] * (u[-j] + u[1 + j]);
+    x[2 * k] = u[0]; x[2 * k + 1] = 2.0f * v;
+  }
+}
 struct Half24Down {   // a block at 48 kHz in, half a block at 24 kHz out (19 samples late)
   float h[38 + BLOCK];
   void run(const float* x, float* y) {
     for (int n = 0; n < BLOCK; ++n) h[38 + n] = x[n];
-    for (int m = 0; m < BLOCK / 2; ++m) {
-      const float* c = h + 19 + 2 * m;
-      float v = 0.5f * c[0];
-      for (int j = 0; j < 10; ++j) v += HB24[j] * (c[-(2 * j + 1)] + c[2 * j + 1]);
-      y[m] = v;
-    }
+    RAM_CALL(hb24_down_k)(h, y);
     for (int n = 0; n < 38; ++n) h[n] = h[n + BLOCK];   // (the FM-1 has no memmove)
   }
 };
@@ -406,18 +452,14 @@ struct Half24Up {     // half a block at 24 kHz in, a block at 48 kHz out: each 
   float h[20 + BLOCK / 2];
   void run(const float* y, float* x) {
     for (int m = 0; m < BLOCK / 2; ++m) h[20 + m] = y[m];
-    for (int k = 0; k < BLOCK / 2; ++k) {
-      const float* u = h + 9 + k;
-      float v = 0.0f;
-      for (int j = 0; j < 10; ++j) v += HB24[j] * (u[-j] + u[1 + j]);
-      x[2 * k] = u[0]; x[2 * k + 1] = 2.0f * v;
-    }
+    RAM_CALL(hb24_up_k)(h, x);
     for (int n = 0; n < 20; ++n) h[n] = h[n + BLOCK / 2];
   }
 };
 #else
 #define TANHF tanhf
 #define SIN01(p) sinf((p) * 6.2831853f)
+#define MAXABS(a, b) fmaxf(fabsf(a), fabsf(b))
 #endif
 static inline float randf() { return Random::GetFloat(); }
 
@@ -1591,6 +1633,36 @@ static void master_reset() {
   lim_qh_ = lim_qt_ = 0; lim_gain_ = 1.0f; comp_env_ = 0.0f; comp_g_ = 0.0f;
 }
 EXPORT void set_master_fx(float low, float mid, float high, float comp) { eq_db_[0] = low; eq_db_[1] = mid; eq_db_[2] = high; comp_amt_ = comp; }
+// (the master's per-sample loops: RAM code)
+RAM_FN static void eq_k(float* l, float* r) {
+  for (int n = 0; n < BLOCK; ++n) for (int b = 0; b < 3; ++b) { l[n] = eq_[0][b].run(l[n]); r[n] = eq_[1][b].run(r[n]); }
+}
+#ifdef RACK_FM1
+RAM_FN static void comp_env_k(const float* l, const float* r) {
+  for (int n = 0; n < BLOCK; ++n) {
+    float x = ram_maxabs(l[n], r[n]);
+    comp_env_ += (x - comp_env_) * (x > comp_env_ ? 0.02f : 0.0004f);
+  }
+}
+RAM_FN static void comp_gain_k(float* l, float* r, float g, float dg) {
+  for (int n = 0; n < BLOCK; ++n) { g += dg; l[n] *= g; r[n] *= g; }
+}
+RAM_FN static void lim_k(float* l, float* r) {
+  for (int n = 0; n < BLOCK; ++n) {
+    lim_buf_l_[lim_w_] = l[n]; lim_buf_r_[lim_w_] = r[n];
+    float a = ram_maxabs(l[n], r[n]); if (!(a == a)) a = 0.0f;
+    while (lim_qt_ != lim_qh_ && lim_qv_[(lim_qt_ - 1u) & 63u] <= a) --lim_qt_;
+    lim_qv_[lim_qt_ & 63u] = a; lim_qi_[lim_qt_ & 63u] = lim_n_; ++lim_qt_;
+    while (lim_n_ - lim_qi_[lim_qh_ & 63u] >= 48u) ++lim_qh_;
+    float peak = lim_qv_[lim_qh_ & 63u]; ++lim_n_;
+    float target = peak > 0.89f ? 0.89f / peak : 1.0f;
+    lim_gain_ += (target - lim_gain_) * (target < lim_gain_ ? 0.3f : 0.0005f);
+    int rd = (lim_w_ - 47) & 63;
+    l[n] = lim_buf_l_[rd] * lim_gain_; r[n] = lim_buf_r_[rd] * lim_gain_;
+    lim_w_ = (lim_w_ + 1) & 63;
+  }
+}
+#endif
 static void run_master(float* l, float* r) {
   // EQ: the gains glide, the filters are re-designed only when they move
   bool flat = true;
@@ -1600,23 +1672,20 @@ static void run_master(float* l, float* r) {
       for (int c = 0; c < 2; ++c) eq_[c][b].set(b == 0 ? 0 : b == 1 ? 1 : 2, f[b], eq_cur_[b], q[b]); }
     if (fabsf(eq_cur_[b]) > 0.01f) flat = false;
   }
-  if (!flat) for (int n = 0; n < BLOCK; ++n) for (int b = 0; b < 3; ++b) { l[n] = eq_[0][b].run(l[n]); r[n] = eq_[1][b].run(r[n]); }
+  if (!flat) RAM_CALL(eq_k)(l, r);
   // glue compressor: one knob lowers the threshold from -6 to -30 dB and raises the ratio from 2:1 to 4:1, with make-up
   if (comp_amt_ > 0.001f) {
     float thr = -6.0f - 24.0f * comp_amt_, ratio = 2.0f + 2.0f * comp_amt_, makeup = -thr * (1.0f - 1.0f / ratio) * 0.5f;
 #ifdef RACK_FM1
     // the FM-1: the gain worked out once a block (log10f and powf per sample were most of the compressor's time) and
     // ramped across it; the envelope still follows every sample, and the limiter after catches what the ramp lags
-    for (int n = 0; n < BLOCK; ++n) {
-      float x = fmaxf(fabsf(l[n]), fabsf(r[n]));
-      comp_env_ += (x - comp_env_) * (x > comp_env_ ? 0.02f : 0.0004f);
-    }
+    RAM_CALL(comp_env_k)(l, r);
     float lvl = 20.0f * log10f(comp_env_ + 1e-6f), over = lvl - thr;
     float gr = over > 0 ? over * (1.0f - 1.0f / ratio) : 0.0f;
     comp_gr_db_ = gr;
     float g1 = powf(10.0f, (makeup - gr) / 20.0f), g = comp_g_, dg = (g1 - comp_g_) / BLOCK;
     if (g <= 0.0f) { g = g1; dg = 0.0f; }
-    for (int n = 0; n < BLOCK; ++n) { g += dg; l[n] *= g; r[n] *= g; }
+    RAM_CALL(comp_gain_k)(l, r, g, dg);
     comp_g_ = g1;
 #else
     for (int n = 0; n < BLOCK; ++n) {
@@ -1631,6 +1700,9 @@ static void run_master(float* l, float* r) {
 #endif
   } else comp_gr_db_ = 0.0f;
   // limiter: looks 48 samples (1 ms) ahead, so a loud attack is already turned down when it arrives
+#ifdef RACK_FM1
+  RAM_CALL(lim_k)(l, r);
+#else
   for (int n = 0; n < BLOCK; ++n) {
     lim_buf_l_[lim_w_] = l[n]; lim_buf_r_[lim_w_] = r[n];
     float a = fmaxf(fabsf(l[n]), fabsf(r[n])); if (!(a == a)) a = 0.0f;
@@ -1644,10 +1716,35 @@ static void run_master(float* l, float* r) {
     l[n] = lim_buf_l_[rd] * lim_gain_; r[n] = lim_buf_r_[rd] * lim_gain_;
     lim_w_ = (lim_w_ + 1) & 63;
   }
+#endif
   lim_gr_db_ = -20.0f * log10f(lim_gain_ + 1e-6f);
 }
 
 // ------------------------------------------------------------------ FX
+// the reverb's input stage and its tank: RAM code. fmodf(x, 1) for x in [0.5, 1.5) is x or x - 1, exactly (no call)
+static inline __attribute__((always_inline)) float wrap1(float x) { return x >= 1.0f ? x - 1.0f : x; }
+RAM_FN static void rv_in_k(const float* l, const float* r, clouds::FloatFrame* fr, int pre, float lc, float lcc, float shim) {
+    for (int n = 0; n < BLOCK; ++n) {
+      pre_buf_l_[pre_w_] = (int16_t)(clampf(l[n], -1.0f, 1.0f) * 32767.0f); pre_buf_r_[pre_w_] = (int16_t)(clampf(r[n], -1.0f, 1.0f) * 32767.0f);
+      int rd = (pre_w_ - pre) & pre_mask_; pre_w_ = (pre_w_ + 1) & pre_mask_;
+      float in_l = pre_buf_l_[rd] / 32768.0f, in_r = pre_buf_r_[rd] / 32768.0f;
+      if (lc > 0.0f) { rv_lc_l_ += (in_l - rv_lc_l_) * lcc; rv_lc_r_ += (in_r - rv_lc_r_) * lcc; in_l -= rv_lc_l_; in_r -= rv_lc_r_; }   // LO CUT: thin the tail
+      if (shim > 0.0f) {         // the tail, an octave up, back into the tank
+        shim_buf_[shim_w_] = (int16_t)(clampf(shim_fb_, -1.0f, 1.0f) * 32767.0f);
+        shim_ph_ += 1.0f / 2048.0f; if (shim_ph_ >= 1.0f) shim_ph_ -= 1.0f;
+        float d1 = (1.0f - shim_ph_) * 2048.0f, d2 = (1.0f - wrap1(shim_ph_ + 0.5f)) * 2048.0f;
+        auto rdbuf = [](float d) { float pos = shim_w_ - d; while (pos < 0) pos += 4096.0f; int i0 = (int)pos; float f = pos - i0; return (shim_buf_[i0 & 4095] * (1 - f) + shim_buf_[(i0 + 1) & 4095] * f) / 32768.0f; };
+        float w1 = SIN01(shim_ph_ * 0.5f), w2 = SIN01(wrap1(shim_ph_ + 0.5f) * 0.5f);
+        float up = rdbuf(d1) * w1 + rdbuf(d2) * w2;
+        shim_w_ = (shim_w_ + 1) & 4095;
+        in_l += up * shim * 0.35f; in_r += up * shim * 0.35f;   // 1.9.2: 0.7 let long shimmer tails grow after release
+      }
+      fr[n].l = in_l; fr[n].r = in_r;
+    }
+}
+#ifdef RACK_FM1
+RAM_FN static void rv_tank_k(clouds::FloatFrame* h) { reverb_.Process(h, BLOCK / 2); }
+#endif
 // the reverb's wet signal from in_l/in_r (its pre-delay, LO CUT, shimmer and tank), into wl/wr
 static void reverb_wet(int slot, const float* l, const float* r, float* wl_out, float* wr_out) {
     int type = PI(slot, 4, 0);                     // 0 PLATE, 1 HALL, 2 SHIMMER
@@ -1669,23 +1766,7 @@ static void reverb_wet(int slot, const float* l, const float* r, float* wl_out, 
     float lcc = lc > 0.0f ? 1.0f - expf(-6.2831853f * (20.0f + lc * lc * 980.0f) / SR) : 0.0f;
     float shim = type == 2 && shim_buf_ ? P(slot, 6, 0) : 0.0f;
     clouds::FloatFrame fr[BLOCK];
-    for (int n = 0; n < BLOCK; ++n) {
-      pre_buf_l_[pre_w_] = (int16_t)(clampf(l[n], -1.0f, 1.0f) * 32767.0f); pre_buf_r_[pre_w_] = (int16_t)(clampf(r[n], -1.0f, 1.0f) * 32767.0f);
-      int rd = (pre_w_ - pre) & pre_mask_; pre_w_ = (pre_w_ + 1) & pre_mask_;
-      float in_l = pre_buf_l_[rd] / 32768.0f, in_r = pre_buf_r_[rd] / 32768.0f;
-      if (lc > 0.0f) { rv_lc_l_ += (in_l - rv_lc_l_) * lcc; rv_lc_r_ += (in_r - rv_lc_r_) * lcc; in_l -= rv_lc_l_; in_r -= rv_lc_r_; }   // LO CUT: thin the tail
-      if (shim > 0.0f) {         // the tail, an octave up, back into the tank
-        shim_buf_[shim_w_] = (int16_t)(clampf(shim_fb_, -1.0f, 1.0f) * 32767.0f);
-        shim_ph_ += 1.0f / 2048.0f; if (shim_ph_ >= 1.0f) shim_ph_ -= 1.0f;
-        float d1 = (1.0f - shim_ph_) * 2048.0f, d2 = (1.0f - fmodf(shim_ph_ + 0.5f, 1.0f)) * 2048.0f;
-        auto rdbuf = [](float d) { float pos = shim_w_ - d; while (pos < 0) pos += 4096.0f; int i0 = (int)pos; float f = pos - i0; return (shim_buf_[i0 & 4095] * (1 - f) + shim_buf_[(i0 + 1) & 4095] * f) / 32768.0f; };
-        float w1 = SIN01(shim_ph_ * 0.5f), w2 = SIN01(fmodf(shim_ph_ + 0.5f, 1.0f) * 0.5f);
-        float up = rdbuf(d1) * w1 + rdbuf(d2) * w2;
-        shim_w_ = (shim_w_ + 1) & 4095;
-        in_l += up * shim * 0.35f; in_r += up * shim * 0.35f;   // 1.9.2: 0.7 let long shimmer tails grow after release
-      }
-      fr[n].l = in_l; fr[n].r = in_r;
-    }
+    RAM_CALL(rv_in_k)(l, r, fr, pre, lc, lcc, shim);
 #ifdef RACK_FM1
     {
       static Half24Down dl, dr; static Half24Up ul, ur;
@@ -1694,7 +1775,7 @@ static void reverb_wet(int slot, const float* l, const float* r, float* wl_out, 
       for (int n = 0; n < BLOCK; ++n) { xl[n] = fr[n].l; xr[n] = fr[n].r; }
       dl.run(xl, yl); dr.run(xr, yr);
       for (int m = 0; m < BLOCK / 2; ++m) { h[m].l = yl[m]; h[m].r = yr[m]; }
-      reverb_.Process(h, BLOCK / 2);
+      RAM_CALL(rv_tank_k)(h);
       for (int m = 0; m < BLOCK / 2; ++m) { yl[m] = h[m].l; yr[m] = h[m].r; }
       ul.run(yl, xl); ur.run(yr, xr);
       for (int n = 0; n < BLOCK; ++n) { fr[n].l = xl[n]; fr[n].r = xr[n]; }
@@ -1703,6 +1784,63 @@ static void reverb_wet(int slot, const float* l, const float* r, float* wl_out, 
     reverb_.Process(fr, BLOCK);
 #endif
     for (int n = 0; n < BLOCK; ++n) { shim_fb_ = (fr[n].l + fr[n].r) * 0.5f; wl_out[n] = fr[n].l; wr_out[n] = fr[n].r; }
+}
+// the delay's and the chorus's per-sample loops: RAM code
+RAM_FN static void delay_k(float* l, float* r, int samples, int mode, float wow, float lp, float lc, float lcc, float fb,
+                           float width, float duck, float mix) {
+  for (int n = 0; n < BLOCK; ++n) {
+    float dsamp = (float)samples;
+    if (mode == 2) {           // wow and flutter swing the read point; the repeats saturate as they pile up
+      tape_ph1_ += 0.45f / SR; if (tape_ph1_ >= 1.0f) tape_ph1_ -= 1.0f;
+      tape_ph2_ += 6.3f / SR; if (tape_ph2_ >= 1.0f) tape_ph2_ -= 1.0f;
+      dsamp += wow * (SIN01(tape_ph1_) * 90.0f + SIN01(tape_ph2_) * 6.0f);
+    }
+    float pos = delay_w_ - dsamp; while (pos < 0) pos += (float)dlen_;
+    int i0 = (int)pos; float fr2 = pos - i0; int i1 = (i0 + 1) % dlen_; i0 %= dlen_;
+    float dl = DG(delay_l_[i0]) * (1 - fr2) + DG(delay_l_[i1]) * fr2, dr = DG(delay_r_[i0]) * (1 - fr2) + DG(delay_r_[i1]) * fr2;
+    delay_tone_l_ += (dl - delay_tone_l_) * lp; delay_tone_r_ += (dr - delay_tone_r_) * lp;
+    if (lc > 0.0f) { dl_lc_l_ += (delay_tone_l_ - dl_lc_l_) * lcc; dl_lc_r_ += (delay_tone_r_ - dl_lc_r_) * lcc; delay_tone_l_ -= dl_lc_l_; delay_tone_r_ -= dl_lc_r_; }
+    if (mode == 0) {           // ping-pong
+      delay_l_[delay_w_] = DS(l[n] + delay_tone_r_ * fb);
+      delay_r_[delay_w_] = DS(r[n] * 0.5f + delay_tone_l_ * fb);
+    } else if (mode == 1) {
+      float m = (l[n] + r[n]) * 0.5f;
+      delay_l_[delay_w_] = DS(m + delay_tone_l_ * fb); delay_r_[delay_w_] = DS(m + delay_tone_r_ * fb);
+    } else {
+      delay_l_[delay_w_] = DS(SoftClip(l[n] + delay_tone_l_ * fb * 1.05f)); delay_r_[delay_w_] = DS(SoftClip(r[n] + delay_tone_r_ * fb * 1.05f));
+    }
+#ifndef RACK_FM1
+    if (delay_q16_) { delay_l_[delay_w_] = q16(delay_l_[delay_w_]); delay_r_[delay_w_] = q16(delay_r_[delay_w_]); }
+#endif
+    delay_w_ = (delay_w_ + 1) % dlen_;
+    float wl = delay_tone_l_, wr = delay_tone_r_, wm = mix;
+    if (width != 0.0f) { float m = (wl + wr) * 0.5f, sd = (wl - wr) * 0.5f * (1.0f + width); wl = m + sd; wr = m - sd; }
+    if (duck > 0.0f) { float x = MAXABS(l[n], r[n]); dl_duck_ += (x - dl_duck_) * (x > dl_duck_ ? 0.01f : 0.0002f); wm *= 1.0f - duck * clampf(dl_duck_ * 3.0f, 0.0f, 1.0f); }
+    l[n] += wl * wm; r[n] += wr * wm;
+  }
+}
+RAM_FN static void chorus_k(float* l, float* r, float base, float dbs, float depth, float ddp, float mix, float dmx,
+                            float rate, float swing, float width, float cfb, int cmode) {
+  for (int n = 0; n < BLOCK; ++n) {
+    base += dbs; depth += ddp; mix += dmx;
+    chorus_phase_ += rate / SR; if (chorus_phase_ >= 1.0f) chorus_phase_ -= 1.0f;
+    float s = SIN01(chorus_phase_);
+    chorus_l_[chorus_w_] = DS(cfb > 0.0f ? l[n] + ch_fb_l_ * cfb : l[n]); chorus_r_[chorus_w_] = DS(cfb > 0.0f ? r[n] + ch_fb_r_ * cfb : r[n]);
+#ifndef RACK_FM1
+    if (delay_q16_) { chorus_l_[chorus_w_] = q16(chorus_l_[chorus_w_]); chorus_r_[chorus_w_] = q16(chorus_r_[chorus_w_]); }   // the FM-1 preview: 16-bit
+#endif
+    float dl = base + (1.0f + s) * depth * swing, dr = base + (1.0f - s * width) * depth * swing;
+    auto tap = [](dsamp_t* buf, int w, float d) {
+      float pos = w - d; while (pos < 0) pos += 4096.0f;
+      int i0 = (int)pos; float fr = pos - i0;
+      return DG(buf[i0 & 4095]) * (1.0f - fr) + DG(buf[(i0 + 1) & 4095]) * fr;
+    };
+    float wl = tap(chorus_l_, chorus_w_, dl), wr = tap(chorus_r_, chorus_w_, dr);
+    chorus_w_ = (chorus_w_ + 1) & 4095;
+    ch_fb_l_ = wl; ch_fb_r_ = wr;
+    if (cmode == 2) { l[n] = wl; r[n] = wr; }
+    else { l[n] = l[n] * (1.0f - mix * 0.5f) + wl * mix; r[n] = r[n] * (1.0f - mix * 0.5f) + wr * mix; }
+  }
 }
 static void run_fx(int slot, float* l, float* r) {
   int id = mod_id_[slot];
@@ -1796,36 +1934,7 @@ static void run_fx(int slot, float* l, float* r) {
     float fb = P(slot, 1, 0) * 0.92f, tone = P(slot, 2, 0), mix = P(slot, 3, 0);
     int mode = PI(slot, 4, 0); float wow = P(slot, 5, 0);      // 0 PING, 1 MONO, 2 TAPE
     float lp = 0.05f + tone * 0.9f;
-    for (int n = 0; n < BLOCK; ++n) {
-      float dsamp = (float)samples;
-      if (mode == 2) {           // wow and flutter swing the read point; the repeats saturate as they pile up
-        tape_ph1_ += 0.45f / SR; if (tape_ph1_ >= 1.0f) tape_ph1_ -= 1.0f;
-        tape_ph2_ += 6.3f / SR; if (tape_ph2_ >= 1.0f) tape_ph2_ -= 1.0f;
-        dsamp += wow * (SIN01(tape_ph1_) * 90.0f + SIN01(tape_ph2_) * 6.0f);
-      }
-      float pos = delay_w_ - dsamp; while (pos < 0) pos += (float)dlen_;
-      int i0 = (int)pos; float fr2 = pos - i0; int i1 = (i0 + 1) % dlen_; i0 %= dlen_;
-      float dl = DG(delay_l_[i0]) * (1 - fr2) + DG(delay_l_[i1]) * fr2, dr = DG(delay_r_[i0]) * (1 - fr2) + DG(delay_r_[i1]) * fr2;
-      delay_tone_l_ += (dl - delay_tone_l_) * lp; delay_tone_r_ += (dr - delay_tone_r_) * lp;
-      if (lc > 0.0f) { dl_lc_l_ += (delay_tone_l_ - dl_lc_l_) * lcc; dl_lc_r_ += (delay_tone_r_ - dl_lc_r_) * lcc; delay_tone_l_ -= dl_lc_l_; delay_tone_r_ -= dl_lc_r_; }
-      if (mode == 0) {           // ping-pong
-        delay_l_[delay_w_] = DS(l[n] + delay_tone_r_ * fb);
-        delay_r_[delay_w_] = DS(r[n] * 0.5f + delay_tone_l_ * fb);
-      } else if (mode == 1) {
-        float m = (l[n] + r[n]) * 0.5f;
-        delay_l_[delay_w_] = DS(m + delay_tone_l_ * fb); delay_r_[delay_w_] = DS(m + delay_tone_r_ * fb);
-      } else {
-        delay_l_[delay_w_] = DS(SoftClip(l[n] + delay_tone_l_ * fb * 1.05f)); delay_r_[delay_w_] = DS(SoftClip(r[n] + delay_tone_r_ * fb * 1.05f));
-      }
-#ifndef RACK_FM1
-      if (delay_q16_) { delay_l_[delay_w_] = q16(delay_l_[delay_w_]); delay_r_[delay_w_] = q16(delay_r_[delay_w_]); }
-#endif
-      delay_w_ = (delay_w_ + 1) % dlen_;
-      float wl = delay_tone_l_, wr = delay_tone_r_, wm = mix;
-      if (width != 0.0f) { float m = (wl + wr) * 0.5f, sd = (wl - wr) * 0.5f * (1.0f + width); wl = m + sd; wr = m - sd; }
-      if (duck > 0.0f) { float x = fmaxf(fabsf(l[n]), fabsf(r[n])); dl_duck_ += (x - dl_duck_) * (x > dl_duck_ ? 0.01f : 0.0002f); wm *= 1.0f - duck * clampf(dl_duck_ * 3.0f, 0.0f, 1.0f); }
-      l[n] += wl * wm; r[n] += wr * wm;
-    }
+    RAM_CALL(delay_k)(l, r, samples, mode, wow, lp, lc, lcc, fb, width, duck, mix);
   } else if (id == M_CHORUS) {
     float rate = 0.05f + P(slot, 0, 0) * 4.0f, depth = P(slot, 1, 0), width = P(slot, 2, 0), mix = P(slot, 3, 0);
     int cmode = PI(slot, 4, 0); float cfb = P(slot, 5, 0) * 0.9f, cdl = P(slot, 6, 0);   // MODE CHORUS/FLANGER/VIBRATO, FEEDBACK, DELAY
@@ -1837,26 +1946,7 @@ static void run_fx(int slot, float* l, float* r) {
     if (ch_base0 < 0.0f) { ch_base0 = base; ch_dep0 = depth; ch_mix0 = mix; }
     const float dbs = (base - ch_base0) * (1.0f / BLOCK), ddp = (depth - ch_dep0) * (1.0f / BLOCK), dmx = (mix - ch_mix0) * (1.0f / BLOCK);
     { float tb = base, td = depth, tm = mix; base = ch_base0; depth = ch_dep0; mix = ch_mix0; ch_base0 = tb; ch_dep0 = td; ch_mix0 = tm; }
-    for (int n = 0; n < BLOCK; ++n) {
-      base += dbs; depth += ddp; mix += dmx;
-      chorus_phase_ += rate / SR; if (chorus_phase_ >= 1.0f) chorus_phase_ -= 1.0f;
-      float s = SIN01(chorus_phase_);
-      chorus_l_[chorus_w_] = DS(cfb > 0.0f ? l[n] + ch_fb_l_ * cfb : l[n]); chorus_r_[chorus_w_] = DS(cfb > 0.0f ? r[n] + ch_fb_r_ * cfb : r[n]);
-#ifndef RACK_FM1
-      if (delay_q16_) { chorus_l_[chorus_w_] = q16(chorus_l_[chorus_w_]); chorus_r_[chorus_w_] = q16(chorus_r_[chorus_w_]); }   // the FM-1 preview: 16-bit
-#endif
-      float dl = base + (1.0f + s) * depth * swing, dr = base + (1.0f - s * width) * depth * swing;
-      auto tap = [](dsamp_t* buf, int w, float d) {
-        float pos = w - d; while (pos < 0) pos += 4096.0f;
-        int i0 = (int)pos; float fr = pos - i0;
-        return DG(buf[i0 & 4095]) * (1.0f - fr) + DG(buf[(i0 + 1) & 4095]) * fr;
-      };
-      float wl = tap(chorus_l_, chorus_w_, dl), wr = tap(chorus_r_, chorus_w_, dr);
-      chorus_w_ = (chorus_w_ + 1) & 4095;
-      ch_fb_l_ = wl; ch_fb_r_ = wr;
-      if (cmode == 2) { l[n] = wl; r[n] = wr; }
-      else { l[n] = l[n] * (1.0f - mix * 0.5f) + wl * mix; r[n] = r[n] * (1.0f - mix * 0.5f) + wr * mix; }
-    }
+    RAM_CALL(chorus_k)(l, r, base, dbs, depth, ddp, mix, dmx, rate, swing, width, cfb, cmode);
   }
 }
 
