@@ -150,6 +150,22 @@
 },
 "INVERSIA": {
 "2": {
+"add": [
+[
+"ROW main",
+0.3,
+"rest",
+1.0,
+"LIN"
+],
+[
+"MOD A.FREQ",
+0.2,
+"rest",
+1.0,
+"LIN"
+]
+],
 "widen": 3.5
 },
 "4": {
@@ -195,6 +211,22 @@
 ]
 },
 "4": {
+"add": [
+[
+"SRC.TIMBRE",
+0.3,
+"rest",
+1.0,
+"LIN"
+],
+[
+"SRC.HARMO",
+0.2,
+"rest",
+1.0,
+"LIN"
+]
+],
 "widen": 3.5
 }
 },
@@ -264,6 +296,15 @@
 },
 "SILK STRINGS": {
 "2": {
+"add": [
+[
+"ROW main",
+0.3,
+"rest",
+1.0,
+"LIN"
+]
+],
 "widen": 1.77
 }
 },
@@ -280,6 +321,22 @@
 "widen": 3.5
 },
 "4": {
+"add": [
+[
+"SHP.CUTOFF",
+0.2,
+"rest",
+1.0,
+"LIN"
+],
+[
+"SHP.RESO",
+0.15,
+"rest",
+1.0,
+"LIN"
+]
+],
 "widen": 3.5
 }
 },
@@ -290,6 +347,22 @@
 },
 "SWARM HEAVEN": {
 "2": {
+"add": [
+[
+"ROW main",
+0.3,
+"rest",
+1.0,
+"LIN"
+],
+[
+"MOD A.FREQ",
+0.2,
+"rest",
+1.0,
+"LIN"
+]
+],
 "widen": 3.5
 }
 },
@@ -329,6 +402,22 @@
 },
 "TERRAFORM": {
 "2": {
+"add": [
+[
+"ROW main",
+0.3,
+"rest",
+1.0,
+"LIN"
+],
+[
+"MOD A.FREQ",
+0.2,
+"rest",
+1.0,
+"LIN"
+]
+],
 "widen": 2.2
 }
 },
