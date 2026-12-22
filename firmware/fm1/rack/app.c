@@ -1099,6 +1099,17 @@ int app_expect(const char *what, int *got)
         *got = rk_fm1_status(9);
         return 1;
     }
+    if (same(what, "links") || same(what, "link_amt")) {   /* (round 2) the matrix rows in use; the amount (x 100) of the first row from the source a held LFO links */
+        int r, src, via, n = 0, a = 0, hs = hold_source();
+        float amt;
+        for (r = 0; r < 12; r++)
+            if (route_dst(r, &src, &via, &amt) && src) {
+                n++;
+                if (src == hs && !a) a = (int)(amt * 100.0f + (amt < 0.0f ? -0.5f : 0.5f));
+            }
+        *got = same(what, "links") ? n : a;
+        return 1;
+    }
     if (same(what, "page") || same(what, "sub")) {   /* (update 64) the menu's page (menus.c PG_*: 0 HOME, 8 AMP, 9 LFO) and its page within */
         *got = same(what, "page") ? mn.page : mn.sub;
         return 1;

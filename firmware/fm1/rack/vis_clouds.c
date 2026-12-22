@@ -368,9 +368,12 @@ static void home_readouts(void);
 static uint32_t home_sig(void);
 
 /* one of the four read-outs: name, a small arc, the value, in the knob's colour; g (0-256) how lately it was turned: it grows */
-static void cp_ro_cell(int k, const char *l, const char *t, float f, int bip, int list, uint16_t kcol, int32_t g)
+/* (round 2, A) nr bands under the slider, one for each connection into the parameter (menus.c mod_rings): the span it can move
+ * the value, in its source's colour; lf (0-1, -1 none) where the value is now, a dot on the slider in the first band's colour */
+static void cp_ro_cell(int k, const char *l, const char *t, float f, int bip, int list, uint16_t kcol, int32_t g,
+                       int nr, const uint16_t *rc, const float *rlo, const float *rhi, float lf)
 {   /* (FM1 Rack update 66, after Josh: sliders, not Phase 2's dials) the name, the value, then the knob's hairline slider and dot */
-    int32_t x0 = k * 60;
+    int32_t x0 = k * 60, i;
     const felucca_font_t *fo = g > 40 && text_w(&FONT_B, t) <= 54 ? &FONT_B : &FONT_T;
     cv_text(x0 + 3, 2, &FONT_T, l, mix565(kcol, K_DIM, 110 + (uint32_t)g * 145u / 256u));
     cv_text(x0 + 3, fo == &FONT_B ? 12 : 15, fo, t, g > 40 ? K_FG : mix565(K_FG, K_DIM, 160 + (uint32_t)g / 4u));
@@ -385,6 +388,15 @@ static void cp_ro_cell(int k, const char *l, const char *t, float f, int bip, in
         cv_rect(x0 + 3 + 25, 30, 1, 5, K_FAINT);   /* the centre of a two-way value */
     wv_idx = k;
     sl_line(x0 + 4, 31, 50, fm_clampf(f, 0.0f, 1.0f), kcol);
+    f = fm_clampf(f, 0.0f, 1.0f);
+    for (i = 0; i < nr; i++) {                 /* the bands: where each connection can take the value */
+        float lo = fm_clampf(f + rlo[i], 0.0f, 1.0f), hi = fm_clampf(f + rhi[i], 0.0f, 1.0f);
+        int32_t a = x0 + 4 + (int32_t)(lo * 50.0f), b = x0 + 4 + (int32_t)(hi * 50.0f);
+        if (b <= a) b = a + 1;
+        cv_rect(a, 35 + 3 * i, b - a, 2, mix565(rc[i], K_BG, 190u + (uint32_t)g / 4u));
+    }
+    if (nr && lf >= 0.0f)                      /* the value as the patch moves it now */
+        cv_rect(x0 + 3 + (int32_t)(fm_clampf(lf, 0.0f, 1.0f) * 50.0f), 30, 3, 3, rc[0]);
 }
 static void cp_ro_begin(void)
 {
@@ -424,7 +436,17 @@ static void cp_readouts(int pg, const ui_mod_t *m)
         l[q] = 0;
         while (text_w(&FONT_T, l) > 56 && q > 1) l[--q] = 0;
         fmt(p, v, t);
-        cp_ro_cell(k, l, t, frac(p, v), p->t == UT_BIP, p->t == UT_LIST || p->t == UT_INT, cp.scene == SC_CLOUDS ? K_C_CLOUDS : KNOB_C[k], g);
+        {
+            uint16_t rc[RING_N];
+            float rlo[RING_N], rhi[RING_N], lf = -1.0f;
+            int ei = pofs(pg) + pi, nr = p->mod && slot >= 0 ? mod_rings(slot, ei, rc, rlo, rhi) : 0;
+            if (nr && slot != RS_LFO) {
+                const float *live = rk_monitor(slot);
+                lf = frac(p, ei < 16 ? live[ei] : live[168 + ei - 16]);
+            }
+            cp_ro_cell(k, l, t, frac(p, v), p->t == UT_BIP, p->t == UT_LIST || p->t == UT_INT, cp.scene == SC_CLOUDS ? K_C_CLOUDS : KNOB_C[k], g,
+                       p->t == UT_LIST || p->t == UT_INT ? 0 : nr, rc, rlo, rhi, lf);
+        }
     }
     cp.pkey = key;
     cp_send(CP_RY, 40, cp.rh + CP_H);
