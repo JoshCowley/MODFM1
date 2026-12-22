@@ -46,8 +46,10 @@ wait 200
 tap FX
 wait 100
 tap FX
+wait 100
+tap FX
 wait 150
-said FX 2 REVERB OFF
+said FX 3 REVERB OFF
 shot t_fx2_off.png
 peakreset
 key w1 down 100

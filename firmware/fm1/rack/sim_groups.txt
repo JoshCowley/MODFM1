@@ -1,6 +1,6 @@
 # sim_groups (FM1 Rack update 64, after Phase 2 2.34): tap a button again = the next page of its GROUP; SELECT = the next page inside it.
 # Pauses between taps are longer than the 0.3 s double-tap window (a quicker second tap is a double tap: LFO = MATRIX, SEL / ARP = their toggles).
-# Page numbers (menus.c PG_*): 0 HOME, 2 SRC, 3 SHP, 4 MOD A, 5 MOD B, 6 FX 1, 7 FX 2, 8 AMP, 9 LFO, 10 MATRIX, 11 SEL, 12 GLO, 13 ARP, 14 OSC, 15 SEQ, 16 MSEQ.
+# Page numbers (menus.c PG_*): 0 HOME, 2 SRC, 3 SHP, 4 MOD A, 5 MOD B, 6 FX 1, 7 FX 2, 8 AMP, 9 LFO, 10 MATRIX, 11 SEL, 12 GLO, 13 ARP, 14 OSC, 15 SEQ, 16 MSEQ, 17 FX 3.
 wait 400
 expect page 0
 # ENV: AMP, then SHAPER, round
@@ -65,13 +65,16 @@ expect page 10
 tap HOME
 wait 450
 expect page 0
-# FX: FX 1, FX 2, round
+# FX: FX 1, FX 2, FX 3 (round 3: the rack's REVERB, page 17), round
 tap FX
 wait 450
 expect page 6
 tap FX
 wait 450
 expect page 7
+tap FX
+wait 450
+expect page 17
 tap FX
 wait 450
 expect page 6

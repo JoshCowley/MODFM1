@@ -158,6 +158,23 @@ static float dq_param(const ui_param_t *p, int16_t q)
     return p && (p->t == UT_LIST || p->t == UT_INT) ? (float)q : (float)q * 0.0001f;
 }
 
+/* Round 3 (22 Dec 2026): the FIXED RACK in a user slot (pad bit 2). The record keeps its two effect places: p[4] holds
+ * CHORUS's parameters, then the first of REVERB's; p[5] DELAY's, then the rest of REVERB's (7 + 9, 11 + 1 of 16 each).
+ * mod[4] and mod[5] say CHORUS and DELAY. A slot saved before the rack holds two free effects: each goes to its place in
+ * the rack (its routes with it), the rack's others at send 0; CLOUDS, not in the rack, is left out. */
+#define RACK_CHO 33
+#define RACK_DLY 31
+#define RACK_REV 32
+static int16_t *rev_q(upatch_t *u, int i)    /* where REVERB's parameter i is kept (0: no room) */
+{
+    const ui_mod_t *c = ui_mod(RACK_CHO), *d = ui_mod(RACK_DLY);
+    int nc = c ? c->nparams : 16, nd = d ? d->nparams : 16, at = nc + i;
+    if (at < 16) return &u->p[4][at];
+    at = nd + (at - 16);
+    return at < 16 ? &u->p[5][at] : 0;
+}
+static int rack_slot_of(int id) { return id == RACK_CHO ? RS_FX1 : id == RACK_DLY ? RS_FX2 : id == RACK_REV ? RS_FX3 : -1; }
+
 /* what is playing, as a user preset */
 static void snapshot(upatch_t *u, const char *name, int cat)
 {
@@ -169,13 +186,20 @@ static void snapshot(upatch_t *u, const char *name, int cat)
     u->cat = (uint8_t)cat;
     u->base = (uint8_t)(rc_patch.index < 0 ? 0 : rc_patch.index);
     u->mode = (uint8_t)rc_patch.mode;
-    u->pad = 3;                               /* (bit 1, update 66: its base is a number of the 45-preset bank; older slots hold the 77-preset bank's, see apply) */
+    u->pad = 7;                               /* (bit 1, update 66: its base is a number of the 45-preset bank; older slots hold the 77-preset bank's, see apply) */
     (void)0;                               /* (bit 0: saved with the knob layer, whose targets are its base preset's; older slots have 0) */
     for (s = 0; s < 6; s++) {
         const ui_mod_t *m = ui_mod(rc_patch.mod[s]);
         u->mod[s] = (uint8_t)rc_patch.mod[s];
         for (i = 0; m && i < m->nparams && i < 16; i++)
             u->p[s][i] = q_param(&m->p[i], rk_get_param(s, i));
+    }
+    {                                         /* (round 3) the rack's REVERB, after CHORUS's and DELAY's parameters */
+        const ui_mod_t *m = ui_mod(RACK_REV);
+        for (i = 0; m && i < m->nparams; i++) {
+            int16_t *q = rev_q(u, i);
+            if (q) *q = q_param(&m->p[i], rk_get_param(RS_FX3, i));
+        }
     }
     for (i = 0; i < UI_AMP.nparams && i < 24; i++)
         u->amp[i] = q_param(&UI_AMP.p[i], rk_get_param(RS_AMP, i));
@@ -206,7 +230,7 @@ static void apply(const upatch_t *u)
     rc_load(base < NPRESETS ? base : 0);
     if (!(u->pad & 1) || !(u->pad & 2))
         rk_clear_macro_targets();             /* a slot saved before the knob layer plays as it was saved, whatever its base gains later */
-    for (s = 0; s < 6; s++) {
+    for (s = 0; s < 4; s++) {
         const ui_mod_t *m = ui_mod(u->mod[s]);
         if (rc_patch.mod[s] != (int8_t)u->mod[s]) {
             rk_set_module(s, u->mod[s]);
@@ -216,13 +240,39 @@ static void apply(const upatch_t *u)
         for (i = 0; m && i < m->nparams && i < 16; i++)
             rk_set_param(s, i, dq_param(&m->p[i], u->p[s][i]));
     }
+    if (u->pad & 4) {                         /* (round 3) the rack, as saved: its three effects are the factory preset's modules already */
+        const ui_mod_t *c = ui_mod(RACK_CHO), *d = ui_mod(RACK_DLY), *r = ui_mod(RACK_REV);
+        for (i = 0; c && i < c->nparams && i < 16; i++) rk_set_param(RS_FX1, i, dq_param(&c->p[i], u->p[4][i]));
+        for (i = 0; d && i < d->nparams && i < 16; i++) rk_set_param(RS_FX2, i, dq_param(&d->p[i], u->p[5][i]));
+        for (i = 0; r && i < r->nparams; i++) {
+            int16_t *q = rev_q((upatch_t *)u, i);
+            if (q) rk_set_param(RS_FX3, i, dq_param(&r->p[i], *q));
+        }
+    } else {                                  /* a slot saved before the rack: its two effects to their places, the rack's others unheard */
+        rk_set_param(RS_FX1, 3, 0.0f);
+        rk_set_param(RS_FX2, 3, 0.0f);
+        rk_set_param(RS_FX3, 3, 0.0f);
+        for (s = 4; s < 6; s++) {
+            int at = rack_slot_of(u->mod[s]);   /* (CLOUDS, module 30: not in the rack, left out) */
+            const ui_mod_t *m = ui_mod(u->mod[s]);
+            if (at < 0 || !m) continue;
+            for (i = 0; i < m->nparams && i < 16; i++)
+                rk_set_param(at, i, dq_param(&m->p[i], u->p[s][i]));
+        }
+    }
     for (i = 0; i < UI_AMP.nparams && i < 24; i++)
         rc_set(RS_AMP, i, dq_param(&UI_AMP.p[i], u->amp[i]));
     for (i = 0; i < UI_LFO.nparams && i < 24; i++)
         rk_set_param(RS_LFO, i, dq_param(&UI_LFO.p[i], u->lfo[i]));
     rc_rings_fix();
-    for (i = 0; i < 18; i++)
-        rk_set_route(i, u->rsrc[i], u->rslot[i], u->rpar[i], dq_param(0, u->ramt[i]), u->rvia[i]);
+    for (i = 0; i < 18; i++) {
+        int sl = u->rslot[i];
+        if (!(u->pad & 4) && (sl == RS_FX1 || sl == RS_FX2)) {   /* (round 3) an older slot's route into an effect: to that effect's place in the rack */
+            sl = rack_slot_of(u->mod[sl]);
+            if (sl < 0) { rk_set_route(i, 0, 0, 0, 0.0f, 0); continue; }
+        }
+        rk_set_route(i, u->rsrc[i], sl, u->rpar[i], dq_param(0, u->ramt[i]), u->rvia[i]);
+    }
     for (i = 0; i < 4; i++) {
         rc_patch.macro[i] = (float)u->macro[i] / 250.0f;
         rk_set_macro(i, rc_patch.macro[i]);

@@ -521,7 +521,7 @@ static int pic_scene(int pg)
             return -1;
         return pg == PG_AMP ? SC_AMP : SC_LFO;
     }
-    if (pg < PG_SRC || pg > PG_FX2)
+    if (!is_slot_pg(pg))
         return -1;
     m = page_mod(pg);
     if (!m || mn.pick || is_mod_sub(pg))

@@ -619,7 +619,7 @@ static uint32_t page_leds(void)
     case PG_SRC: case PG_OSC: return 1u << B_EDIT;
     case PG_SHP: case PG_AMP: return 1u << B_ENV;
     case PG_MODA: case PG_MODB: case PG_LFO: return 1u << B_LFO;
-    case PG_FX1: case PG_FX2: return 1u << B_FX;
+    case PG_FX1: case PG_FX2: case PG_FX3: return 1u << B_FX;
     case PG_ARP: return 1u << B_ARP;
     case PG_MATRIX: return 1u << B_LFO;
     case PG_SEL: return 1u << B_SEL;

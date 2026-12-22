@@ -52,14 +52,12 @@ wait 1200
 shot tides.png
 peakreset
 tap FX
-turn ALGO 1
-turn ALGO -1
-tap FX
+turn ALGO -100
 wait 400
 key w7 down 100
 wait 300
 expect peak_db_min -40
-said EMPTIED FX 1
+said CHORUS SEND OFF
 shot delay.png
 key w7 up
 tap SAVE

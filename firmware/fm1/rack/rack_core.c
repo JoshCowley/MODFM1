@@ -33,6 +33,7 @@ void rk_set_legato(int on);
 void rk_set_vintage(float v);
 void rk_set_fx_bypass(int slot, int off);
 int rk_fx_bypass(int slot);
+int rk_fx_active(int slot);
 void rk_set_ext_slew(int i, float s);
 void rk_set_ext(int i, float v);
 void rk_set_tune(int note, float semis);
@@ -59,7 +60,7 @@ typedef struct { const char *name, *cat; uint16_t at, len; uint8_t voices, mode;
 typedef struct { uint8_t param; int8_t lo, hi; } rk_meta_t;   /* (update 62: bytes; every range is a whole number and its span is hi - lo) */
 #include "presets.h"
 
-enum { RS_SRC, RS_SHP, RS_MODA, RS_MODB, RS_FX1, RS_FX2, RS_AMP, RS_GLO, RS_LFO, RS_N };
+enum { RS_SRC, RS_SHP, RS_MODA, RS_MODB, RS_FX1, RS_FX2, RS_AMP, RS_GLO, RS_LFO, RS_FX3, RS_N };   /* RS_FX3: the rack's reverb (round 3) */
 enum { RVM_POLY, RVM_MONO, RVM_LEGATO, RVM_UNI2, RVM_UNI4 };
 #define RC_MAXV 6
 
@@ -142,7 +143,7 @@ static void rc_load(int k)
     if (k > 0)
         rc_run(PRESET_OPS + p->at, p->len);
     for (s = 0; s < RS_N; s++)               /* each module's ranges (slots 6-8: the slot's own) */
-        rc_meta(s, s >= RS_AMP ? 100 + s : rc_patch.mod[s]);
+        rc_meta(s, s >= RS_AMP && s != RS_FX3 ? 100 + s : rc_patch.mod[s]);
     rc_rings_fix();
     rk_fm1_fit();                            /* the big buffers sized to this preset: the room left goes to voices */
     rc_patch.mode = p->mode;

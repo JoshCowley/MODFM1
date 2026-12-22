@@ -255,10 +255,12 @@ static const float *home_frame(uint32_t dt)
         if (mon[16 + i] > env) env = mon[16 + i];
     /* the path */
     h2.ns = 0;
-    for (i = 0; i < 4; i++) {                 /* (FM1 Rack: the four slots of the path, as loaded: SRC, SHP (Rings or the filter), FX 1, FX 2) */
+    for (i = 0; i < 5; i++) {                 /* (FM1 Rack: the slots of the path, as loaded: SRC, SHP (Rings or the filter); round 3: the rack's CHORUS, DELAY, REVERB when heard) */
         h2_t *s;
-        int slot = i == 0 ? RS_SRC : i == 1 ? RS_SHP : i == 2 ? RS_FX1 : RS_FX2, id = rc_patch.mod[slot], hi;
+        int slot = i == 0 ? RS_SRC : i == 1 ? RS_SHP : i == 2 ? RS_FX1 : i == 3 ? RS_FX2 : RS_FX3, id = rc_patch.mod[slot], hi;
         if (!id)
+            continue;
+        if (i >= 2 && !rk_fx_active(slot))
             continue;
         hi = id == 1 ? HI_PLAITS : id == 2 ? HI_BRAIDS : id == 10 ? HI_RINGS : id == 12 ? HI_FILTER : id == 31 ? HI_DELAY : id == 32 ? HI_REVERB : id == 33 ? HI_CHORUS : -1;
         if (hi < 0)
@@ -273,7 +275,7 @@ static const float *home_frame(uint32_t dt)
             s->p = (uint8_t)(fm_clampf(rk_eff_param(slot, 2), 0.0f, 1.0f) * 255.0f);
             s->q = (uint8_t)(rk_get_param(slot, 0) + 0.5f);
         }
-        s->flag = (uint8_t)((rk_fm1_status(4) >> slot & 1) ? 1 : 0) | (uint8_t)((slot == RS_FX1 || slot == RS_FX2) && rk_fx_bypass(slot) ? 2 : 0);
+        s->flag = (uint8_t)((rk_fm1_status(4) >> slot & 1) ? 1 : 0) | (uint8_t)(is_fx_slot(slot) && rk_fx_bypass(slot) ? 2 : 0);
         if (hi == HI_REVERB || hi == HI_DELAY || hi == HI_CHORUS) {
             int bp = s->flag & 2;
             float mix;
@@ -379,7 +381,7 @@ static const float *home_frame(uint32_t dt)
         }
     if (ti[6] >= 0)
         for (i = 0; i < h2.ns; i++)
-            if (h2.st[i].hi == HI_FILTER || h2.st[i].hi == HI_BRAIDS || h2.st[i].slot == RS_FX1 || h2.st[i].slot == RS_FX2)
+            if (h2.st[i].hi == HI_FILTER || h2.st[i].hi == HI_BRAIDS || is_fx_slot(h2.st[i].slot))
                 h2_feed(ti[6], i);
     /* the knob layer's tile moves when a knob was turned lately (cp_ro_act) */
     if (ti[5] >= 0) {
@@ -427,7 +429,7 @@ static const float *home_frame(uint32_t dt)
         int x0 = (240 - (h2.ns * H_TW + (h2.ns > 1 ? h2.ns - 1 : 0) * H_TG)) / 2, j = h2.ns;
         for (i = 0; i < h2.ns; i++) {
             h2.st[i].x = (int16_t)(x0 + i * (H_TW + H_TG));
-            if (j == h2.ns && (h2.st[i].slot == RS_FX1 || h2.st[i].slot == RS_FX2)) j = i;
+            if (j == h2.ns && is_fx_slot(h2.st[i].slot)) j = i;
         }
         h2.jx = (int16_t)(j < h2.ns ? h2.st[j].x - H_TG / 2 : h2.ns ? h2.st[h2.ns - 1].x + H_TW + H_TG / 2 : 120);
     }

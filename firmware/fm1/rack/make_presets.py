@@ -30,6 +30,8 @@ KEYLEN = {"set_module": 1, "set_param": 2, "set_meta": 2, "set_route": 1, "set_m
 CATS = ["INIT", "BASS", "LEAD", "PAD", "KEYS", "FX", "OTHER"]
 
 
+MOD_SLOTS = (0, 1, 2, 3, 4, 5, 9)   # the module slots (round 3: 9 is FX 3, the rack's reverb; 6-8 are AMP, GLO, LFO)
+
 def final_state(calls):
     st = {}
     for c in calls:
@@ -88,7 +90,7 @@ def meta_table(data):
             if c[0] == "set_module":
                 mods[c[1]] = c[2]
             elif c[0] == "set_meta":
-                key = 100 + c[1] if c[1] >= 6 else mods.get(c[1], 0)
+                key = mods.get(c[1], 0) if c[1] in MOD_SLOTS else 100 + c[1]
                 v = tuple(c[3:6])
                 if tab.setdefault(key, {}).setdefault(c[2], v) != v:
                     raise SystemExit(f"make_presets: {key} param {c[2]} has two ranges")
@@ -139,7 +141,7 @@ def macro_test_header(init):
     p = json.loads(f.read_text())[0]
     st = {k: c for k, c in final_state(p["calls"]).items() if c[0] != "set_meta"}
     mods = {c[1]: c[2] for c in p["calls"] if c[0] == "set_module"}
-    ops = [["set_module", s, mods.get(s, 0)] for s in range(6)] + [c for k, c in st.items() if c[0] != "set_module" and init.get(k) != c]
+    ops = [["set_module", s, mods.get(s, 0)] for s in MOD_SLOTS] + [c for k, c in st.items() if c[0] != "set_module" and init.get(k) != c]
     n = len(FLOATS)
     blob = b"".join(pack(c) for c in ops)
     if len(FLOATS) != n:
@@ -186,7 +188,7 @@ def main():
             ops = list(st.values())
         else:
             mods = {c[1]: c[2] for c in p["calls"] if c[0] == "set_module"}
-            ops = [["set_module", s, mods.get(s, 0)] for s in range(6)]
+            ops = [["set_module", s, mods.get(s, 0)] for s in MOD_SLOTS]
             ops += [c for k, c in st.items() if c[0] != "set_module" and init.get(k) != c]
             missing = [k for k in init if k not in st and k[0] not in ("set_module", "set_meta")]
             if missing:
