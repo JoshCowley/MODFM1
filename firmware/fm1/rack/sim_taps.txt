@@ -3482,10 +3482,10 @@ peakreset
 wait 400
 expect peak_db_max -60
 # ---- sustained presets
-# preset 18 VIBES
+# preset 13 VIBES
 tap HOME
 wait 300
-turn PRESET 18
+turn PRESET 13
 wait 800
 key w1 down 100
 wait 6
@@ -4035,7 +4035,7 @@ turn K1 -1
 wait 200
 tap HOME
 wait 300
-# preset 27 VCF BASS
+# preset 22 VCF BASS
 tap HOME
 wait 300
 turn PRESET 9
@@ -4588,7 +4588,7 @@ turn K1 -1
 wait 200
 tap HOME
 wait 300
-# preset 33 CHORD PAD
+# preset 28 CHORD PAD
 tap HOME
 wait 300
 turn PRESET 6
@@ -5141,7 +5141,7 @@ turn K1 -1
 wait 200
 tap HOME
 wait 300
-# preset 35 PD PAD
+# preset 30 PD PAD
 tap HOME
 wait 300
 turn PRESET 2
@@ -5694,10 +5694,10 @@ turn K1 -1
 wait 200
 tap HOME
 wait 300
-# preset 37 FM LEAD
+# preset 36 FM LEAD
 tap HOME
 wait 300
-turn PRESET 2
+turn PRESET 6
 wait 800
 key w1 down 100
 wait 6
@@ -6247,7 +6247,7 @@ turn K1 -1
 wait 200
 tap HOME
 wait 300
-# preset 44 RANDOM BELLS
+# preset 43 RANDOM BELLS
 tap HOME
 wait 300
 turn PRESET 7
@@ -6800,7 +6800,7 @@ turn K1 -1
 wait 200
 tap HOME
 wait 300
-# preset 45 GHOST VOICE
+# preset 44 GHOST VOICE
 tap HOME
 wait 300
 turn PRESET 1
@@ -7356,7 +7356,7 @@ wait 300
 # preset 4 CLAV
 tap HOME
 wait 300
-turn PRESET 5
+turn PRESET 6
 wait 800
 key w1 down 100
 wait 6
@@ -7906,10 +7906,10 @@ turn K1 -1
 wait 200
 tap HOME
 wait 300
-# preset 24 DX BASS
+# preset 19 DX BASS
 tap HOME
 wait 300
-turn PRESET 20
+turn PRESET 15
 wait 800
 key w1 down 100
 wait 6
@@ -8459,7 +8459,7 @@ turn K1 -1
 wait 200
 tap HOME
 wait 300
-# preset 25 RUBBER BASS
+# preset 20 RUBBER BASS
 tap HOME
 wait 300
 turn PRESET 1
@@ -9012,10 +9012,10 @@ turn K1 -1
 wait 200
 tap HOME
 wait 300
-# preset 30 CHIP BASS
+# preset 24 CHIP BASS
 tap HOME
 wait 300
-turn PRESET 5
+turn PRESET 4
 wait 800
 key w1 down 100
 wait 6
@@ -9565,10 +9565,10 @@ turn K1 -1
 wait 200
 tap HOME
 wait 300
-# preset 6 DRAWBARS
+# preset 5 DRAWBARS
 tap HOME
 wait 300
-turn PRESET 22
+turn PRESET 27
 wait 800
 key w1 down 100
 wait 6
@@ -10118,10 +10118,10 @@ turn K1 -1
 wait 200
 tap HOME
 wait 300
-# preset 15 PIZZICATO
+# preset 10 PIZZICATO
 tap HOME
 wait 300
-turn PRESET 9
+turn PRESET 5
 wait 800
 key w1 down 100
 wait 6
@@ -10675,7 +10675,7 @@ wait 300
 # preset 2 SOFT TINE
 tap HOME
 wait 300
-turn PRESET 33
+turn PRESET 38
 wait 800
 tap SEL
 wait 500
@@ -11401,10 +11401,10 @@ turn K4 -40
 wait 300
 tap HOME
 wait 300
-# preset 33 CHORD PAD
+# preset 28 CHORD PAD
 tap HOME
 wait 300
-turn PRESET -15
+turn PRESET -20
 wait 800
 tap SEL
 wait 500
@@ -12110,10 +12110,10 @@ turn K4 -40
 wait 300
 tap HOME
 wait 300
-# preset 6 DRAWBARS
+# preset 5 DRAWBARS
 tap HOME
 wait 300
-turn PRESET 19
+turn PRESET 23
 wait 800
 tap SEL
 wait 500
@@ -12822,7 +12822,7 @@ wait 300
 # ---- lost note-offs (host-only: ghost, dropoffs). A key-up the queue refuses is sent again; a gate nothing counts is ended
 tap HOME
 wait 300
-turn PRESET -4
+turn PRESET -3
 wait 800
 dropoffs 1
 key w5 down 100

@@ -95,7 +95,7 @@ wait 400
 said COPIED TO U02
 shot copied.png
 tap HOME
-turn PRESET -1
+turn PRESET -2
 wait 600
 shot user.png
 reboot

@@ -1,7 +1,7 @@
 # the "said" lines read the screen-reader log: run with FM1B_SAID_LOG=FILE (run_sims.py sets it)
 peakreset
 wait 400
-turn PRESET 31
+turn PRESET 27
 wait 1500
 key w1 down 100
 key w5 down 100
@@ -150,7 +150,7 @@ shot m_library.png
 peakreset
 tap HOME
 wait 400
-turn PRESET 7
+turn PRESET 10
 wait 1500
 press FX
 wait 800

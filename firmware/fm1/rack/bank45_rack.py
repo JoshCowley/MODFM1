@@ -422,6 +422,7 @@ def bank(pool):
            ("WHISPER", "A narrower, ghostlier band.", "SHP.CUTOFF .3 0 1 L; SHP.RESO .4 .2 1 L; AMP.ATTACK .2 .5 1 L"),
            ("HAUNT", "The echo and shimmer take over.", "FX 1.FEEDBACK .45 .3 1 L; FX 2.SHIMMER .5 0 1 L; FX 2.MIX .3 .2 1 L"),
            ("WARP", "Tape warp and a scattered pitch.", "FX 1.WOW .5 0 1 L; ROW @1 .06 .5 1 SL; SHP.DRIVE .3 .6 1 SL")]))
+    L = put_signature(L) if SIGNATURE_ON else L
     return [liven(q) for q in L] if LIVEN else L
 
 
@@ -440,6 +441,7 @@ def bank(pool):
 # A preset that already has a modulator at work keeps it, and gets only the rest of its rule. A row whose amount is 0 (a knob's to
 # raise) is not at work.
 LIVEN = True
+SIGNATURE_ON = True   # (round 5: the signature presets in place of near-duplicates; False gives round 4's bank)
 LEAD_TD = ("AR", 0.0, 0.5, 0.6, 0.5, "MID")   # Tides for the vibrato that waits: AR rises while the key is held (about 3 s to full) and stays;
 # its TIDE+ output (unipolar: 0 at the note) gates the vibrato. (TIDES, bipolar, is -1 at the note: the vibrato would start full.)
 
@@ -526,3 +528,36 @@ def liven(q):
     else:
         _row(q, "RANDOM", tone, 0.05)
     return q
+
+
+# ===================================================================================================== ROUND 5 (22 Dec 2026)
+# The 9 signature presets (signature.py) join the bank. Each takes the place of a preset that measured as a near-duplicate of another
+# in its category (the distance between their spectra and how they move, rendered on round 4's phrases; work file r5/sim.py), so
+# the bank stays at 45 and every sound in it is a different one. KEYS had 23 of 45 and PAD 5, so pads take keys' places. A new preset
+# goes at the end of its category; LIVEN then runs on it like any other.
+SIGNATURE = {           # out: (in, the preset it was closest to); none of the out-going is one the simulator scripts use
+    "FELT KEYS": ("SILK STRINGS", "PIZZICATO"),
+    "TOY PIANO": ("TERRAFORM", "MUSIC BOX"),
+    "WEST PLUCK": ("INVERSIA", "VIBES"),
+    "MBIRA": ("MODAL BLOOM", "FM GLASS"),
+    "SYNTH PLUCK": ("CHIP SPARK", "DX BELL"),
+    "SWARM": ("SWARM HEAVEN", "STRING MACH"),
+    "KOTO": ("TALK GRID", "KS PLUCK"),
+    "YOI BASS": ("PHASE BASS", "DX BASS"),
+    "GAMELAN": ("PHASE QUAKE", "KALIMBA"),
+}
+
+
+def put_signature(L):
+    from signature import signature
+    new = {q["name"]: q for q in signature()}
+    names = [q["name"] for q in L]
+    for out, (inn, _) in SIGNATURE.items():
+        if out not in names or inn not in new:
+            raise SystemExit(f"bank45_rack: signature swap {out} -> {inn}: not found")
+    L = [q for q in L if q["name"] not in SIGNATURE]
+    for out, (inn, _) in SIGNATURE.items():
+        q = new[inn]
+        last = max((i for i, x in enumerate(L) if x["cat"] == q["cat"]), default=len(L) - 1)
+        L.insert(last + 1, q)
+    return L

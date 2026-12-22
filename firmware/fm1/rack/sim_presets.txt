@@ -1,6 +1,6 @@
 peakreset
 wait 400
-turn PRESET 36
+turn PRESET 35
 wait 600
 key w1 down 100
 key w3 down 100
@@ -12,7 +12,7 @@ peakreset
 key w1 up
 key w3 up
 key w5 up
-turn PRESET 29
+turn PRESET 25
 wait 600
 key w1 down 100
 key w5 down 100
@@ -22,7 +22,7 @@ shot p_bounce.png
 peakreset
 key w1 up
 key w5 up
-turn PRESET -42
+turn PRESET -44
 wait 600
 key w1 down 100
 wait 700
@@ -30,7 +30,7 @@ expect peak_db_min -40
 shot p_analog.png
 peakreset
 key w1 up
-turn PRESET 4
+turn PRESET 6
 wait 600
 key w1 down 100
 wait 700

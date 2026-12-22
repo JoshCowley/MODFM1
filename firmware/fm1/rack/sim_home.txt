@@ -1,6 +1,6 @@
 peakreset
 wait 400
-turn PRESET 52
+turn PRESET 5
 wait 1500
 key w5 down 100
 key w9 down 100

@@ -1,6 +1,6 @@
 # the "said" lines read the screen-reader log: run with FM1B_SAID_LOG=FILE (run_sims.py sets it)
 wait 400
-turn PRESET 10
+turn PRESET 8
 wait 1500
 tap EDIT
 wait 400
