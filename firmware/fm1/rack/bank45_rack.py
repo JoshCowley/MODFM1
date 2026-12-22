@@ -140,7 +140,7 @@ def bank(pool):
            ("SUSTAIN", "Short, damped notes to long rings.", "SRC.MORPH .4 0 1 L; AMP.RELEASE .4 .2 1 S; AMP.SUSTAIN .3 .5 1 L"),
            ("ROOM", "The hall opens; long tails at the top.", "FX 1.MIX .4 0 1 L; FX 1.SIZE .2 .3 1 L; FX 1.PRE .3 .5 1 L"),
            ("DETUNE", "A honky-tonk spread, then a wobbling, worn upright.", "AMP.SPREAD .4 0 1 L; ROW @1 .03 .4 1 SL; ROW @2 .05 .8 1 SL")]))
-    a(P("CH DRAWBAR", "DRAWBARS", "KEYS", kind="chords", slots={"FX1": ("CHORUS", CHO(0.4, "VIBRATO", 0.2, 0.4, 0.7)), "FX2": ("REVERB", REV("PLATE", size=0.45, mix=0.15))},
+    a(P("CH DRAWBAR", "DRAWBARS", "KEYS", kind="chords", slots={"FX1": ("CHORUS", CHO(0.4, "VIBRATO", 0.2, 0.4, 0.0)), "FX2": ("REVERB", REV("PLATE", size=0.45, mix=0.15))},   # (round 2: WIDTH 0.7 -> 0, as VIBES)
         edit={"SRC": {"AUX MIX": 1.0}}, rows=[["LFO 1", "PAN", 0.0]], lfo={"SHAPE 1": "SINE", "RATE 1": 0.2},
         summary="A drawbar organ from Plaits' additive model, a vibrato-chorus rotor and a plate.",
         k=[("DRAWBAR", "From a flute stop through full drawbars to a bright, buzzing top.", "SRC.HARMO .3 0 1 L; SRC.TIMBRE .3 0 1 L; SRC.MORPH .3 .5 1 L"),
@@ -228,6 +228,7 @@ def bank(pool):
            ("ROOM", "The room grows and the bars ring longer.", "FX 1.MIX .3 0 1 L; FX 1.SIZE .2 .3 1 L; SRC.MORPH .3 .2 1 L"),
            ("ROLL", "A tremolo roll at 1/16, then an S&H flutter.", "ROW @1 .6 .2 1 L; LFO.RATE 2 .3 .6 1 SL; SHP.RESO .3 .7 1 SL")]))
     a(P("CH VIBES", "VIBES", "KEYS", kind="chords", rows=[["LFO 1", "AMP.LEVEL", 0.0], RND], lfo={"SHAPE 1": "SINE", "RATE 1": 0.4},
+        edit={"FX1": {"WIDTH": 0.0}},   # (round 2: a vibraphone's motor is one sound; the vibrato's two sides swinging apart left the left and right unrelated, hollow in mono)
         summary="Jazz vibes: a 2-op FM bar, the motor's tremolo on K2, chorus and a hall.",
         k=[("MALLET", "Soft at 0, a hard strike at the top.", "SRC.TIMBRE .35 0 1 L; SRC.ENV>TIMB .3 .2 1 L; AMP.VEL AMT .2 .3 1 L"),
            ("MOTOR", "The motor's tremolo, slow to fast.", "ROW @1 .5 0 1 L; LFO.RATE 1 .5 .2 1 L; AMP.SPREAD .3 .3 1 L"),
