@@ -422,4 +422,107 @@ def bank(pool):
            ("WHISPER", "A narrower, ghostlier band.", "SHP.CUTOFF .3 0 1 L; SHP.RESO .4 .2 1 L; AMP.ATTACK .2 .5 1 L"),
            ("HAUNT", "The echo and shimmer take over.", "FX 1.FEEDBACK .45 .3 1 L; FX 2.SHIMMER .5 0 1 L; FX 2.MIX .3 .2 1 L"),
            ("WARP", "Tape warp and a scattered pitch.", "FX 1.WOW .5 0 1 L; ROW @1 .06 .5 1 SL; SHP.DRIVE .3 .6 1 SL")]))
-    return L
+    return [liven(q) for q in L] if LIVEN else L
+
+
+# ===================================================================================================== ROUND 4 (22 Dec 2026)
+# Josh picked three of the 18 signature presets as the direction for the banks: SILK STRINGS and PHASE BASS (this firmware) and HALO
+# LEAD (FM1 Phase 2). What the three share, and most of this bank lacked, is one living connection that moves the sound while it is
+# played, before any knob is touched, and tidy effects. LIVEN applies those rules to every preset here, on top of what it was.
+#   BASS  (PHASE BASS): a Peaks envelope struck by each note bends the tone open and lets it fall back; velocity on the filter's
+#         envelope; the reverb's low cut high, so the low end stays dry.
+#   LEAD  (HALO LEAD): the vibrato waits: Tides, struck by each note, fades the vibrato in after the attack (a lead's own vibrato
+#         row is gated by it, or LFO 2 gives one); a little glide; the delay ducked; the reverb with pre-delay and a low cut.
+#   PAD   (SILK STRINGS): a slow Peaks LFO swings the tone like an ensemble, each note a little of its own (RANDOM); wide; the
+#         reverb with pre-delay and a low cut.
+#   KEYS  (plucks, bells, keys; poly, so per voice): each voice's own envelope brightens its strike, a little RANDOM per note.
+#   FX    textures keep their own motion; a little RANDOM per note.
+# A preset that already has a modulator at work keeps it, and gets only the rest of its rule. A row whose amount is 0 (a knob's to
+# raise) is not at work.
+LIVEN = True
+LEAD_TD = ("AR", 0.0, 0.5, 0.6, 0.5, "MID")   # Tides for the vibrato that waits: AR rises while the key is held (about 3 s to full) and stays;
+# its TIDE+ output (unipolar: 0 at the note) gates the vibrato. (TIDES, bipolar, is -1 at the note: the vibrato would start full.)
+
+
+def _tone_dest(q):
+    if q["slots"].get("SHP") == "RINGS" and q["cat"] == "KEYS":
+        return "SHP.BRIGHT"
+    return {"BRAIDS": "SRC.TIMBRE", "PLAITS": "SRC.TIMBRE"}.get(q["slots"].get("SRC"), "SHP.CUTOFF")
+
+
+def _alive(q):
+    return any(r[0][:2] in ("A ", "B ") and abs(r[2]) > 0.001 for r in q["matrix"])
+
+
+def _mod(q, want, p):
+    """a slot holding the modulator wanted (already there, or put in a free slot): its letter, or None"""
+    for sid in ("MODA", "MODB"):
+        if q["slots"].get(sid) == want:
+            return sid[-1]
+    for sid in ("MODA", "MODB"):
+        if not q["slots"].get(sid):
+            q["slots"][sid] = want
+            q["p"][sid] = p
+            return sid[-1]
+    return None
+
+
+def _fx(q, mod):
+    for sid in ("FX1", "FX2"):
+        if q["slots"].get(sid) == mod:
+            return q["p"].setdefault(sid, {})
+    return None
+
+
+def _row(q, *r):
+    if len(q["matrix"]) < 12 and not any(x[0] == r[0] and x[1] == r[1] and abs(x[2]) > 0.001 for x in q["matrix"]):
+        q["matrix"].append(list(r))
+
+
+def liven(q):
+    kind = {"BASS": "bass", "LEAD": "lead", "PAD": "pad", "FX": "fx"}.get(q["cat"], "keys")
+    tone, alive = _tone_dest(q), _alive(q)
+    rev, dly = _fx(q, "REVERB"), _fx(q, "DELAY")
+    amp = q["amp"]
+    if kind == "bass":
+        if not alive:
+            m = _mod(q, "PEAKS", PK(0.03, 0.3, "ENV")) if q["slots"].get("MODA") != "PEAKS" or q["p"].get("MODA", {}).get("FUNC") == "ENV" else None
+            if m:
+                _row(q, f"{m} PEAKS", tone, 0.2)
+        if q["slots"].get("SHP") == "FILTER":
+            _row(q, "VELO", "SHP.ENV AMT", 0.15)
+        if amp.get("MODE") == "LEGATO":
+            amp.setdefault("GLIDE", 0.05)
+        if rev: rev["LO CUT"] = max(rev.get("LO CUT", 0.0), 0.75)
+        if dly: dly["DUCK"] = max(dly.get("DUCK", 0.0), 0.5)
+    elif kind == "lead":
+        m = _mod(q, "TIDES", TD(*LEAD_TD))
+        if m:
+            vib = [r for r in q["matrix"] if r[1] == "PITCH" and r[0].startswith("LFO") and abs(r[2]) > 0.001 and (len(r) < 4 or r[3] in ("—", None))]
+            if vib:
+                r = vib[0]
+                r[2] = r[2] * 1.2
+                if len(r) < 4: r.append(f"{m} TIDE+")
+                else: r[3] = f"{m} TIDE+"
+            else:
+                _row(q, "LFO 2", "PITCH", 0.012, f"{m} TIDE+")
+                q["lfo"].update({"RATE 2": 0.75, "SHAPE 2": "SINE", "SYNC 2": "FREE"})
+        amp["GLIDE"] = max(amp.get("GLIDE", 0.0), 0.1)
+        if dly: dly["DUCK"] = max(dly.get("DUCK", 0.0), 0.55)
+        if rev: rev["PRE"] = max(rev.get("PRE", 0.0), 0.3); rev["LO CUT"] = max(rev.get("LO CUT", 0.0), 0.45)
+    elif kind == "pad":
+        if not alive:
+            m = _mod(q, "PEAKS", PK(0.18, 0.35, "LFO"))
+            if m:
+                _row(q, f"{m} PEAKS", "SRC.MORPH" if q["slots"].get("SRC") == "PLAITS" else tone, 0.15)
+        _row(q, "RANDOM", tone, 0.06)
+        amp["SPREAD"] = max(amp.get("SPREAD", 0.0), 0.8)
+        if rev: rev["PRE"] = max(rev.get("PRE", 0.0), 0.28); rev["LO CUT"] = max(rev.get("LO CUT", 0.0), 0.45)
+    elif kind == "keys":
+        _row(q, "AMP ENV", tone, 0.08)
+        _row(q, "RANDOM", tone, 0.04)
+        if rev: rev["LO CUT"] = max(rev.get("LO CUT", 0.0), 0.45)
+        if dly: dly["DUCK"] = max(dly.get("DUCK", 0.0), 0.5)
+    else:
+        _row(q, "RANDOM", tone, 0.05)
+    return q
