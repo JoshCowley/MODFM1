@@ -185,7 +185,7 @@ def bank(pool):
            ("SPACE", "Echo and hall grow; at the top the echo runs on.", "FX 1.MIX .4 0 1 L; FX 2.MIX .3 0 1 L; FX 1.FEEDBACK .45 .6 1 SL"),
            ("SNAP", "A harder snap, then a crushed edge.", "SHP.DAMPING -.3 .3 1 L; SRC.SIGN .4 .6 1 SL; ROW @1 .05 .75 1 SL; SHP.STRUCT .3 .5 1 L")]))
     a(P("CH HARP", "SYMPATHY", "KEYS", kind="chords", move="medium", voices=4, slots={"FX1": ("REVERB", REV("HALL", size=0.75, mix=0.25))},
-        edit={"SHP": {"MODEL": "SYMPATH", "FINE": -0.1}}, rows=[RND], summary="A harp-sitar: Braids' pluck into Rings' sympathetic strings, which ring on round each note. Check Rings' tuning.",
+        edit={"SHP": {"MODEL": "SYMPATH", "FINE": 0.0}}, rows=[RND], summary="A harp-sitar: Braids' pluck into Rings' sympathetic strings, which ring on round each note.",
         k=[("STRINGS", "Fewer, darker strings at 0, a bright ringing cloud at the top.", "SHP.STRUCT .3 0 1 L; SHP.BRIGHT .3 0 1 L; SHP.POSITION .3 .5 1 L"),
            ("RING", "Short to long rings.", "SHP.DAMPING .4 0 1 L; AMP.RELEASE .3 .2 1 S; SRC.AD DEC .3 .3 1 L"),
            ("HALL", "The hall opens.", "FX 1.MIX .4 0 1 L; FX 1.SIZE .2 .3 1 L; FX 1.PRE .3 .5 1 L"),
@@ -358,6 +358,7 @@ def bank(pool):
            ("SPACE", "Echo and hall grow.", "FX 1.MIX .4 0 1 L; FX 1.FEEDBACK .4 .5 1 SL; FX 2.MIX .3 0 1 L"),
            ("BITE", "Drive and a harder edge.", "SHP.DRIVE .5 0 1 L; SHP.RESO .3 .3 1 L; SRC.HARMO .2 .2 1 L")]))
     a(P("LD WHISTLE", "FM LEAD", "LEAD", mode="LEGATO", move="medium", slots={"FX1": ("DELAY", DLY("1/4", fb=0.3, mix=0.18)), "FX2": ("REVERB", REV("PLATE", size=0.5, mix=0.15))},
+        edit={"SRC": {"HARMO": 0.43}},   # (round 10: 0.5 sat on Plaits' 2.02 step, a sharp, beating octave; 0.43 measured closest to in tune, within 5 cents)
         rows=[["LFO 3", "PITCH", 0.0]], lfo={"SHAPE 3": "SINE", "RATE 3": 0.5},
         summary="The bright FM solo: Plaits' 2-op, a delayed vibrato, an echo and a plate.",
         k=[("INDEX", "Soft at 0, bright at the top.", "SRC.TIMBRE .4 0 1 L; SRC.ENV>TIMB .3 .2 1 L; SRC.HARMO .2 .5 1 L"),
@@ -365,7 +366,7 @@ def bank(pool):
            ("SPACE", "Echo and plate grow.", "FX 1.MIX .4 0 1 L; FX 2.MIX .3 0 1 L; FX 1.FEEDBACK .4 .6 1 SL"),
            ("SCREAM", "A screaming feedback lead at the top.", "SRC.MORPH .5 0 1 L; SRC.ENV>FM .3 .6 1 SL; AMP.VEL AMT .2 .3 1 L")]))
     a(P("LD SQUARE", "DUO LEAD", "LEAD", mode="LEGATO", slots={"FX2": ("REVERB", REV("HALL", size=0.65, mix=0.18))},
-        edit={"SRC": {"MODEL": "PAIR VA", "HARMO": 0.3, "TIMBRE": 0.4, "MORPH": 0.2}}, rows=[["LFO 3", "PITCH", 0.0]], lfo={"SHAPE 3": "SINE", "RATE 3": 0.5},
+        edit={"SRC": {"MODEL": "PAIR VA", "HARMO": 0.35, "TIMBRE": 0.4, "MORPH": 0.2}}, rows=[["LFO 3", "PITCH", 0.0]], lfo={"SHAPE 3": "SINE", "RATE 3": 0.5},
         summary="A warm two-oscillator lead from Plaits' paired VA, an echo and a hall.",
         k=[("DETUNE", "Two oscillators drift apart.", "SRC.HARMO .3 0 1 L; SRC.TIMBRE .3 0 1 L; SHP.CUTOFF .2 .3 1 L"),
            ("VIBRATO", "A vibrato fades in.", "ROW @1 .03 0 1 L; LFO.RATE 3 .3 .4 1 L; AMP.GLIDE .3 .5 1 L"),
@@ -393,8 +394,8 @@ def bank(pool):
            ("PATH", "The path wanders further and faster.", "ROW @1 .4 0 1 L; ROW @2 .4 .2 1 L; MOD A.FREQ .3 .4 1 L; MOD B.K1 .3 .5 1 L"),
            ("HALL", "The hall grows.", "FX 2.MIX .3 0 1 L; FX 2.SIZE .2 .3 1 L; AMP.RELEASE .3 .4 1 S"),
            ("ROUGH", "Chorus feedback, then a scattered pitch.", "FX 1.FEEDBACK .5 .3 1 L; ROW @3 .05 .6 1 SL; FX 1.DEPTH .3 .4 1 L")]))
-    a(P("FX RESONATOR", "SITAR DRONE", "FX", move="medium", voices=4, rows=[RND],
-        summary="A sitar-like drone under a melody: Plaits' gated FM exciting Rings' strings, a slow Tides loop on the bridge. Check Rings' tuning.",
+    a(P("FX RESONATOR", "SITAR DRONE", "FX", move="medium", voices=4, rows=[RND], edit={"SRC": {"HARMO": 0.4266}},   # (round 10: the exciter on the 2:1 step; it sat on a tritone)
+        summary="A sitar-like drone under a melody: Plaits' gated FM exciting Rings' strings, a slow Tides loop on the bridge.",
         k=[("JAWARI", "The buzzing bridge.", "SHP.BRIGHT .3 0 1 L; SHP.POSITION .3 0 1 L; SHP.STRUCT .2 .3 1 L"),
            ("TIDE", "Tides moves the bridge faster.", "MOD A.FREQ .4 0 1 L; MOD A.SHAPE .3 .3 1 L; SHP.EXCITE .2 .4 1 L"),
            ("RING", "Longer rings.", "SHP.DAMPING .4 0 1 L; AMP.RELEASE .3 .3 1 S; SHP.MIX .2 .4 1 L"),

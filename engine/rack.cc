@@ -1415,7 +1415,10 @@ static void render_voice(int i, float* mix_l, float* mix_r, int core = 0) {
     plaits::Patch p; plaits::Modulations m;
     memset(&p, 0, sizeof(p)); memset(&m, 0, sizeof(m));
     p.engine = PI(S_SRC, 0, &v);
-    p.note = note; p.harmonics = P(S_SRC, 1, &v); p.timbre = P(S_SRC, 2, &v); p.morph = P(S_SRC, 3, &v);
+    // round 10: Plaits works out its pitch for 47,872.34 Hz (its own module's real clock, plaits/dsp/dsp.h kCorrectedSampleRate),
+    // but runs here at 48 kHz, so every note came out 4.6 cents sharp: it is asked for 4.61 cents lower. STR MACH (6) and
+    // CHORDS (14) also play at 0.998 of the note (3.47 cents flat, plaits engine2/string_machine_engine.cc, chord_engine.cc): those two get that back
+    p.note = note - 0.0461f + (p.engine == 6 || p.engine == 14 ? 0.0347f : 0.0f); p.harmonics = P(S_SRC, 1, &v); p.timbre = P(S_SRC, 2, &v); p.morph = P(S_SRC, 3, &v);
     // page 3-4: OCTAVE, FINE, and how far the internal decay envelope moves TIMBRE, MORPH and pitch (as Plaits' attenuverters do with TRIG patched)
     float oct = P(S_SRC, 8, &v), fine = P(S_SRC, 9, &v); if (oct != 0.0f || fine != 0.0f) p.note += floorf(oct + 0.5f) * 12.0f + fine;
     p.timbre_modulation_amount = P(S_SRC, 10, &v); p.morph_modulation_amount = P(S_SRC, 11, &v);
@@ -1445,7 +1448,7 @@ static void render_voice(int i, float* mix_l, float* mix_r, int core = 0) {
     run_benv(v);
     float oct = P(S_SRC, 8, &v), fine = P(S_SRC, 9, &v), et = P(S_SRC, 12, &v), ec = P(S_SRC, 13, &v), ep = P(S_SRC, 14, &v);
     if (oct != 0.0f || fine != 0.0f || ep != 0.0f) n2 += floorf(oct + 0.5f) * 12.0f + fine + v.benv * ep * 24.0f;
-    b.set_pitch((int16_t)clampf((n2 - 12.0f) * 128.0f, 0, 16383));   // Braids runs at 96 kHz natively
+    b.set_pitch((int16_t)clampf((n2 - 12.0f) * 128.0f + 0.5f, 0, 16383));   // Braids runs at 96 kHz natively (round 10: rounded, not cut)
     float tb = P(S_SRC, 1, &v), cl = P(S_SRC, 2, &v);
     if (et != 0.0f) tb = clampf(tb + v.benv * et, 0.0f, 1.0f);
     if (ec != 0.0f) cl = clampf(cl + v.benv * ec, 0.0f, 1.0f);
