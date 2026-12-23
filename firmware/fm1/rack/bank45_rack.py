@@ -99,7 +99,7 @@ def bank(pool):
 
     # ------------------------------------------------------------------------------------------------ KEYS (8)
     a(P("CH ROUND EP", "DX TINE", "KEYS", kind="chords", slots={"SHP": ("FILTER", FL("LP", cut=0.62, reso=0.1, drive=0.05, key=0.6, vel=0.3))},
-        edit={"SRC": {"MODEL": "6OP FM 1", "HARMO": 0.03}}, rows=[["LFO 1", "AMP.LEVEL", 0.0], ["LFO 1", "PAN", 0.0], RND], lfo={"SHAPE 1": "SINE", "RATE 1": 0.35},
+        edit={"SRC": {"MODEL": "6OP FM 1", "HARMO": 0.03, "TIMBRE": 0.03}}, rows=[["LFO 1", "AMP.LEVEL", 0.0], ["LFO 1", "PAN", 0.0], RND], lfo={"SHAPE 1": "SINE", "RATE 1": 0.35},
         summary="The bank's reference FM electric piano: Plaits' 6-op FM, a low-pass that opens with velocity, chorus and a plate.",
         k=[("TINE", "Mellow at 0, a bright bark on hard notes by the middle, a metallic clang at the top.",
             "SRC.ENV>TIMB .3 0 1 L; SHP.CUTOFF .25 0 1 L; SHP.VEL AMT .3 .3 1 L; SHP.AUDIO FM .4 .75 1 SL"),
@@ -271,7 +271,7 @@ def bank(pool):
 
     # ------------------------------------------------------------------------------------------------ BASSES (7)
     a(P("BS PICKED", "DX BASS", "BASS", mode="MONO", slots={"FX2": ("REVERB", REV("PLATE", size=0.35, mix=0.06))},
-        edit={"SRC": {"MODEL": "6OP FM 1", "HARMO": 0.5}}, summary="The 80s FM bass from Plaits' 6-op, a low-pass and a touch of plate.",
+        edit={"SRC": {"MODEL": "6OP FM 1", "HARMO": 0.4844}}, summary="The 80s FM bass from Plaits' 6-op (patch 16 of bank 1: a bright pluck that settles round), a low-pass and a touch of plate.",   # (round 11: patch 17 stayed bright and noisy, centroid 2.6 kHz at C2)
         k=[("PUNCH", "Round at 0, a punchy attack by the middle, a bright pluck at the top.", "SRC.TIMBRE .35 0 1 L; SRC.ENV>TIMB .3 .2 1 L; SHP.CUTOFF .3 0 1 L"),
            ("SLAP", "Velocity bites, then a metallic slap at the top.", "SHP.VEL AMT .4 0 1 L; SRC.ENV>FM .3 .5 1 SL; AMP.VEL AMT .2 .3 1 L"),
            ("GLIDE", "Notes slide into each other.", "AMP.GLIDE .5 0 1 L; AMP.RELEASE .2 .3 1 L; AMP.DECAY .2 .4 1 L"),
